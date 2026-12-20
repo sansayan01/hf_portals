@@ -2,6 +2,8 @@
     @include('users.ro_joining_letter_pdf', ['user' => $user, 'is_pdf' => true])
 @elseif ($user->isBM())
     @include('users.bm_joining_letter_pdf', ['user' => $user, 'is_pdf' => true])
+@elseif ($user->isDM())
+    @include('users.dm_joining_letter_pdf', ['user' => $user, 'is_pdf' => true])
 @else
 <!DOCTYPE html>
 <html lang="en">
