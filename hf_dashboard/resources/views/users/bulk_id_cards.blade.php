@@ -43,11 +43,11 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding-top: 35px;
+            padding-top: 22px;
         }
 
         .logo-img {
-            height: 60px;
+            height: 80px;
             margin-bottom: 2px;
             z-index: 2;
         }
@@ -236,6 +236,19 @@
             text-align: center;
             margin-top: 2px;
         }
+
+        .qr-code {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 62px;
+            height: 62px;
+            background: #fff;
+            padding: 3px;
+            border-radius: 6px;
+            z-index: 30;
+            object-fit: contain;
+        }
     </style>
 </head>
 
@@ -271,6 +284,10 @@
                             Humanity Foundation</h1>
                         <p class="text-white text-[10px] mt-1">Govt. Reg. : IV-190100489</p>
                     </div>
+
+                    @if(!empty($qrCodes[$user->id]))
+                        <img src="{{ $qrCodes[$user->id] }}" class="qr-code" alt="Verify ID">
+                    @endif
 
                     <div class="profile-container">
                         @if($user->profile && $user->profile->profile_picture)
@@ -333,7 +350,7 @@
                     </div>
 
                     <div class="footer">
-                        <p class="font-black">www.hfburdwan.in</p>
+                        <p class="font-black">www.hforg.in</p>
                         <p class="font-bold opacity-90">Kendriyanagar, Keshabganj, Purba Bardhaman</p>
                         <p class="font-black">Mob : 9735563157</p>
                     </div>

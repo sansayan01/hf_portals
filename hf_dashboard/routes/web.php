@@ -15,6 +15,9 @@ use Illuminate\Support\Facades\Route;
 // Public Member Verification
 Route::get('/verify/member/{id}', [App\Http\Controllers\MemberVerificationController::class, 'show'])->name('verify.member');
 
+// Public Staff ID Card Verification (QR on ID card)
+Route::get('/verify/staff/{id}/{token}', [App\Http\Controllers\StaffVerificationController::class, 'show'])->name('verify.staff');
+
 // Razorpay Webhook (public, signature-verified, CSRF-exempt)
 Route::post('/webhooks/razorpay', [App\Http\Controllers\RazorpayPaymentController::class, 'webhook'])->name('razorpay.webhook');
 

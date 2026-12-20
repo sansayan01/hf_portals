@@ -17,6 +17,7 @@ use App\Mail\OfferLetter;
 use App\Mail\UserApproved;
 use App\Mail\OfferLetterToUpline;
 use App\Mail\NewbieInvitation;
+use App\Helpers\QrCode;
 use App\Services\AIService;
 use App\Services\WhatsAppService;
 
@@ -141,6 +142,11 @@ class UserController extends Controller
             if ($hierarchyLevels[$key] > $currentUserLevel) {
                 $allowedFilters[$key] = $label;
             }
+        }
+
+        // Super Admins can also filter by their own tier (other Super Admins, e.g. President)
+        if ($currentUser->isSuperAdmin()) {
+            $allowedFilters = ['super_admin' => 'Super Admin'] + $allowedFilters;
         }
 
         if ($request->ajax()) {
@@ -1436,7 +1442,8 @@ class UserController extends Controller
         }
 
         $format = $request->get('format', 'png'); // Default to PNG, can be 'pdf' or 'svg'
-        return view('users.id_card', compact('user', 'format'));
+        $qrBase64 = QrCode::toBase64Png(StaffVerificationController::verificationUrl($user), 5, 2);
+        return view('users.id_card', compact('user', 'format', 'qrBase64'));
     }
 
     /**
@@ -1565,8 +1572,13 @@ class UserController extends Controller
 
         $users = $query->get();
 
+        $qrCodes = [];
+        foreach ($users as $u) {
+            $qrCodes[$u->id] = QrCode::toBase64Png(StaffVerificationController::verificationUrl($u), 5, 2);
+        }
+
         $format = $request->get('format', 'png'); // Default to PNG, can be 'pdf' or 'svg'
-        return view('users.printable_id_cards', compact('users', 'format'));
+        return view('users.printable_id_cards', compact('users', 'format', 'qrCodes'));
     }
 
     /**

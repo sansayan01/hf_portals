@@ -85,17 +85,30 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding-top: 7mm;
+            padding-top: 4.5mm;
         }
 
         .logo-img {
-            height: 13mm;
+            height: 15.5mm;
             margin-bottom: 0.1mm;
             z-index: 2;
             display: block;
             margin-left: auto;
             margin-right: auto;
             max-width: 100%;
+            object-fit: contain;
+        }
+
+        .qr-code {
+            position: absolute;
+            top: 2mm;
+            right: 2mm;
+            width: 11mm;
+            height: 11mm;
+            background: #fff;
+            padding: .6mm;
+            border-radius: 1mm;
+            z-index: 30;
             object-fit: contain;
         }
 
@@ -323,6 +336,10 @@
                             <p class="text-white text-[8px] font-bold opacity-100 mt-[1px]">Govt. Reg. : IV-190100489</p>
                         </div>
 
+                        @if(!empty($qrCodes[$user->id]))
+                            <img src="{{ $qrCodes[$user->id] }}" class="qr-code" alt="Verify ID">
+                        @endif
+
                         <div class="profile-container">
                             @if($user->profile && $user->profile->profile_picture)
                                 <img src="{{ $user->profile->getProfilePictureUrl() }}" alt="Profile" class="profile-img">
@@ -382,7 +399,7 @@
                         </div>
 
                         <div class="footer">
-                            <p class="font-black text-[7.5px]">www.hfburdwan.in</p>
+                            <p class="font-black text-[7.5px]">www.hforg.in</p>
                             <p class="font-bold opacity-100">Kendriyanagar, Keshabganj, Purba Bardhaman</p>
                             <p class="font-black">Mob : 9735563157</p>
                         </div>
