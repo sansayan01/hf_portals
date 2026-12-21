@@ -43,11 +43,11 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding-top: 22px;
+            padding-top: 12px;
         }
 
         .logo-img {
-            height: 80px;
+            height: 92px;
             margin-bottom: 2px;
             z-index: 2;
         }

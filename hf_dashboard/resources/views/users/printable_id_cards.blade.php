@@ -85,11 +85,11 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding-top: 4.5mm;
+            padding-top: 3mm;
         }
 
         .logo-img {
-            height: 15.5mm;
+            height: 17.8mm;
             margin-bottom: 0.1mm;
             z-index: 2;
             display: block;
