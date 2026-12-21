@@ -85,11 +85,11 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding-top: 3.8mm;
+            padding-top: 5mm;
         }
 
         .logo-img {
-            height: 20.5mm;
+            height: 25.6mm;
             margin-bottom: 0.1mm;
             z-index: 2;
             display: block;
@@ -113,14 +113,14 @@
         }
 
         .profile-container {
-            width: 22.5mm;
-            height: 22.5mm;
+            width: 19.5mm;
+            height: 19.5mm;
             border-radius: 50%;
             background: #e0f2fe;
             position: relative;
             z-index: 10;
             margin: 0 auto;
-            margin-top: 26.5mm;
+            margin-top: 31.5mm;
             overflow: hidden;
             border: 0.8mm solid white;
             box-shadow: 0 1.5mm 2mm rgba(0, 0, 0, 0.1);
@@ -190,7 +190,7 @@
             text-align: center;
             width: 100%;
             position: absolute;
-            top: 49.8mm;
+            top: 51.2mm;
             left: 0;
             z-index: 5;
             display: flex;
@@ -202,9 +202,9 @@
             color: black;
             font-weight: 900;
             text-transform: uppercase;
-            font-size: 9.5pt;
+            font-size: 9pt;
             line-height: 1;
-            margin: 0.8mm 0 0.4mm 0;
+            margin: 0.6mm 0 0.3mm 0;
             padding: 0 2mm;
         }
 
@@ -212,7 +212,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            font-size: 6pt;
+            font-size: 5.5pt;
             font-weight: 700;
             color: #1f2937;
             gap: 0mm;
@@ -221,7 +221,7 @@
 
         .phone-section {
             position: absolute;
-            bottom: 12.1mm;
+            bottom: 11.9mm;
             width: 100%;
             display: flex;
             align-items: center;
@@ -331,9 +331,9 @@
                             <img src="{{ asset('img/hf_gold_logo.png') }}" alt="Logo" class="logo-img"
                                 style="mix-blend-mode: screen;">
                             <h1
-                                class="text-yellow-400 font-black text-[13px] tracking-wide uppercase text-center w-2/3 leading-tight mt-[-2px]">
+                                class="text-yellow-400 font-black text-[11px] tracking-wide uppercase text-center w-2/3 leading-tight mt-[-2px]">
                                 Humanity Foundation</h1>
-                            <p class="text-white text-[8px] font-bold opacity-100 mt-[1px]">Govt. Reg. : IV-190100489</p>
+                            <p class="text-white text-[7px] font-bold opacity-100 mt-[1px]">Govt. Reg. : IV-190100489</p>
                         </div>
 
                         @if(!empty($qrCodes[$user->id]))
@@ -356,15 +356,15 @@
                         <div class="details">
                             @php
                                 $p_name = $user->profile ? $user->profile->full_name : 'N/A';
-                                $p_nameFontSize = '10pt';
+                                $p_nameFontSize = '9.5pt';
                                 if (strlen($p_name) > 18)
-                                    $p_nameFontSize = '8.5pt';
+                                    $p_nameFontSize = '8pt';
                                 if (strlen($p_name) > 24)
-                                    $p_nameFontSize = '7.5pt';
+                                    $p_nameFontSize = '7pt';
 
-                                $id_fontSize = '6.5pt';
+                                $id_fontSize = '6pt';
                                 if (strlen($user->employee_id) > 20)
-                                    $id_fontSize = '5.5pt';
+                                    $id_fontSize = '5pt';
                             @endphp
                             <h2 class="text-red-600 uppercase"
                                 style="font-weight: 900; font-size: {{ $p_nameFontSize }}; white-space: nowrap; line-height: 1.1;">

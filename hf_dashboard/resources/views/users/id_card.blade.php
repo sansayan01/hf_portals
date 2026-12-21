@@ -111,12 +111,12 @@
             left: 0;
             z-index: 1;
             text-align: center;
-            padding-top: 38px;
+            padding-top: 50px;
         }
 
         .logo-img {
-            height: 198px;
-            margin: 8px auto 0;
+            height: 247.5px;
+            margin: 0 auto;
             z-index: 2;
             display: block;
             max-width: 100%;
@@ -126,7 +126,7 @@
         .org-name {
             color: #facc15;
             font-weight: 900;
-            font-size: 34px;
+            font-size: 28px;
             letter-spacing: 0.025em;
             text-transform: uppercase;
             text-align: center;
@@ -137,7 +137,7 @@
 
         .org-reg {
             color: #ffffff;
-            font-size: 21px;
+            font-size: 18px;
             font-weight: 700;
             text-align: center;
             margin-top: 3px;
@@ -158,13 +158,13 @@
         }
 
         .profile-container {
-            width: 225px;
-            height: 225px;
+            width: 195px;
+            height: 195px;
             border-radius: 50%;
             background: #e0f2fe;
             position: relative;
             z-index: 10;
-            margin: 265px auto 0;
+            margin: 307px auto 0;
             overflow: hidden;
             border: 8px solid white;
             box-shadow: 0 15px 20px rgba(0, 0, 0, 0.1);
@@ -220,7 +220,7 @@
             text-align: center;
             width: 100%;
             position: absolute;
-            top: 498px;
+            top: 510px;
             left: 0;
             z-index: 5;
         }
@@ -249,16 +249,16 @@
             color: black;
             font-weight: 900;
             text-transform: uppercase;
-            font-size: 33px;
+            font-size: 30px;
             line-height: 1;
-            margin: 6px 0 3px;
+            margin: 5px 0 3px;
             padding: 0 20px;
             text-align: center;
         }
 
         .geo-details {
             text-align: center;
-            font-size: 21px;
+            font-size: 20px;
             font-weight: 700;
             color: #1f2937;
             line-height: 1.15;
@@ -385,15 +385,15 @@
             <div class="details">
                 @php
                     $name = $user->profile ? $user->profile->full_name : 'N/A';
-                    $nameFontSize = '37px';
+                    $nameFontSize = '34px';
                     if (strlen($name) > 18)
-                        $nameFontSize = '30px';
+                        $nameFontSize = '28px';
                     if (strlen($name) > 24)
-                        $nameFontSize = '27px';
+                        $nameFontSize = '25px';
 
-                    $id_fontSize = '23px';
+                    $id_fontSize = '21px';
                     if (strlen($user->employee_id) > 20)
-                        $id_fontSize = '20px';
+                        $id_fontSize = '19px';
                 @endphp
                 <h2 class="person-name" style="font-size: {{ $nameFontSize }};">
                     {{ $name }}
