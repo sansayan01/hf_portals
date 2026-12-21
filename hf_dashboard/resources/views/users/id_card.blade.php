@@ -111,11 +111,11 @@
             left: 0;
             z-index: 1;
             text-align: center;
-            padding-top: 17.5px;
+            padding-top: 38px;
         }
 
         .logo-img {
-            height: 172.5px;
+            height: 198px;
             margin: 8px auto 0;
             z-index: 2;
             display: block;
@@ -158,13 +158,13 @@
         }
 
         .profile-container {
-            width: 250px;
-            height: 250px;
+            width: 225px;
+            height: 225px;
             border-radius: 50%;
             background: #e0f2fe;
             position: relative;
             z-index: 10;
-            margin: 217px auto 0;
+            margin: 265px auto 0;
             overflow: hidden;
             border: 8px solid white;
             box-shadow: 0 15px 20px rgba(0, 0, 0, 0.1);
@@ -220,7 +220,7 @@
             text-align: center;
             width: 100%;
             position: absolute;
-            top: 455px;
+            top: 498px;
             left: 0;
             z-index: 5;
         }
@@ -240,6 +240,7 @@
             color: #1f2937;
             text-align: center;
             margin-top: 5px;
+            line-height: 1.2;
         }
 
         .id-num { color: #ef4444; font-weight: 900; }
@@ -248,26 +249,26 @@
             color: black;
             font-weight: 900;
             text-transform: uppercase;
-            font-size: 35px;
+            font-size: 33px;
             line-height: 1;
-            margin: 8px 0 4px;
+            margin: 6px 0 3px;
             padding: 0 20px;
             text-align: center;
         }
 
         .geo-details {
             text-align: center;
-            font-size: 23px;
+            font-size: 21px;
             font-weight: 700;
             color: #1f2937;
-            line-height: 1.1;
+            line-height: 1.15;
         }
 
         .geo-details span { display: block; }
 
         .phone-section {
             position: absolute;
-            bottom: 135px;
+            bottom: 124px;
             width: 100%;
             text-align: center;
             z-index: 10;
@@ -277,6 +278,7 @@
             font-size: 30px;
             font-weight: 900;
             color: black;
+            line-height: 1.2;
         }
 
         .footer {
@@ -383,15 +385,15 @@
             <div class="details">
                 @php
                     $name = $user->profile ? $user->profile->full_name : 'N/A';
-                    $nameFontSize = '39px';
+                    $nameFontSize = '37px';
                     if (strlen($name) > 18)
-                        $nameFontSize = '32px';
+                        $nameFontSize = '30px';
                     if (strlen($name) > 24)
-                        $nameFontSize = '28px';
+                        $nameFontSize = '27px';
 
-                    $id_fontSize = '25px';
+                    $id_fontSize = '23px';
                     if (strlen($user->employee_id) > 20)
-                        $id_fontSize = '21px';
+                        $id_fontSize = '20px';
                 @endphp
                 <h2 class="person-name" style="font-size: {{ $nameFontSize }};">
                     {{ $name }}
