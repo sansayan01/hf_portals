@@ -162,7 +162,7 @@
 
         .phone-section {
             position: absolute;
-            bottom: 62px;
+            bottom: 71px;
             width: 100%;
             display: flex;
             align-items: center;
@@ -192,7 +192,7 @@
             background-color: #000;
             color: white;
             width: 100%;
-            height: 55px;
+            height: 64px;
             position: absolute;
             bottom: 0;
             left: 0;
@@ -206,7 +206,7 @@
 
         .signature-section {
             position: absolute;
-            bottom: 62px;
+            bottom: 71px;
             right: 15px;
             width: 90px;
             display: flex;
@@ -351,8 +351,9 @@
 
                     <div class="footer">
                         <p class="font-black">www.hforg.in</p>
-                        <p class="font-bold opacity-90">Kendriyanagar, Keshabganj, Purba Bardhaman</p>
-                        <p class="font-black">Mob : 9735563157</p>
+                        <p class="font-bold opacity-90">A2, 1st Floor, Shima Apartment,</p>
+                        <p class="font-bold opacity-90">1 K.N. Sen Road, Nagerbazar, Dumdum</p>
+                        <p class="font-black">Mob : +91 97355 63157</p>
                     </div>
                 </div>
             @endforeach
