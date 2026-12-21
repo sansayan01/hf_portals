@@ -5,95 +5,169 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ID Card - {{ $user->profile?->full_name ?? $user->employee_id }}</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
     <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        /* ============ Page (offer-letter style preview) ============ */
+        * { box-sizing: border-box; }
 
         body {
+            margin: 0;
+            background-color: #e2e8f0;
+            color: #1e293b;
             font-family: 'Inter', sans-serif;
-            background-color: #f3f4f6;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
+            padding: 36px 0 48px;
             min-height: 100vh;
-            margin: 0;
-            padding: 20px;
         }
 
-        /* Scaled ID Card Dimensions for Screen Display (approx 54mm x 86mm ratio) */
+        h1, h2, p { margin: 0; padding: 0; }
+
+        /* Toolbar (in-flow above the card, so nothing overlaps it) */
+        .toolbar {
+            width: 540px;
+            max-width: 94vw;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 0;
+        }
+
+        .toolbar .format-label {
+            font-size: 14px;
+            font-weight: 700;
+            color: #334155;
+            margin-right: auto;
+        }
+
+        .format-select {
+            padding: 10px 12px;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            background: white;
+            color: #1e293b;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            outline: none;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:disabled { opacity: 0.65; cursor: wait; transform: none; }
+
+        .btn-primary { background: #008037; color: white; }
+        .btn-secondary { background: white; color: #1e293b; }
+
+        .card-wrap { margin-top: 22px; }
+
+        /* ============ ID Card (fixed 540x860px design, no transforms/flex) ============ */
         #id-card {
-            width: 54mm;
-            height: 86mm;
+            width: 540px;
+            height: 860px;
             background-color: white;
             position: relative;
             overflow: hidden;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-            display: flex;
-            flex-direction: column;
-            transform: scale(2);
-            /* Make it readable on screen */
-            transform-origin: center;
-            margin: 100px 0;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.18);
+            font-family: 'Inter', sans-serif;
         }
 
         .header-curve {
             background-color: black;
-            height: 40mm;
+            height: 400px;
             width: 150%;
             margin-left: -25%;
             border-bottom-left-radius: 50%;
             border-bottom-right-radius: 50%;
             position: absolute;
-            top: -6mm;
+            top: -60px;
             left: 0;
             z-index: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding-top: 1.75mm;
+            text-align: center;
+            padding-top: 17.5px;
         }
 
         .logo-img {
-            height: 17.25mm;
-            margin-top: 0.8mm;
+            height: 172.5px;
+            margin: 8px auto 0;
             z-index: 2;
             display: block;
-            margin-left: auto;
-            margin-right: auto;
             max-width: 100%;
             object-fit: contain;
         }
 
+        .org-name {
+            color: #facc15;
+            font-weight: 900;
+            font-size: 34px;
+            letter-spacing: 0.025em;
+            text-transform: uppercase;
+            text-align: center;
+            width: 66%;
+            margin: -5px auto 0;
+            line-height: 1.25;
+        }
+
+        .org-reg {
+            color: #ffffff;
+            font-size: 21px;
+            font-weight: 700;
+            text-align: center;
+            margin-top: 3px;
+            line-height: 1.5;
+        }
+
         .qr-code {
             position: absolute;
-            top: 2mm;
-            right: 2mm;
-            width: 11mm;
-            height: 11mm;
+            top: 20px;
+            right: 20px;
+            width: 110px;
+            height: 110px;
             background: #fff;
-            padding: .6mm;
-            border-radius: 1mm;
+            padding: 6px;
+            border-radius: 10px;
             z-index: 30;
             object-fit: contain;
         }
 
         .profile-container {
-            width: 25mm;
-            height: 25mm;
+            width: 250px;
+            height: 250px;
             border-radius: 50%;
             background: #e0f2fe;
             position: relative;
             z-index: 10;
-            margin: 0 auto;
-            margin-top: 21.7mm;
+            margin: 217px auto 0;
             overflow: hidden;
-            border: 0.8mm solid white;
-            box-shadow: 0 1.5mm 2mm rgba(0, 0, 0, 0.1);
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            border: 8px solid white;
+            box-shadow: 0 15px 20px rgba(0, 0, 0, 0.1);
         }
 
         .profile-img {
@@ -101,6 +175,7 @@
             height: 100%;
             object-fit: cover;
             object-position: center;
+            display: block;
         }
 
         .landscape {
@@ -109,15 +184,14 @@
             height: 100%;
             top: 0;
             left: 0;
-            z-index: 5;
         }
 
         .landscape .hill-1 {
             position: absolute;
-            bottom: -2mm;
-            left: -4mm;
-            width: 22mm;
-            height: 11mm;
+            bottom: -20px;
+            left: -40px;
+            width: 220px;
+            height: 110px;
             background: #a3e635;
             border-radius: 50%;
             opacity: 0.8;
@@ -125,10 +199,10 @@
 
         .landscape .hill-2 {
             position: absolute;
-            bottom: -4mm;
-            right: -4mm;
-            width: 26mm;
-            height: 13mm;
+            bottom: -40px;
+            right: -40px;
+            width: 260px;
+            height: 130px;
             background: #65a30d;
             border-radius: 50%;
         }
@@ -136,79 +210,71 @@
         .landscape .cloud {
             position: absolute;
             background: white;
-            border-radius: 4mm;
+            border-radius: 40px;
         }
 
-        .cloud-1 {
-            top: 4mm;
-            left: 6mm;
-            width: 8mm;
-            height: 3mm;
-        }
-
-        .cloud-2 {
-            top: 7mm;
-            right: 8mm;
-            width: 6mm;
-            height: 2mm;
-        }
+        .cloud-1 { top: 40px; left: 60px; width: 80px; height: 30px; }
+        .cloud-2 { top: 70px; left: 80px; width: 60px; height: 20px; }
 
         .details {
             text-align: center;
             width: 100%;
             position: absolute;
-            top: 45.5mm;
+            top: 455px;
             left: 0;
             z-index: 5;
-            display: flex;
-            flex-direction: column;
-            gap: 0mm;
         }
+
+        .person-name {
+            color: #dc2626;
+            text-transform: uppercase;
+            font-weight: 900;
+            white-space: nowrap;
+            line-height: 1.1;
+            margin: 0;
+            text-align: center;
+        }
+
+        .id-line {
+            font-weight: 700;
+            color: #1f2937;
+            text-align: center;
+            margin-top: 5px;
+        }
+
+        .id-num { color: #ef4444; font-weight: 900; }
 
         .designation-text {
             color: black;
             font-weight: 900;
             text-transform: uppercase;
-            font-size: 10pt;
+            font-size: 35px;
             line-height: 1;
-            margin: 0.8mm 0 0.4mm 0;
-            padding: 0 2mm;
+            margin: 8px 0 4px;
+            padding: 0 20px;
+            text-align: center;
         }
 
         .geo-details {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            font-size: 6.5pt;
+            text-align: center;
+            font-size: 23px;
             font-weight: 700;
             color: #1f2937;
-            gap: 0mm;
             line-height: 1.1;
         }
 
+        .geo-details span { display: block; }
+
         .phone-section {
             position: absolute;
-            bottom: 13.5mm;
+            bottom: 135px;
             width: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 1mm;
+            text-align: center;
             z-index: 10;
         }
 
-        .phone-circle {
-            width: 3.5mm;
-            height: 3.5mm;
-            background-color: #f59e0b;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
         .phone-number {
-            font-size: 8.5pt;
+            font-size: 30px;
             font-weight: 900;
             color: black;
         }
@@ -217,263 +283,239 @@
             background-color: #000;
             color: white;
             width: 100%;
-            height: 11.5mm;
+            height: 115px;
+            padding-top: 16px;
             position: absolute;
             bottom: 0;
             left: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            font-size: 4.8pt;
+            text-align: center;
+            font-size: 17px;
             line-height: 1.15;
         }
 
+        .footer-site { font-size: 20px; font-weight: 900; text-align: center; }
+        .footer-addr { font-weight: 700; text-align: center; }
+        .footer-mob { font-weight: 900; text-align: center; }
+
         .signature-section {
             position: absolute;
-            bottom: 12.7mm;
-            right: 0.5mm;
-            width: 12mm;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+            bottom: 127px;
+            right: 5px;
+            width: 120px;
+            text-align: center;
             z-index: 11;
         }
 
         .signature-img {
-            width: 12mm;
-            height: 5mm;
+            width: 120px;
+            height: 50px;
             object-fit: contain;
+            display: block;
+            margin: 0 auto;
         }
 
         .signature-line {
-            border-top: 0.15mm solid black;
-            margin-top: -0.3mm;
+            border-top: 1.5px solid black;
+            margin-top: -3px;
         }
 
         .signature-text {
-            font-size: 3.5pt;
+            font-size: 12px;
             font-weight: 900;
             color: black;
             text-transform: uppercase;
             width: 60%;
             text-align: center;
-            margin-top: 0.3mm;
+            margin: 3px auto 0;
+        }
+
+        /* Small screens: shrink the preview only (download always captures full size) */
+        @media (max-width: 640px) {
+            body { padding: 20px 0 32px; }
+            .card-wrap { zoom: 0.62; }
+            .toolbar { justify-content: center; }
+            .toolbar .format-label { margin-right: 0; width: 100%; text-align: center; }
         }
     </style>
 </head>
 
 <body>
 
-    <div class="controls flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
-        <div class="flex items-center space-x-3">
-            <label for="format-select" class="text-sm font-bold text-gray-700">Export Format:</label>
-            <select id="format-select"
-                class="px-4 py-2 border-2 border-gray-300 rounded-lg font-bold text-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition">
-                <option value="png" {{ ($format ?? 'png') == 'png' ? 'selected' : '' }}>PNG Image</option>
-                <option value="pdf" {{ ($format ?? 'png') == 'pdf' ? 'selected' : '' }}>PDF Document</option>
-                <option value="jpg" {{ ($format ?? 'png') == 'jpg' ? 'selected' : '' }}>JPG (Canva Compatible)</option>
-            </select>
-        </div>
-        <button onclick="downloadID()"
-            class="px-6 py-2 bg-indigo-600 text-white rounded-lg shadow hover:bg-indigo-700 font-bold transition">
-            Download ID Card
-        </button>
-        <button onclick="window.close()"
-            class="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg shadow hover:bg-gray-300 font-bold transition">
-            Close
-        </button>
+    <div class="toolbar">
+        <span class="format-label">Export Format:</span>
+        <select id="format-select" class="format-select">
+            <option value="png" {{ ($format ?? 'png') == 'png' ? 'selected' : '' }}>PNG Image</option>
+            <option value="pdf" {{ ($format ?? 'png') == 'pdf' ? 'selected' : '' }}>PDF Document</option>
+            <option value="jpg" {{ ($format ?? 'png') == 'jpg' ? 'selected' : '' }}>JPG (Canva Compatible)</option>
+        </select>
+        <button id="download-btn" onclick="downloadID()" class="btn btn-primary">Download ID Card</button>
+        <button onclick="window.close()" class="btn btn-secondary">Close</button>
     </div>
 
-    <!-- ID Card Container -->
-    <div id="id-card">
-        <!-- Curved Header -->
-        <div class="header-curve">
-            <img src="{{ asset('img/hf_gold_logo.png') }}" alt="Logo" class="logo-img" style="mix-blend-mode: screen;">
-            <h1
-                class="text-yellow-400 font-black text-[13px] tracking-wide uppercase text-center w-2/3 leading-tight mt-[-2px]">
-                Humanity Foundation</h1>
-            <p class="text-white text-[8px] font-bold opacity-100 mt-[1px]">Govt. Reg. : IV-190100489</p>
-        </div>
+    <div class="card-wrap">
+        <!-- ID Card Container -->
+        <div id="id-card">
+            <!-- Curved Header -->
+            <div class="header-curve">
+                <img src="{{ asset('img/hf_gold_logo.png') }}" alt="Logo" class="logo-img">
+                <h1 class="org-name">Humanity Foundation</h1>
+                <p class="org-reg">Govt. Reg. : IV-190100489</p>
+            </div>
 
-        @if(!empty($qrBase64))
-            <img src="{{ $qrBase64 }}" class="qr-code" alt="Verify ID">
-        @endif
+            @if(!empty($qrBase64))
+                <img src="{{ $qrBase64 }}" class="qr-code" alt="Verify ID">
+            @endif
 
-        <div class="profile-container">
-            @if($user->profile && $user->profile->profile_picture)
-                <img src="{{ $user->profile->getProfilePictureUrl() }}" alt="Profile" class="profile-img">
-            @else
-                <!-- CSS Landscape Fallback -->
-                <div class="landscape">
-                    <div class="cloud cloud-1"></div>
-                    <div class="cloud cloud-2"></div>
-                    <div class="hill-1"></div>
-                    <div class="hill-2"></div>
+            <div class="profile-container">
+                @if($user->profile && $user->profile->profile_picture)
+                    <img src="{{ $user->profile->getProfilePictureUrl() }}" alt="Profile" class="profile-img">
+                @else
+                    <!-- CSS Landscape Fallback -->
+                    <div class="landscape">
+                        <div class="cloud cloud-1"></div>
+                        <div class="cloud cloud-2"></div>
+                        <div class="hill-1"></div>
+                        <div class="hill-2"></div>
+                    </div>
+                @endif
+            </div>
+
+            <div class="details">
+                @php
+                    $name = $user->profile ? $user->profile->full_name : 'N/A';
+                    $nameFontSize = '39px';
+                    if (strlen($name) > 18)
+                        $nameFontSize = '32px';
+                    if (strlen($name) > 24)
+                        $nameFontSize = '28px';
+
+                    $id_fontSize = '25px';
+                    if (strlen($user->employee_id) > 20)
+                        $id_fontSize = '21px';
+                @endphp
+                <h2 class="person-name" style="font-size: {{ $nameFontSize }};">
+                    {{ $name }}
+                </h2>
+                @if(!$user->isSuperAdmin())
+                    <p class="id-line" style="font-size: {{ $id_fontSize }};">
+                        {{ in_array($user->designation, ['office_in_charge', 'staff', 'camp_organizer']) ? 'Emp. ID' : 'Vol. ID' }}
+                        : <span class="id-num">{{ $user->employee_id }}</span>
+                    </p>
+                @endif
+
+                <div class="designation-text">
+                    {{ $user->getDesignationLabel() }}
                 </div>
-            @endif
-        </div>
 
-        <div class="details">
-            @php
-                $name = $user->profile ? $user->profile->full_name : 'N/A';
-                $nameFontSize = '11pt';
-                if (strlen($name) > 18)
-                    $nameFontSize = '9pt';
-                if (strlen($name) > 24)
-                    $nameFontSize = '8pt';
-
-                $id_fontSize = '7pt';
-                if (strlen($user->employee_id) > 20)
-                    $id_fontSize = '6pt';
-            @endphp
-            <h2 class="text-red-600 uppercase"
-                style="font-weight: 900; font-size: {{ $nameFontSize }}; white-space: nowrap; line-height: 1.1;">
-                {{ $name }}
-            </h2>
-            @if(!$user->isSuperAdmin())
-                <p class="font-bold text-gray-800" style="font-size: {{ $id_fontSize }}; margin-top: 0.5mm;">
-                    {{ in_array($user->designation, ['office_in_charge', 'staff', 'camp_organizer']) ? 'Emp. ID' : 'Vol. ID' }}
-                    : <span class="text-red-500 font-black">{{ $user->employee_id }}</span>
-                </p>
-            @endif
-
-            <div class="designation-text text-center">
-                {{ $user->getDesignationLabel() }}
+                <div class="geo-details">
+                    <span>G.P : {{ $user->profile->gram_panchayat ?? 'N/A' }}</span>
+                    <span>Block : {{ $user->profile->block ?? 'N/A' }}</span>
+                    <span>District : {{ $user->profile->district ?? 'N/A' }}</span>
+                </div>
             </div>
 
-            <div class="geo-details">
-                <span>G.P : {{ $user->profile->gram_panchayat ?? 'N/A' }}</span>
-                <span>Block : {{ $user->profile->block ?? 'N/A' }}</span>
-                <span>District : {{ $user->profile->district ?? 'N/A' }}</span>
+            <div class="phone-section">
+                <span class="phone-number">{{ $user->profile->phone_number ?? 'N/A' }}</span>
             </div>
-        </div>
 
-        <div class="phone-section">
-            <span class="phone-number">{{ $user->profile->phone_number ?? 'N/A' }}</span>
-        </div>
+            <div class="signature-section">
+                <img src="{{ asset('img/signature.png') }}" class="signature-img">
+                <div class="signature-line"></div>
+                <div class="signature-text">Sig. of Authority</div>
+            </div>
 
-        <div class="signature-section">
-            <img src="{{ asset('img/signature.png') }}" class="signature-img">
-            <div class="signature-line"></div>
-            <div class="signature-text">Sig. of Authority</div>
-        </div>
-
-        <!-- Footer -->
-        <div class="footer">
-            <p class="font-black text-[7.5px]">www.hforg.in</p>
-            <p class="font-bold opacity-100">A2, 1st Floor, Shima Apartment,</p>
-            <p class="font-bold opacity-100">1 K.N. Sen Road, Nagerbazar, Dumdum</p>
-            <p class="font-black">Mob : +91 97355 63157</p>
+            <!-- Footer -->
+            <div class="footer">
+                <p class="footer-site">www.hforg.in</p>
+                <p class="footer-addr">A2, 1st Floor, Shima Apartment,</p>
+                <p class="footer-addr">1 K.N. Sen Road, Nagerbazar, Dumdum</p>
+                <p class="footer-mob">Mob : +91 97355 63157</p>
+            </div>
         </div>
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script>
-        function downloadID() {
+        // Capture the card exactly as it is previewed: fixed px design,
+        // no preview transforms to undo in the clone.
+        async function captureCard() {
             const card = document.getElementById('id-card');
+
+            // Wait for webfont + all images so the clone renders identically
+            await document.fonts.ready;
+            await Promise.all(Array.from(card.querySelectorAll('img')).map(img =>
+                img.complete ? null : new Promise(resolve => {
+                    img.addEventListener('load', resolve, { once: true });
+                    img.addEventListener('error', resolve, { once: true });
+                })
+            ));
+
+            return html2canvas(card, {
+                scale: 3,
+                useCORS: true,
+                logging: false,
+                allowTaint: false,
+                letterRendering: true,
+                backgroundColor: '#ffffff',
+                width: 540,
+                height: 860,
+                windowWidth: 540,
+                windowHeight: 860,
+                onclone: function (clonedDoc) {
+                    const clonedCard = clonedDoc.getElementById('id-card');
+                    clonedCard.style.boxShadow = 'none';
+                    clonedCard.style.margin = '0';
+                    // Undo any small-screen preview zoom inside the clone
+                    const wrap = clonedDoc.querySelector('.card-wrap');
+                    if (wrap) {
+                        wrap.style.zoom = '1';
+                        wrap.style.transform = 'none';
+                    }
+                }
+            });
+        }
+
+        async function downloadID() {
+            const btn = document.getElementById('download-btn');
             const format = document.getElementById('format-select').value;
             const employeeId = "{{ $user->employee_id }}";
+            const oldText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Generating...';
 
-            // Add a small delay to ensure rendering is settled
-            setTimeout(() => {
-                if (format === 'jpg') {
-                    downloadAsJPG(card, employeeId);
-                } else if (format === 'pdf') {
-                    downloadAsPDF(card, employeeId);
+            try {
+                const canvas = await captureCard();
+
+                if (format === 'pdf') {
+                    const { jsPDF } = window.jspdf;
+                    const imgData = canvas.toDataURL('image/png', 1.0);
+                    // ID card physical size in mm (54mm x 86mm vertical)
+                    const pdf = new jsPDF({
+                        orientation: 'portrait',
+                        unit: 'mm',
+                        format: [54, 86]
+                    });
+                    pdf.addImage(imgData, 'PNG', 0, 0, 54, 86);
+                    pdf.save(`ID_Card_${employeeId}.pdf`);
+                } else if (format === 'jpg') {
+                    const link = document.createElement('a');
+                    link.download = `ID_Card_${employeeId}.jpg`;
+                    link.href = canvas.toDataURL('image/jpeg', 0.95);
+                    link.click();
                 } else {
-                    downloadAsPNG(card, employeeId);
+                    const link = document.createElement('a');
+                    link.download = `ID_Card_${employeeId}.png`;
+                    link.href = canvas.toDataURL('image/png', 1.0);
+                    link.click();
                 }
-            }, 100);
+            } catch (e) {
+                console.error('ID card download failed:', e);
+                alert('Download failed. Please try again.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = oldText;
+            }
         }
-
-        function downloadAsPNG(card, employeeId) {
-            html2canvas(card, {
-                scale: 4, // High resolution
-                useCORS: true,
-                logging: false,
-                allowTaint: false,
-                backgroundColor: "#ffffff",
-                windowWidth: card.offsetWidth,
-                windowHeight: card.offsetHeight,
-                onclone: function (clonedDoc) {
-                    const clonedCard = clonedDoc.getElementById('id-card');
-                    clonedCard.style.boxShadow = "none"; // Remove shadow for clean extraction
-                    clonedCard.style.transform = "none"; // Reset scale for high res capture
-                    clonedCard.style.margin = "0";
-                }
-            }).then(canvas => {
-                const link = document.createElement('a');
-                link.download = `ID_Card_${employeeId}.png`;
-                link.href = canvas.toDataURL("image/png", 1.0);
-                link.click();
-            });
-        }
-
-        function downloadAsPDF(card, employeeId) {
-            html2canvas(card, {
-                scale: 4,
-                useCORS: true,
-                logging: false,
-                allowTaint: false,
-                backgroundColor: "#ffffff",
-                windowWidth: card.offsetWidth,
-                windowHeight: card.offsetHeight,
-                onclone: function (clonedDoc) {
-                    const clonedCard = clonedDoc.getElementById('id-card');
-                    clonedCard.style.boxShadow = "none";
-                    clonedCard.style.transform = "none";
-                    clonedCard.style.margin = "0";
-                }
-            }).then(canvas => {
-                const { jsPDF } = window.jspdf;
-                const imgData = canvas.toDataURL('image/png', 1.0);
-
-                // ID card dimensions in mm (standard CR80 size: 85.6mm x 53.98mm, but we're using vertical)
-                const cardWidth = 54;
-                const cardHeight = 86;
-
-                const pdf = new jsPDF({
-                    orientation: 'portrait',
-                    unit: 'mm',
-                    format: [cardWidth, cardHeight]
-                });
-
-                pdf.addImage(imgData, 'PNG', 0, 0, cardWidth, cardHeight);
-                pdf.save(`ID_Card_${employeeId}.pdf`);
-            });
-        }
-
-        function downloadAsJPG(card, employeeId) {
-            html2canvas(card, {
-                scale: 4, // High resolution for quality
-                useCORS: true,
-                logging: false,
-                allowTaint: false,
-                backgroundColor: "#ffffff",
-                windowWidth: card.offsetWidth,
-                windowHeight: card.offsetHeight,
-                onclone: function (clonedDoc) {
-                    const clonedCard = clonedDoc.getElementById('id-card');
-                    clonedCard.style.boxShadow = "none";
-                    clonedCard.style.transform = "none";
-                    clonedCard.style.margin = "0";
-                }
-            }).then(canvas => {
-                // Convert to JPG with high quality (0.95 = 95% quality)
-                const link = document.createElement('a');
-                link.download = `ID_Card_${employeeId}.jpg`;
-                link.href = canvas.toDataURL("image/jpeg", 0.95);
-                link.click();
-            });
-        }
-
-        // Auto-refresh layout on load to ensure CSS rounding is solid
-        window.addEventListener('load', () => {
-            document.fonts.ready.then(() => {
-                console.log('Fonts loaded, ID Card ready for capture.');
-            });
-        });
     </script>
 </body>
 
