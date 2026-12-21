@@ -131,7 +131,7 @@
             text-transform: uppercase;
             text-align: center;
             width: 66%;
-            margin: -5px auto 0;
+            margin: -58px auto 0;
             line-height: 1.25;
         }
 
@@ -146,8 +146,8 @@
 
         .qr-code {
             position: absolute;
-            top: 20px;
-            right: 20px;
+            top: 36px;
+            right: 36px;
             width: 110px;
             height: 110px;
             background: #fff;
@@ -158,13 +158,13 @@
         }
 
         .profile-container {
-            width: 195px;
-            height: 195px;
+            width: 240px;
+            height: 240px;
             border-radius: 50%;
             background: #e0f2fe;
             position: relative;
             z-index: 10;
-            margin: 307px auto 0;
+            margin: 262px auto 0;
             overflow: hidden;
             border: 8px solid white;
             box-shadow: 0 15px 20px rgba(0, 0, 0, 0.1);

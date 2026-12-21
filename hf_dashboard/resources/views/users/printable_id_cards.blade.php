@@ -101,8 +101,8 @@
 
         .qr-code {
             position: absolute;
-            top: 2mm;
-            right: 2mm;
+            top: 3.6mm;
+            right: 3.6mm;
             width: 11mm;
             height: 11mm;
             background: #fff;
@@ -113,14 +113,14 @@
         }
 
         .profile-container {
-            width: 19.5mm;
-            height: 19.5mm;
+            width: 23.5mm;
+            height: 23.5mm;
             border-radius: 50%;
             background: #e0f2fe;
             position: relative;
             z-index: 10;
             margin: 0 auto;
-            margin-top: 31.5mm;
+            margin-top: 27mm;
             overflow: hidden;
             border: 0.8mm solid white;
             box-shadow: 0 1.5mm 2mm rgba(0, 0, 0, 0.1);
@@ -331,7 +331,7 @@
                             <img src="{{ asset('img/hf_gold_logo.png') }}" alt="Logo" class="logo-img"
                                 style="mix-blend-mode: screen;">
                             <h1
-                                class="text-yellow-400 font-black text-[11px] tracking-wide uppercase text-center w-2/3 leading-tight mt-[-2px]">
+                                class="text-yellow-400 font-black text-[11px] tracking-wide uppercase text-center w-2/3 leading-tight mt-[-21px]">
                                 Humanity Foundation</h1>
                             <p class="text-white text-[7px] font-bold opacity-100 mt-[1px]">Govt. Reg. : IV-190100489</p>
                         </div>
