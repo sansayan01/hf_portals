@@ -85,7 +85,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding-top: 3mm;
+            padding-top: 2mm;
         }
 
         .logo-img {

@@ -52,12 +52,12 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding-top: 4.75mm;
+            padding-top: 1.75mm;
         }
 
         .logo-img {
             height: 17.25mm;
-            margin-top: 2.5mm;
+            margin-top: 0.8mm;
             z-index: 2;
             display: block;
             margin-left: auto;
