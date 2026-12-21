@@ -318,8 +318,8 @@
   <div class="kpis">
     <div class="kpi"><b>₹5 <small>/ card</small></b><span>Team Card Rate</span></div>
     <div class="kpi"><b>10 <small>BMs</small></b><span>Team Size (500 ROs)</span></div>
-    <div class="kpi"><b>0.4%</b><span>Team Billing Commission</span></div>
-    <div class="kpi"><b>₹8,25,000</b><span>Indicative / Month</span></div>
+    <div class="kpi"><b>1%</b><span>Team Billing Commission</span></div>
+    <div class="kpi"><b>₹15,75,000</b><span>Indicative / Month</span></div>
   </div>
   <table class="data">
     <tr>
@@ -339,13 +339,13 @@
     <tr>
       <td><strong>Team Medical Billing Commission</strong></td>
       <td>% of verified district team collections (Medicine + Pathology + Hospital)</td>
-      <td class="rate">0.4%</td>
+      <td class="rate">1%</td>
       <td>₹12,50,00,000 team billing <span style="color:var(--muted)">(500 ROs × ₹2,50,000)</span></td>
-      <td class="r amt">₹5,00,000</td>
+      <td class="r amt">₹12,50,000</td>
     </tr>
     <tr class="total">
       <td colspan="4"><strong>Total indicative honorarium at 100% prescribed team targets</strong></td>
-      <td class="r amt">₹8,25,000 / month</td>
+      <td class="r amt">₹15,75,000 / month</td>
     </tr>
   </table>
   <p class="note">
@@ -353,7 +353,7 @@
     The entire honorarium is performance-linked and indicative earnings are shown at 100% of prescribed monthly
     targets. It is payable solely on verified district team card enrolments and verified district team billing collections recorded in
     Foundation systems, and will be proportionately lower at lower achievement levels
-    (e.g., at 50% of team card &amp; billing targets, approx. ₹4,12,500).
+    (e.g., at 50% of team card &amp; billing targets, approx. ₹7,87,500).
     Honorarium is disbursed by the <strong>10th of the following month</strong>.
   </p>
 
