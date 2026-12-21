@@ -134,6 +134,18 @@ const aboutLinks = [
   const onScroll = () => header?.classList.toggle('scrolled', window.scrollY > 24);
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
+
+  /* Publish live header height so sticky/pinned sections sit exactly below it */
+  const rootEl = document.documentElement;
+  const syncHeaderH = () => {
+    if (!header) return;
+    rootEl.style.setProperty('--header-h', `${Math.round(header.getBoundingClientRect().height)}px`);
+  };
+  syncHeaderH();
+  window.addEventListener('resize', syncHeaderH);
+  if (header && 'ResizeObserver' in window) {
+    new ResizeObserver(syncHeaderH).observe(header);
+  }
 </script>
 
 <style>

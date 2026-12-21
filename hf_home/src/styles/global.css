@@ -39,6 +39,7 @@
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
 
   --container: 1240px;
+  --header-h: 100px;
   --radius-sm: 10px;
   --radius: 18px;
   --radius-lg: 26px;
@@ -64,7 +65,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 100px;
+  scroll-padding-top: calc(var(--header-h, 100px) + 14px);
   -webkit-text-size-adjust: 100%;
   overflow-x: clip;
 }
@@ -543,6 +544,16 @@ p {
   transform: none;
 }
 
+/* Scroll-scrubbed word reveal (homepage, driven by home-motion.ts) ---------- */
+.js [data-scrub-text] .scrub-word {
+  opacity: 0.16;
+  transition: opacity 0.45s ease;
+}
+
+.js [data-scrub-text] .scrub-word.is-lit {
+  opacity: 1;
+}
+
 /* Skip link --------------------------------------------------------------- */
 .skip-link {
   position: absolute;
@@ -594,6 +605,12 @@ p {
   .btn-sm {
     min-height: 44px;
   }
+
+  /* Comfortable thumb targets for text links on phones */
+  .link-arrow {
+    min-height: 42px;
+    padding-block: 8px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -623,5 +640,10 @@ p {
 
   [data-parallax] {
     transform: none !important;
+  }
+
+  .js [data-scrub-text] .scrub-word {
+    opacity: 1;
+    transition: none;
   }
 }

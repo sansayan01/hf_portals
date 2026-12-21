@@ -25,12 +25,12 @@ const stories = [
 ];
 ---
 
-<section class="stories" data-stories>
+<section class="stories" id="stories" data-stories data-hpin>
   <div class="container">
     <div class="st-head">
       <div data-reveal>
         <span class="idx idx--light"><b>04</b> Impact stories</span>
-        <h2 class="st-title" data-split>Real change, <em>real smiles.</em></h2>
+        <h2 class="st-title" data-scrub-text>Real change, <em>real smiles.</em></h2>
       </div>
       <p class="st-intro" data-reveal="fade" style="--d:120ms">
         Behind every camp and every certificate is a family that can look forward to a healthier
@@ -39,35 +39,51 @@ const stories = [
     </div>
   </div>
 
-  <!-- Horizontal scroll-snap story rail -->
-  <div class="st-rail" data-st-rail>
-    <div class="st-track" data-st-track>
-      {stories.map((s, i) => (
-        <article class="st-card" data-st-card>
-          <figure class="st-media" data-tilt="8">
-            <div class="st-par" data-parallax="0.2">
-              <img src={s.img} alt={s.alt} width="1000" height="700" loading="lazy" />
-            </div>
-            <figcaption class="st-tag"><i aria-hidden="true"></i> {s.tag}</figcaption>
-            <span class="st-media-num" aria-hidden="true">{s.num}</span>
-            <span class="st-sheen" aria-hidden="true"></span>
-          </figure>
+  <!-- Horizontal rail: native scroll-snap on mobile, pinned scroll-driven on desktop -->
+  <div class="st-hpin" data-hpin-wrap>
+    <div class="st-pin" data-hpin-stage>
+      <div class="st-rail" data-st-rail>
+        <div class="st-track" data-st-track data-hpin-track>
+          {stories.map((s, i) => (
+            <article class="st-card" data-st-card data-hpin-card={i}>
+              <figure class="st-media" data-tilt="8">
+                <div class="st-par" data-parallax="0.2">
+                  <img src={s.img} alt={s.alt} width="1000" height="700" loading="lazy" />
+                </div>
+                <figcaption class="st-tag"><i aria-hidden="true"></i> {s.tag}</figcaption>
+                <span class="st-media-num" aria-hidden="true">{s.num}</span>
+                <span class="st-sheen" aria-hidden="true"></span>
+              </figure>
 
-          <div class="st-body">
-            <h3>{s.title}</h3>
-            <p>{s.text}</p>
-            <a href={s.link} class="link-arrow link-arrow--light">
-              {s.linkLabel} <Icon name="arrow-right" size={16} />
-            </a>
-          </div>
-        </article>
-      ))}
-    </div>
-    <div class="container st-rail-foot">
-      <div class="st-rail-hint"><Icon name="arrow-right" size={14} /> Scroll / drag sideways</div>
-      <div class="st-rail-dots" aria-hidden="true">
-        {stories.map((_, i) => <span class="st-dot" data-st-dot={i}></span>)}
+              <div class="st-body">
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+                <a href={s.link} class="link-arrow link-arrow--light">
+                  {s.linkLabel} <Icon name="arrow-right" size={16} />
+                </a>
+              </div>
+            </article>
+          ))}
+
+          <!-- Closing quote panel — revealed only while the rail is pinned on desktop -->
+          <aside class="st-quote-panel" data-st-quote-panel>
+            <span class="st-quote-mark" aria-hidden="true"><Icon name="quote" size={30} /></span>
+            <p>“You may forget this donation, but <em>someone will remember it forever.</em>”</p>
+            <cite>Every minute matters. Every donation counts.</cite>
+          </aside>
+        </div>
       </div>
+      <div class="container st-rail-foot">
+        <div class="st-rail-hint">
+          <Icon name="arrow-right" size={14} />
+          <span class="st-hint-native">Scroll / drag sideways</span>
+          <span class="st-hint-pin">Keep scrolling — stories move sideways</span>
+        </div>
+        <div class="st-rail-dots" aria-hidden="true">
+          {stories.map((_, i) => <span class="st-dot" data-st-dot={i}></span>)}
+        </div>
+      </div>
+      <span class="st-pinbar" aria-hidden="true"><i></i></span>
     </div>
   </div>
 
@@ -97,6 +113,7 @@ const stories = [
       let startScroll = 0;
       if (!isTouch) {
         rail.addEventListener('pointerdown', (e) => {
+          if (section.classList.contains('is-hpinned')) return;
           if (e.pointerType === 'mouse' && e.button !== 0) return;
           dragging = true;
           startX = e.clientX;
@@ -116,8 +133,9 @@ const stories = [
         rail.addEventListener('pointercancel', end);
       }
 
-      // Depth on scroll + active dot
+      // Depth on scroll + active dot (pinned desktop mode is driven by home-motion.ts)
       const update = () => {
+        if (section.classList.contains('is-hpinned')) return;
         const r = rail.getBoundingClientRect();
         const cx = r.left + r.width / 2;
         let best = 0;
@@ -226,6 +244,7 @@ const stories = [
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
     cursor: grab;
     padding-block: 10px 26px;
     perspective: 1600px;
@@ -490,6 +509,150 @@ const stories = [
     letter-spacing: 0.18em;
     text-transform: uppercase;
     color: rgba(255, 255, 255, 0.5);
+  }
+
+  /* ---------------- Pinned horizontal mode (desktop, driven by home-motion.ts) ---------------- */
+  .st-hpin,
+  .st-pin {
+    position: relative;
+  }
+
+  .st-hint-pin {
+    display: none;
+  }
+
+  .st-quote-panel,
+  .st-pinbar {
+    display: none;
+  }
+
+  .stories.is-hpinned .st-pin {
+    position: sticky;
+    top: var(--header-h, 100px);
+    height: calc(100vh - var(--header-h, 100px));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: clip;
+    padding-block: clamp(8px, 1.6vh, 20px) 6px;
+  }
+
+  .stories.is-hpinned .st-rail {
+    overflow: visible;
+    scroll-snap-type: none;
+    cursor: default;
+    padding-block: 8px 10px;
+    flex-shrink: 0;
+  }
+
+  .stories.is-hpinned .st-track {
+    align-items: center;
+    gap: clamp(24px, 3vw, 46px);
+    padding-inline: clamp(24px, 5vw, 80px);
+    transform: translate3d(calc(var(--hp, 0) * var(--hp-dist, 0px) * -1), 0, 0);
+    will-change: transform;
+  }
+
+  .stories.is-hpinned .st-card {
+    width: clamp(440px, min(58vw, calc((100vh - var(--header-h, 100px) - 300px) / 0.68)), 820px);
+    gap: clamp(14px, 2vh, 20px);
+  }
+
+  .stories.is-hpinned .st-body h3 {
+    font-size: clamp(1.4rem, 2.1vw, 1.95rem);
+  }
+
+  .stories.is-hpinned .st-body p {
+    margin-top: 10px;
+    font-size: 0.93rem;
+    line-height: 1.68;
+  }
+
+  .stories.is-hpinned .st-body .link-arrow {
+    margin-top: 12px;
+  }
+
+  .stories.is-hpinned .st-rail-foot {
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .stories.is-hpinned .st-hint-native {
+    display: none;
+  }
+
+  .stories.is-hpinned .st-hint-pin {
+    display: inline;
+  }
+
+  .stories.is-hpinned .st-quote-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    flex-shrink: 0;
+    width: clamp(360px, 44vw, 620px);
+    padding: clamp(28px, 3.6vw, 48px);
+    border-radius: 26px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 46px 90px -40px rgba(0, 0, 0, 0.7);
+  }
+
+  .stories.is-hpinned .st-quote-panel .st-quote-mark {
+    margin-bottom: 22px;
+  }
+
+  .stories.is-hpinned .st-quote-panel p {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.6vw, 2.5rem);
+    font-weight: 500;
+    line-height: 1.16;
+    letter-spacing: -0.035em;
+    color: #fff;
+    text-wrap: balance;
+  }
+
+  .stories.is-hpinned .st-quote-panel em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    color: var(--gold-400);
+    font-size: 1.08em;
+  }
+
+  .stories.is-hpinned .st-quote-panel cite {
+    display: inline-block;
+    margin-top: 22px;
+    font-family: var(--font-mono);
+    font-style: normal;
+    font-size: 0.66rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .stories.is-hpinned .st-quote {
+    display: none;
+  }
+
+  .stories.is-hpinned .st-pinbar {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .stories.is-hpinned .st-pinbar i {
+    display: block;
+    height: 100%;
+    transform-origin: left center;
+    transform: scaleX(var(--hp, 0));
+    background: linear-gradient(90deg, var(--gold-400), var(--gold-600));
   }
 
   @media (max-width: 900px) {

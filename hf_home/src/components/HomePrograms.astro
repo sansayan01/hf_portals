@@ -10,7 +10,7 @@ const themes = ['gold', 'emerald', 'navy', 'cream', 'blue', 'paper'];
     <div class="pe-head">
       <div data-reveal>
         <span class="idx idx--light"><b>02</b> What we do</span>
-        <h2 class="pe-title">Six programmes. <em>One promise.</em></h2>
+        <h2 class="pe-title" data-scrub-text>Six programmes. <em>One promise.</em></h2>
       </div>
       <div class="pe-intro" data-reveal="fade" style="--d:120ms">
         <p>
@@ -65,8 +65,8 @@ const themes = ['gold', 'emerald', 'navy', 'cream', 'blue', 'paper'];
               <p class="pe-summary">{p.summary}</p>
               <p class="pe-detail">{p.detail}</p>
               <ul class="pe-points">
-                {p.points.map((pt) => (
-                  <li><span class="pe-check"><Icon name="check" size={13} /></span><span>{pt}</span></li>
+                {p.points.map((pt, pi) => (
+                  <li style={`--pi:${pi}`}><span class="pe-check"><Icon name="check" size={13} /></span><span>{pt}</span></li>
                 ))}
               </ul>
               <div class="pe-card-foot">
@@ -118,25 +118,161 @@ const themes = ['gold', 'emerald', 'navy', 'cream', 'blue', 'paper'];
     const n = cards.length;
     let current = 0;
 
-    const activate = (i: number, focusBtn = false) => {
+    /* Phones/tablets (<=980px): cards form a swipeable snap rail synced with the tabs */
+    const panels = section.querySelector<HTMLElement>('.pe-panels');
+    const railMq = window.matchMedia('(max-width: 980px)');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let railLock = false;
+    let railLockTimer = 0;
+
+    const scrollPanelsTo = (idx: number, instant = false) => {
+      const card = cards[idx];
+      if (!card || !panels || !railMq.matches) return;
+      const cr = card.getBoundingClientRect();
+      const pr = panels.getBoundingClientRect();
+      const contentX = cr.left - pr.left + panels.scrollLeft;
+      const target = Math.max(0, contentX - (panels.clientWidth - card.offsetWidth) / 2);
+      railLock = true;
+      window.clearTimeout(railLockTimer);
+      railLockTimer = window.setTimeout(() => { railLock = false; }, 750);
+      panels.scrollTo({ left: target, behavior: reduceMotion || instant ? 'auto' : 'smooth' });
+    };
+
+    /* Autoplay for the phone rail: cycle cards 1 -> 6 -> 1 while the section is on screen.
+       Pauses while the user interacts, resumes after an idle gap. */
+    let autoTimer = 0;
+    let resumeTimer = 0;
+    let sectionVisible = false;
+    let userHold = false;
+
+    const tickAutoplay = () => {
+      if (document.hidden || !sectionVisible || userHold || !railMq.matches) return;
+      const next = current + 1 >= n ? 0 : current + 1;
+      activate(next, false, false, { auto: true, instant: next === 0 });
+    };
+    const clearAuto = () => {
+      window.clearInterval(autoTimer);
+      autoTimer = 0;
+    };
+    const startAutoplay = () => {
+      clearAuto();
+      if (reduceMotion || !railMq.matches || userHold || !sectionVisible || document.hidden) return;
+      autoTimer = window.setInterval(tickAutoplay, 3800);
+    };
+    const pauseAutoplay = (resumeMs = 6000) => {
+      userHold = true;
+      clearAuto();
+      window.clearTimeout(resumeTimer);
+      resumeTimer = window.setTimeout(() => {
+        userHold = false;
+        startAutoplay();
+      }, resumeMs);
+    };
+
+    if ('IntersectionObserver' in window) {
+      const autoIO = new IntersectionObserver(
+        (entries) => {
+          sectionVisible = entries[0]?.isIntersecting ?? false;
+          if (sectionVisible) startAutoplay();
+          else clearAuto();
+        },
+        { threshold: 0.3 }
+      );
+      autoIO.observe(section);
+    } else {
+      sectionVisible = true;
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) clearAuto();
+      else startAutoplay();
+    });
+    if (panels) {
+      panels.addEventListener('pointerdown', () => pauseAutoplay(), { passive: true });
+      panels.addEventListener('wheel', () => pauseAutoplay(), { passive: true });
+    }
+    section.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') pauseAutoplay();
+    });
+    section.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      userHold = false;
+      window.clearTimeout(resumeTimer);
+      startAutoplay();
+    });
+
+    const activate = (i: number, focusBtn = false, fromScroll = false, opts: { auto?: boolean; instant?: boolean } = {}) => {
       current = ((i % n) + n) % n;
       btns.forEach((b, j) => {
         b.classList.toggle('is-active', j === current);
         b.setAttribute('aria-selected', j === current ? 'true' : 'false');
       });
       cards.forEach((c, j) => {
-        const on = j === current;
-        c.classList.toggle('is-active', on);
-        if (on) c.removeAttribute('hidden');
-        else c.setAttribute('hidden', '');
+        c.classList.toggle('is-active', j === current);
+        if (!railMq.matches) {
+          if (j === current) c.removeAttribute('hidden');
+          else c.setAttribute('hidden', '');
+        }
       });
+      if (railMq.matches && !fromScroll) scrollPanelsTo(current, !!opts.instant);
+      if (!fromScroll && !opts.auto) pauseAutoplay();
       dots.forEach((d, j) => {
         d.classList.toggle('is-active', j === current);
         d.setAttribute('aria-selected', j === current ? 'true' : 'false');
       });
       if (curEl) curEl.textContent = String(current + 1).padStart(2, '0');
+
+      /* Replay a staggered entrance for the newly active programme card */
+      const activeCard = cards[current];
+      if (activeCard && !fromScroll && !reduceMotion) {
+        activeCard.classList.remove('is-entering');
+        void activeCard.offsetWidth;
+        activeCard.classList.add('is-entering');
+      }
+
       if (focusBtn) btns[current]?.focus();
     };
+
+    /* Mobile rail: swiping the cards syncs tabs / dots / counter */
+    if (panels) {
+      let railTicking = false;
+      panels.addEventListener(
+        'scroll',
+        () => {
+          if (!railMq.matches || railLock || railTicking) return;
+          railTicking = true;
+          requestAnimationFrame(() => {
+            railTicking = false;
+            if (!railMq.matches || railLock) return;
+            const pr = panels.getBoundingClientRect();
+            const center = panels.scrollLeft + panels.clientWidth / 2;
+            let best = 0;
+            let bestD = Infinity;
+            cards.forEach((c, j) => {
+              const cr = c.getBoundingClientRect();
+              const cc = cr.left - pr.left + panels.scrollLeft + cr.width / 2;
+              const d = Math.abs(cc - center);
+              if (d < bestD) {
+                bestD = d;
+                best = j;
+              }
+            });
+            if (best !== current) activate(best, false, true);
+          });
+        },
+        { passive: true }
+      );
+      if (typeof railMq.addEventListener === 'function') {
+        railMq.addEventListener('change', () => {
+          activate(current);
+          if (railMq.matches) {
+            userHold = false;
+            startAutoplay();
+          } else {
+            clearAuto();
+          }
+        });
+      }
+    }
 
     btns.forEach((b, i) => {
       b.addEventListener('click', () => activate(i));
@@ -157,6 +293,7 @@ const themes = ['gold', 'emerald', 'navy', 'cream', 'blue', 'paper'];
     let startX = 0;
     stage?.addEventListener('touchstart', (e) => { startX = e.changedTouches[0]?.clientX ?? 0; }, { passive: true });
     stage?.addEventListener('touchend', (e) => {
+      if (railMq.matches) return; // rail scrolls natively on phones/tablets
       const dx = (e.changedTouches[0]?.clientX ?? 0) - startX;
       if (Math.abs(dx) > 56) activate(current + (dx < 0 ? 1 : -1));
     }, { passive: true });
@@ -368,6 +505,43 @@ const themes = ['gold', 'emerald', 'navy', 'cream', 'blue', 'paper'];
     opacity: 1;
     visibility: visible;
     transform: none;
+  }
+
+  /* Staggered content entrance on tab switch */
+  .pe-card.is-entering .pe-card-top,
+  .pe-card.is-entering h3,
+  .pe-card.is-entering .pe-summary,
+  .pe-card.is-entering .pe-detail,
+  .pe-card.is-entering .pe-points li,
+  .pe-card.is-entering .pe-card-foot {
+    animation: peEnter 0.55s var(--ease-out) both;
+  }
+
+  .pe-card.is-entering h3 {
+    animation-delay: 0.04s;
+  }
+
+  .pe-card.is-entering .pe-summary {
+    animation-delay: 0.08s;
+  }
+
+  .pe-card.is-entering .pe-detail {
+    animation-delay: 0.12s;
+  }
+
+  .pe-card.is-entering .pe-points li {
+    animation-delay: calc(var(--pi, 0) * 55ms + 150ms);
+  }
+
+  .pe-card.is-entering .pe-card-foot {
+    animation-delay: 0.34s;
+  }
+
+  @keyframes peEnter {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 12px, 0);
+    }
   }
 
   .pe-card[hidden] {
@@ -586,6 +760,41 @@ const themes = ['gold', 'emerald', 'navy', 'cream', 'blue', 'paper'];
 
     .pe-item-arrow {
       display: none;
+    }
+  }
+
+  /* Phones/tablets: programme cards become a swipeable snap rail synced with the tabs */
+  @media (max-width: 980px) {
+    .pe-panels {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      padding-block: 6px 12px;
+    }
+
+    .pe-panels::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pe-card {
+      flex: 0 0 min(88%, 480px);
+      scroll-snap-align: center;
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition: opacity 0.4s var(--ease-out);
+    }
+
+    .pe-card[hidden] {
+      display: block;
+    }
+
+    .pe-card:not(.is-active) {
+      opacity: 0.45;
     }
   }
 

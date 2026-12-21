@@ -2,15 +2,15 @@
 import Icon from './Icon.astro';
 import { gallery } from '../data/gallery';
 
-const rowA = [36, 28, 40, 0, 11, 21, 25, 29, 37, 1].map((i) => gallery[i]);
-const rowB = [13, 32, 2, 17, 30, 8, 34, 22, 39, 6].map((i) => gallery[i]);
+const rowA = [36, 28, 40, 0, 11, 21, 25, 29, 37, 1].map((i) => ({ ...gallery[i]!, index: i }));
+const rowB = [13, 32, 2, 17, 30, 8, 34, 22, 39, 6].map((i) => ({ ...gallery[i]!, index: i }));
 ---
 
-<section class="ghome" id="moments">
+<section class="ghome" id="moments" data-gallery>
   <div class="container gh-head">
     <div data-reveal>
       <span class="idx"><b>05</b> Moments</span>
-      <h2 class="gh-title">Smiles we've <em>shared.</em></h2>
+      <h2 class="gh-title" data-scrub-text>Smiles we've <em>shared.</em></h2>
     </div>
     <div class="gh-side" data-reveal="fade" style="--d:120ms">
       <p>
@@ -27,9 +27,9 @@ const rowB = [13, 32, 2, 17, 30, 8, 34, 22, 39, 6].map((i) => gallery[i]);
         {[0, 1].map((g) => (
           <div class="gm-group" aria-hidden={g === 1 ? 'true' : undefined}>
             {rowA.map((img) => (
-              <a href="/gallery" class="gm-item" tabindex={g === 1 ? -1 : undefined}>
+              <a href="/gallery" class="gm-item" data-gallery-index={img.index} tabindex={g === 1 ? -1 : undefined}>
                 <img src={`/images/mq/${img.src.replace('/images/', '')}`} alt={g === 0 ? img.alt : ''} width="520" height="372" loading="lazy" decoding="async" fetchpriority="low" />
-                <span class="gm-cap" aria-hidden="true">View gallery</span>
+                <span class="gm-cap" aria-hidden="true">Open photo</span>
               </a>
             ))}
           </div>
@@ -42,9 +42,9 @@ const rowB = [13, 32, 2, 17, 30, 8, 34, 22, 39, 6].map((i) => gallery[i]);
         {[0, 1].map((g) => (
           <div class="gm-group" aria-hidden={g === 1 ? 'true' : undefined}>
             {rowB.map((img) => (
-              <a href="/gallery" class="gm-item" tabindex={g === 1 ? -1 : undefined}>
+              <a href="/gallery" class="gm-item" data-gallery-index={img.index} tabindex={g === 1 ? -1 : undefined}>
                 <img src={`/images/mq/${img.src.replace('/images/', '')}`} alt={g === 0 ? img.alt : ''} width="520" height="372" loading="lazy" decoding="async" fetchpriority="low" />
-                <span class="gm-cap" aria-hidden="true">View gallery</span>
+                <span class="gm-cap" aria-hidden="true">Open photo</span>
               </a>
             ))}
           </div>
@@ -58,50 +58,6 @@ const rowB = [13, 32, 2, 17, 30, 8, 34, 22, 39, 6].map((i) => gallery[i]);
     <a href="/gallery" class="link-arrow">See every moment <Icon name="arrow-right" size={16} /></a>
   </div>
 </section>
-
-<script>
-  const section = document.querySelector<HTMLElement>('.ghome');
-  if (section) {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    /* Perf: only animate while the section is near the viewport.
-       Offscreen the tracks are paused and get no will-change layer. */
-    if (!reduce) {
-      let ticking = false;
-      const update = () => {
-        ticking = false;
-        const r = section.getBoundingClientRect();
-        const inView = r.bottom > -240 && r.top < window.innerHeight + 240;
-        section.classList.toggle('is-inview', inView);
-      };
-      const request = () => {
-        if (!ticking) { ticking = true; requestAnimationFrame(update); }
-      };
-      update();
-      window.addEventListener('scroll', request, { passive: true });
-      window.addEventListener('resize', request);
-      if ('IntersectionObserver' in window) {
-        const io = new IntersectionObserver(
-          (entries) => entries.forEach((en) => section.classList.toggle('is-inview', en.isIntersecting)),
-          { rootMargin: '240px 0px' }
-        );
-        io.observe(section);
-      }
-    }
-
-    /* Pause while a finger/mouse is pressing on a row (touch friendly) */
-    section.querySelectorAll<HTMLElement>('[data-gm-row]').forEach((row) => {
-      const track = row.querySelector<HTMLElement>('[data-gm-track]');
-      if (!track) return;
-      const pause = () => { track.style.animationPlayState = 'paused'; };
-      const resume = () => { track.style.animationPlayState = ''; };
-      row.addEventListener('pointerdown', pause);
-      row.addEventListener('pointerup', resume);
-      row.addEventListener('pointercancel', resume);
-      row.addEventListener('pointerleave', resume);
-    });
-  }
-</script>
 
 <style>
   .ghome {
@@ -162,18 +118,13 @@ const rowB = [13, 32, 2, 17, 30, 8, 34, 22, 39, 6].map((i) => gallery[i]);
   .gm-row {
     overflow: hidden;
     transform-style: preserve-3d;
+    touch-action: pan-y;
   }
 
   .gm-track {
     display: flex;
     width: max-content;
     animation: gmMove var(--dur, 64s) linear infinite;
-    animation-play-state: paused;
-  }
-
-  .ghome.is-inview .gm-track {
-    will-change: transform;
-    animation-play-state: running;
   }
 
   .gm-track--rev {
@@ -182,6 +133,12 @@ const rowB = [13, 32, 2, 17, 30, 8, 34, 22, 39, 6].map((i) => gallery[i]);
 
   .gm-row:hover .gm-track {
     animation-play-state: paused;
+  }
+
+  /* JS-driven mode (home-motion.ts): rAF transform + scroll-velocity boost */
+  .ghome.is-marquee-js .gm-track {
+    animation: none;
+    will-change: transform;
   }
 
   .gm-group {
@@ -200,6 +157,7 @@ const rowB = [13, 32, 2, 17, 30, 8, 34, 22, 39, 6].map((i) => gallery[i]);
     overflow: hidden;
     background: var(--cream-deep);
     box-shadow: 0 18px 36px -22px rgba(11, 14, 26, 0.4);
+    cursor: zoom-in;
     transform-style: preserve-3d;
     transition: transform 0.6s var(--ease-out), box-shadow 0.5s ease;
   }

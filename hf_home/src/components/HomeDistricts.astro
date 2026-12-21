@@ -18,7 +18,7 @@ const nodePos: Record<string, { x: string; y: string }> = {
 };
 ---
 
-<section class="dhome">
+<section class="dhome" id="districts" data-districts>
   <div class="container">
     <div class="dh-head">
       <div data-reveal>
@@ -34,7 +34,7 @@ const nodePos: Record<string, { x: string; y: string }> = {
       <aside class="dh-map" data-reveal="left" aria-label="Schematic map of our districts in West Bengal">
         <div class="dh-map-head">
           <span>West Bengal</span>
-          <small>Schematic — tap a district</small>
+          <small data-dh-live>Schematic — tap a district</small>
         </div>
         <div class="dh-map-stage">
           <svg class="dh-map-svg" viewBox="55 140 290 360" aria-hidden="true" focusable="false">
@@ -43,6 +43,7 @@ const nodePos: Record<string, { x: string; y: string }> = {
           {districts.map((d) => (
             <a
               href={`/district-info/${d.slug}`}
+              data-dh-node={d.slug}
               class:list={['dh-node', { 'is-hq': d.slug === 'burdwan', 'is-soon': d.status === 'upcoming' }]}
               style={`--x:${nodePos[d.slug]?.x ?? '50%'};--y:${nodePos[d.slug]?.y ?? '50%'}`}
               aria-label={`${d.name} — view district`}
@@ -177,7 +178,7 @@ const nodePos: Record<string, { x: string; y: string }> = {
   /* Schematic district map */
   .dh-map {
     position: sticky;
-    top: 104px;
+    top: calc(var(--header-h, 100px) + 20px);
     background: var(--paper);
     border: 1px solid var(--line);
     border-radius: 26px;
@@ -206,6 +207,12 @@ const nodePos: Record<string, { x: string; y: string }> = {
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--muted);
+    text-align: right;
+    transition: color 0.3s;
+  }
+
+  .dh-map-head small.is-live {
+    color: var(--gold-600);
   }
 
   .dh-map-stage {
@@ -247,7 +254,7 @@ const nodePos: Record<string, { x: string; y: string }> = {
     background: var(--emerald-600);
     border: 2px solid var(--paper);
     box-shadow: 0 2px 8px rgba(11, 14, 26, 0.35);
-    transition: transform 0.3s var(--ease), background 0.3s;
+    transition: transform 0.3s var(--ease), background 0.3s, box-shadow 0.3s;
   }
 
   .dh-node span {
@@ -266,13 +273,16 @@ const nodePos: Record<string, { x: string; y: string }> = {
   }
 
   .dh-node:hover i,
-  .dh-node:focus-visible i {
+  .dh-node:focus-visible i,
+  .dh-node.is-hot i {
     transform: scale(1.35);
     background: var(--gold-500);
+    box-shadow: 0 0 0 6px rgba(224, 165, 46, 0.25);
   }
 
   .dh-node:hover span,
-  .dh-node:focus-visible span {
+  .dh-node:focus-visible span,
+  .dh-node.is-hot span {
     background: var(--navy-900);
     color: #fff;
   }
@@ -377,12 +387,14 @@ const nodePos: Record<string, { x: string; y: string }> = {
   .dh-blocks i:nth-child(4) { width: 14px; }
   .dh-blocks i:nth-child(5) { width: 20px; }
 
-  .dh-card:hover .dh-blocks {
+  .dh-card:hover .dh-blocks,
+  .dh-card.is-hot .dh-blocks {
     opacity: 0.55;
     transform: translateZ(26px);
   }
 
-  .dh-card:hover {
+  .dh-card:hover,
+  .dh-card.is-hot {
     background: var(--navy-900);
     border-color: rgba(255, 255, 255, 0.08);
     --fg: #fff;
@@ -390,11 +402,13 @@ const nodePos: Record<string, { x: string; y: string }> = {
     box-shadow: 0 40px 70px -28px rgba(6, 9, 23, 0.65);
   }
 
-  .dh-card.is-hq:hover {
+  .dh-card.is-hq:hover,
+  .dh-card.is-hq.is-hot {
     background: var(--navy-900);
   }
 
-  .dh-card:hover .dh-glow {
+  .dh-card:hover .dh-glow,
+  .dh-card.is-hot .dh-glow {
     opacity: 1;
   }
 
@@ -421,7 +435,8 @@ const nodePos: Record<string, { x: string; y: string }> = {
     color: rgba(11, 14, 26, 0.72);
   }
 
-  .dh-card.is-hq:hover .dh-idx {
+  .dh-card.is-hq:hover .dh-idx,
+  .dh-card.is-hq.is-hot .dh-idx {
     color: var(--gold-400);
   }
 
@@ -441,7 +456,8 @@ const nodePos: Record<string, { x: string; y: string }> = {
     color: var(--ink);
   }
 
-  .dh-card:hover .dh-arrow {
+  .dh-card:hover .dh-arrow,
+  .dh-card.is-hot .dh-arrow {
     background: var(--gold-400);
     color: var(--ink);
     transform: rotate(45deg);
@@ -484,7 +500,8 @@ const nodePos: Record<string, { x: string; y: string }> = {
     transform: translateZ(24px);
   }
 
-  .dh-card:hover .dh-foot {
+  .dh-card:hover .dh-foot,
+  .dh-card.is-hot .dh-foot {
     border-color: rgba(255, 255, 255, 0.14);
   }
 
@@ -510,7 +527,8 @@ const nodePos: Record<string, { x: string; y: string }> = {
     color: var(--emerald-800);
   }
 
-  .dh-card:hover .dh-meta :global(.icon) {
+  .dh-card:hover .dh-meta :global(.icon),
+  .dh-card.is-hot .dh-meta :global(.icon) {
     color: var(--gold-400);
   }
 
@@ -576,6 +594,21 @@ const nodePos: Record<string, { x: string; y: string }> = {
 
     .dh-map {
       max-width: 330px;
+    }
+
+    /* Bigger tap targets for the schematic map nodes */
+    .dh-node {
+      padding: 8px 6px;
+    }
+
+    .dh-node span {
+      padding: 5px 10px;
+      font-size: 0.6rem;
+    }
+
+    .dh-node i {
+      width: 13px;
+      height: 13px;
     }
   }
 

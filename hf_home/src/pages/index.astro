@@ -12,6 +12,7 @@ import HomeGallery from '../components/HomeGallery.astro';
 import HomePartners from '../components/HomePartners.astro';
 import CtaBand from '../components/CtaBand.astro';
 import DownloadApp from '../components/DownloadApp.astro';
+import SectionRail from '../components/SectionRail.astro';
 import { site } from '../data/site';
 import { getTotalBlocks } from '../data/districts';
 
@@ -35,6 +36,7 @@ const tickerItems = [
   noSuffix
   description={site.description}
 >
+  <SectionRail />
   <Hero />
   <DownloadApp />
   <Ticker items={tickerItems} variant="gold" duration={42} />
@@ -48,3 +50,7 @@ const tickerItems = [
   <HomePartners />
   <CtaBand />
 </BaseLayout>
+
+<script>
+  import '../scripts/home-motion';
+</script>

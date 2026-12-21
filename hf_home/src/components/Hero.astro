@@ -653,6 +653,12 @@ const slides = [
           document.addEventListener('keydown', onKey);
         };
 
+        /* Any section (e.g. homepage marquee) can open this lightbox at a photo */
+        hero.addEventListener('hf:open-gallery', (e) => {
+          const idx = Number((e as CustomEvent<{ index?: number }>).detail?.index ?? 0);
+          openGallery(Number.isFinite(idx) ? idx : 0);
+        });
+
         lbPrev?.addEventListener('click', () => render(idx - 1));
         lbNext?.addEventListener('click', () => render(idx + 1));
         lbClose?.addEventListener('click', closeLb);
@@ -744,6 +750,8 @@ const slides = [
     pointer-events: none;
     filter: blur(70px);
     opacity: 0.8;
+    transform: translate3d(0, calc(var(--sp) * 120px), 0) scale(calc(1 + var(--sp) * 0.05));
+    will-change: transform;
   }
 
   .aurora {
@@ -802,7 +810,8 @@ const slides = [
     left: 50%;
     bottom: -0.22em;
     z-index: -1;
-    transform: translateX(-50%);
+    transform: translateX(-50%) translate3d(0, calc(var(--sp) * 110px), 0);
+    will-change: transform;
     font-family: var(--font-display);
     font-weight: 800;
     font-size: clamp(7rem, 24vw, 22rem);
@@ -820,7 +829,7 @@ const slides = [
     bottom: auto;
     top: -0.1em;
     right: -1%;
-    transform: none;
+    transform: translate3d(0, calc(var(--sp) * -90px), 0);
     font-size: clamp(4rem, 12vw, 11rem);
     -webkit-text-stroke: 1px rgba(255, 255, 255, 0.04);
     opacity: 0.7;
@@ -842,7 +851,8 @@ const slides = [
     z-index: 2;
     min-width: 0;
     transform: translate3d(0, calc(var(--sp) * -36px), 0);
-    opacity: calc(1 - var(--sp) * 0.35);
+    opacity: calc(1 - var(--sp) * 0.8);
+    will-change: transform, opacity;
   }
 
   .hero-kicker {
@@ -1171,7 +1181,8 @@ const slides = [
     width: 100%;
     aspect-ratio: 1 / 1.02;
     transform-style: preserve-3d;
-    transform: translate3d(0, calc(var(--sp) * -64px), 0) rotateX(var(--rx)) rotateY(var(--ry));
+    transform: translate3d(0, calc(var(--sp) * -70px), 0) rotateX(calc(var(--rx) + var(--sp) * 7deg)) rotateY(var(--ry))
+      scale(calc(1 - var(--sp) * 0.14));
     will-change: transform;
   }
 
@@ -1906,10 +1917,10 @@ const slides = [
   /* Phone-specific hero controls */
   @media (max-width: 640px) {
     .dc-arrow {
-      opacity: 0.92;
-      width: 34px;
-      height: 34px;
-      margin-top: -17px;
+      opacity: 0.95;
+      width: 44px;
+      height: 44px;
+      margin-top: -22px;
     }
 
     .dc-arrow--prev {
@@ -1939,8 +1950,33 @@ const slides = [
     }
 
     .dc-dots {
-      right: 4px;
-      bottom: 2px;
+      left: 10px;
+      right: auto;
+      bottom: 44px;
+    }
+
+    .dc-dot {
+      width: 38px;
+      height: 38px;
+    }
+
+    .dc-expand {
+      top: 10px;
+      right: 10px;
+      padding: 9px 13px;
+      gap: 6px;
+      font-size: 0.58rem;
+      min-height: 38px;
+    }
+
+    .hero-chip {
+      min-height: 42px;
+      padding: 10px 16px;
+    }
+
+    .hero-scroll {
+      min-height: 44px;
+      padding-block: 6px;
     }
 
     .hero-actions .btn {

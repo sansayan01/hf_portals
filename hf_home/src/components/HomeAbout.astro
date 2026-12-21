@@ -8,11 +8,11 @@ const milestones = [
 ];
 ---
 
-<section class="ahome" id="about">
+<section class="ahome" id="about" data-about>
   <div class="container">
     <div class="ah-head">
       <span class="idx" data-reveal="fade"><b>01</b> Who we are</span>
-      <h2 class="ah-title" data-reveal data-split>
+      <h2 class="ah-title" data-reveal data-scrub-text>
         We show up where <em>care doesn't reach.</em>
       </h2>
       <div class="ah-head-side" data-reveal="fade" style="--d:120ms">
@@ -23,7 +23,7 @@ const milestones = [
 
     <div class="ah-grid">
       <div class="ah-media" data-tilt="6">
-        <figure class="ah-main" data-reveal="clip">
+        <figure class="ah-main" data-reveal="scale">
           <img
             src="/images/about-main.webp"
             alt="Community members gathered at a Humanity Foundation awareness programme"
@@ -51,10 +51,15 @@ const milestones = [
         </div>
 
         <span class="ah-orbit" aria-hidden="true"></span>
+
+        <div class="ah-chapter" data-about-chapter aria-hidden="true">
+          <b data-about-num>01</b>
+          <span data-about-label>Who we are</span>
+        </div>
       </div>
 
       <div class="ah-copy">
-        <p class="ah-lead" data-reveal>
+        <p class="ah-lead" data-reveal data-about-step data-about-num="01" data-about-label="Who we are">
           Humanity Foundation is a non-government organisation registered on 24 September 2024 at
           Kendriyanagar, Keshabganj Chati, Purba Bardhaman.
         </p>
@@ -65,7 +70,7 @@ const milestones = [
         </p>
 
         <ul class="ah-mv">
-          <li data-reveal style="--d:120ms">
+          <li data-reveal style="--d:120ms" data-about-step data-about-num="02" data-about-label="Our mission">
             <span class="ah-mv-num">01</span>
             <div>
               <h3><Icon name="target" size={18} /> Our Mission</h3>
@@ -75,7 +80,7 @@ const milestones = [
               </p>
             </div>
           </li>
-          <li data-reveal style="--d:200ms">
+          <li data-reveal style="--d:200ms" data-about-step data-about-num="03" data-about-label="Our vision">
             <span class="ah-mv-num">02</span>
             <div>
               <h3><Icon name="eye" size={18} /> Our Vision</h3>
@@ -331,6 +336,55 @@ const milestones = [
     }
   }
 
+  /* Active chapter badge over the sticky media */
+  .ah-chapter {
+    position: absolute;
+    left: 18px;
+    top: 18px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px 7px 8px;
+    border-radius: 999px;
+    background: rgba(6, 9, 23, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translateZ(64px);
+  }
+
+  .ah-chapter b {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--gold-500);
+    color: var(--ink);
+    font-size: 0.6rem;
+    letter-spacing: 0.02em;
+  }
+
+  .ah-chapter.is-pop {
+    animation: chapterPop 0.45s var(--ease-out);
+  }
+
+  @keyframes chapterPop {
+    from {
+      opacity: 0.35;
+      transform: translate3d(0, 6px, 64px);
+    }
+  }
+
   /* ---------------- Copy ---------------- */
   .ah-copy {
     padding-top: clamp(4px, 1vw, 18px);
@@ -370,6 +424,28 @@ const milestones = [
 
   .ah-mv li:hover {
     padding-left: 10px;
+  }
+
+  .ah-mv li.is-current {
+    padding-left: 12px;
+    background: linear-gradient(90deg, rgba(224, 165, 46, 0.14), rgba(224, 165, 46, 0) 72%);
+  }
+
+  .ah-mv li.is-current:hover {
+    padding-left: 16px;
+  }
+
+  .ah-mv li.is-current .ah-mv-num {
+    color: var(--gold-600);
+  }
+
+  .ah-mv h3 :global(.icon) {
+    transition: transform 0.4s var(--ease), color 0.3s;
+  }
+
+  .ah-mv li.is-current h3 :global(.icon) {
+    color: var(--gold-600);
+    transform: scale(1.14);
   }
 
   .ah-mv-num {
@@ -481,6 +557,51 @@ const milestones = [
     color: var(--muted);
   }
 
+  /* Sticky storytelling on desktop: media pins while the copy scrolls beside it.
+     Placed after the base rules so it wins the cascade. */
+  @media (min-width: 981px) {
+    .ah-grid {
+      align-items: start;
+    }
+
+    .ah-media {
+      position: sticky;
+      top: calc(var(--header-h, 100px) + 24px);
+      align-self: start;
+      padding-bottom: 64px;
+    }
+
+    .ah-main {
+      aspect-ratio: 4 / 3.9;
+    }
+
+    .ah-copy {
+      padding-top: 4px;
+    }
+
+    .ah-copy > p + p {
+      margin-top: 24px;
+    }
+
+    .ah-mv {
+      margin: 44px 0;
+    }
+
+    .ah-mv li {
+      padding-block: clamp(28px, 3vw, 40px);
+    }
+  }
+
+  @media (min-width: 981px) and (max-height: 820px) {
+    .ah-main {
+      aspect-ratio: 4 / 3.4;
+    }
+
+    .ah-media {
+      padding-bottom: 56px;
+    }
+  }
+
   @media (max-width: 980px) {
     .ah-grid {
       grid-template-columns: 1fr;
@@ -577,6 +698,20 @@ const milestones = [
 
     .ah-orbit {
       display: none;
+    }
+
+    .ah-chapter {
+      left: 10px;
+      top: 10px;
+      gap: 6px;
+      padding: 5px 11px 5px 6px;
+      font-size: 0.52rem;
+    }
+
+    .ah-chapter b {
+      width: 20px;
+      height: 20px;
+      font-size: 0.52rem;
     }
   }
 

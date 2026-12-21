@@ -24,9 +24,9 @@ const {
 } = Astro.props;
 ---
 
-<section class="cta-band">
+<section class="cta-band" id="cta" data-cta>
   <div class="cta-bg" aria-hidden="true">
-    <img src="/images/cta.webp" alt="" loading="lazy" data-parallax="0.1" />
+    <img src="/images/cta.webp" alt="" loading="lazy" />
   </div>
   <div class="cta-shade" aria-hidden="true"></div>
 
@@ -44,6 +44,7 @@ const {
 
 <style>
   .cta-band {
+    --cta-p: 0.5;
     position: relative;
     overflow: hidden;
     padding-block: clamp(88px, 11vw, 168px);
@@ -56,6 +57,8 @@ const {
     position: absolute;
     inset: -14% 0;
     z-index: -2;
+    transform: translate3d(0, calc((var(--cta-p) - 0.5) * 110px), 0) scale(1.05);
+    will-change: transform;
   }
 
   .cta-bg img {
@@ -70,7 +73,7 @@ const {
     inset: 0;
     z-index: -1;
     background:
-      radial-gradient(700px 380px at 15% 0%, rgba(48, 73, 224, 0.5), transparent 62%),
+      radial-gradient(700px 380px at calc(15% + var(--cta-p) * 6%) 0%, rgba(48, 73, 224, 0.5), transparent 62%),
       linear-gradient(100deg, rgba(6, 9, 23, 0.95) 8%, rgba(10, 15, 36, 0.82) 52%, rgba(7, 54, 43, 0.72) 100%);
   }
 

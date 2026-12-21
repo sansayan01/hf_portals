@@ -10,7 +10,7 @@ const { items, variant = 'gold', reverse = false, duration = 38 } = Astro.props;
 const group = [...items, ...items, ...items];
 ---
 
-<div class:list={['ticker', `ticker--${variant}`]} aria-hidden="true">
+<div class:list={['ticker', `ticker--${variant}`]} data-ticker aria-hidden="true">
   <div class="ticker-track" style={`--dur:${duration}s;${reverse ? 'animation-direction:reverse;' : ''}`}>
     {[0, 1].map(() => (
       <div class="ticker-group">
@@ -24,6 +24,7 @@ const group = [...items, ...items, ...items];
 
 <style>
   .ticker {
+    --tv: 0;
     position: relative;
     overflow: hidden;
     border-block: 1px solid var(--line);
@@ -63,6 +64,8 @@ const group = [...items, ...items, ...items];
     display: flex;
     align-items: center;
     flex-shrink: 0;
+    transform: skewX(calc(var(--tv, 0) * 1deg));
+    will-change: transform;
   }
 
   .ticker-item {

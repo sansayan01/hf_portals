@@ -15,7 +15,7 @@ const benefits = [
 ];
 ---
 
-<section class="hm">
+<section class="hm" id="membership">
   <div class="container">
     <div class="hm-card" data-reveal>
       <div class="hm-glow" aria-hidden="true"></div>
@@ -23,7 +23,7 @@ const benefits = [
       <div class="hm-top">
         <div class="hm-copy">
           <span class="eyebrow eyebrow--light">Health Membership Card</span>
-          <h2>One card. <em>Nine ways we care.</em></h2>
+          <h2 data-scrub-text>One card. <em>Nine ways we care.</em></h2>
           <p>
             Become a Premium Health Member and unlock discounts on medicine, pathology and hospital
             services — plus free doctor consultations, free pickup &amp; drop and round-the-clock patient
@@ -108,6 +108,17 @@ const benefits = [
     box-shadow: var(--shadow-lg);
   }
 
+  .hm-card::before {
+    content: '';
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(240, 190, 88, 0.65), rgba(255, 255, 255, 0.25), transparent);
+    pointer-events: none;
+  }
+
   .hm-glow {
     position: absolute;
     right: -120px;
@@ -117,6 +128,18 @@ const benefits = [
     border-radius: 50%;
     background: radial-gradient(circle, rgba(240, 190, 88, 0.22), transparent 65%);
     pointer-events: none;
+    animation: hmGlow 9s ease-in-out infinite alternate;
+  }
+
+  @keyframes hmGlow {
+    from {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 0.75;
+    }
+    to {
+      transform: translate3d(-36px, 30px, 0) scale(1.14);
+      opacity: 1;
+    }
   }
 
   .hm-top {
@@ -352,6 +375,31 @@ const benefits = [
     background: rgba(240, 190, 88, 0.14);
     color: var(--gold-400);
     flex-shrink: 0;
+    transition: transform 0.4s var(--ease-out), background 0.35s, color 0.35s;
+  }
+
+  .hm-item:hover .hm-icon {
+    transform: scale(1.08) rotate(-4deg);
+    background: var(--gold-500);
+    color: var(--navy-950);
+  }
+
+  .hm-mbadge {
+    flex: 1 1 0;
+    display: grid;
+    gap: 2px;
+    padding: 14px 10px 12px;
+    border-radius: 16px;
+    text-align: center;
+    transition: transform 0.45s var(--ease-out);
+  }
+
+  .hm-visual:hover .hm-mbadge--gold {
+    transform: translateY(-4px) rotate(-1.4deg);
+  }
+
+  .hm-visual:hover .hm-mbadge--light {
+    transform: translateY(-4px) rotate(1.2deg);
   }
 
   .hm-text {
