@@ -50,7 +50,7 @@
             <div class="org">
                 <h1>HUMANITY FOUNDATION</h1>
                 <p>
-                    Kendriyanagar, Keshabganj Chati, Purba Bardhaman, West Bengal<br>
+                    A2, 1st Floor, Shima Apartment, 1 K.N. Sen Road, Nagerbazar, Dumdum, Kolkata - 700028<br>
                     Reg. IV-190100489 · NGO Darpan WB/2024/0469545 · 80G &amp; 12A Registered<br>
                     Email: donation@hforg.in · Website: hforg.in
                 </p>
