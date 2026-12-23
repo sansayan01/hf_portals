@@ -24,7 +24,10 @@
         .note { font-size: 12px; color: #64748b; line-height: 1.6; border-top: 1px solid #e2e8f0; padding-top: 16px; }
         .sign { margin-top: 36px; display: flex; justify-content: space-between; align-items: flex-end; }
         .sign div { font-size: 12px; color: #64748b; font-weight: 600; }
-        .sign .line { width: 200px; border-top: 1px solid #94a3b8; padding-top: 6px; text-align: center; }
+        .sign .sig-wrap { position: relative; width: 220px; text-align: center; }
+        .sign .sig-wrap .seal { position: absolute; top: -6px; right: -6px; width: 80px; height: 80px; object-fit: contain; transform: rotate(-10deg); opacity: .92; mix-blend-mode: multiply; pointer-events: none; }
+        .sign .sig-wrap .sig { display: inline-block; height: 42px; margin-top: 30px; }
+        .sign .sig-wrap .caption { border-top: 1px solid #94a3b8; padding-top: 6px; margin-top: 4px; line-height: 1.5; }
         .actions { max-width: 800px; margin: 0 auto 16px; display: flex; justify-content: space-between; align-items: center; }
         .btn { padding: 9px 18px; font-size: 13px; font-weight: 700; border-radius: 8px; border: none; cursor: pointer; text-decoration: none; }
         .btn-print { background: #e11d48; color: #fff; }
@@ -101,9 +104,23 @@
             This is a computer-generated receipt issued from the Humanity Foundation donor records.
         </div>
 
+        @php
+            $sigFile = file_exists(public_path('img/signature_small.png'))
+                ? 'img/signature_small.png'
+                : 'img/signature.png';
+            $sealFile = file_exists(public_path('img/secretary_stamp.png'))
+                ? 'img/secretary_stamp.png'
+                : null;
+        @endphp
         <div class="sign">
             <div>Receipt No: {{ $donation->receipt_number ?? '—' }}</div>
-            <div class="line">Authorised Signatory<br>Humanity Foundation</div>
+            <div class="sig-wrap">
+                @if($sealFile)
+                    <img class="seal" src="{{ asset($sealFile) }}" alt="Secretary Seal — Humanity Foundation" aria-hidden="true">
+                @endif
+                <img class="sig" src="{{ asset($sigFile) }}" alt="Signature of Sk Alamgir, Secretary">
+                <div class="caption"><strong style="color:#0f172a;">Sk Alamgir</strong><br>Secretary, Humanity Foundation (with seal)</div>
+            </div>
         </div>
     </div>
 </body>

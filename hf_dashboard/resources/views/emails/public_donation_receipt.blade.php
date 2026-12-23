@@ -26,13 +26,23 @@
     }
     $amountWords = amountInWordsPublic((int) round($amount));
 
-    // Secretary signature: CID-embedded image for email (Gmail blocks data URIs)
-    if (isset($message) && file_exists(public_path('img/signature_small.png'))) {
-        $sigPath = $message->embedData(file_get_contents(public_path('img/signature_small.png')), 'signature.png');
-    } elseif (file_exists(public_path('img/signature_small.png'))) {
-        $sigPath = asset('img/signature_small.png');
+    // Rupee glyph fallback (PDF-safe; harmless in email clients)
+    $rs = '<span style="font-family:\'DejaVu Sans\',\'Segoe UI Symbol\',sans-serif;">&#8377;</span>';
+
+    // Secretary signature + seal stamp: CID-embedded images for email (Gmail blocks data URIs)
+    $sigFile = file_exists(public_path('img/signature_small.png'))
+        ? public_path('img/signature_small.png')
+        : public_path('img/signature.png');
+    $sealFile = public_path('img/secretary_stamp.png');
+
+    if (isset($message)) {
+        $sigPath = $message->embedData(file_get_contents($sigFile), 'signature.png');
+        $sealPath = file_exists($sealFile)
+            ? $message->embedData(file_get_contents($sealFile), 'secretary_stamp.png')
+            : null;
     } else {
-        $sigPath = asset('img/signature.png');
+        $sigPath = asset(file_exists($sigFile) ? 'img/signature_small.png' : 'img/signature.png');
+        $sealPath = file_exists($sealFile) ? asset('img/secretary_stamp.png') : null;
     }
 @endphp
 <!DOCTYPE html>
@@ -75,7 +85,7 @@
                 <tr>
                     <td style="padding:16px 28px 0 28px; font-size:14px; color:#1e293b; line-height:1.8;">
                         Received with thanks from <strong>{{ $donorName }}</strong>
-                        a sum of <strong>Rupees {{ $amountWords }} Only (&#8377;{{ number_format($amount, 2) }})</strong>
+                        a sum of <strong>Rupees {{ $amountWords }} Only ({!! $rs !!}{{ number_format($amount, 2) }})</strong>
                         as a donation towards <strong>Humanity Foundation</strong>. Your generosity becomes someone's recovery.
                     </td>
                 </tr>
@@ -109,7 +119,7 @@
                             </tr>
                             <tr>
                                 <td style="padding:10px 12px; background:#eef2ff; color:#2E3093;"><strong>Amount Received</strong></td>
-                                <td style="padding:10px 12px; background:#eef2ff; color:#2E3093;"><strong>&#8377;{{ number_format($amount, 2) }}</strong> &nbsp;(Rupees {{ $amountWords }} Only)</td>
+                                <td style="padding:10px 12px; background:#eef2ff; color:#2E3093;"><strong>{!! $rs !!}{{ number_format($amount, 2) }}</strong> &nbsp;(Rupees {{ $amountWords }} Only)</td>
                             </tr>
                         </table>
                     </td>
@@ -130,12 +140,18 @@
                             <tr>
                                 <td style="font-size:12px; color:#64748b; line-height:1.7; width:60%;">
                                     Thank you for your generous support towards building a healthy, safe, strong &amp; valued society.<br>
-                                    <em>This is a computer generated receipt and does not require a physical signature.</em>
+                                    <em>This is a computer-generated receipt issued from Humanity Foundation donor records.</em>
                                 </td>
                                 <td style="text-align:right; font-size:13px; color:#334155; vertical-align:top;">
                                     For <strong>Humanity Foundation</strong><br>
-                                    <img src="{{ $sigPath }}" alt="Secretary Signature" style="height:42px; margin:6px 0 2px 0;"><br>
-                                    <span style="border-top:1px solid #94a3b8; padding-top:6px; display:inline-block;"><strong>Secretary</strong><br><span style="font-size:11px; color:#64748b;">Humanity Foundation</span></span>
+                                    <span style="position:relative; display:inline-block; width:170px; height:66px; margin:6px 0 2px 0; text-align:center;">
+                                        @if($sealPath)
+                                            <img src="{{ $sealPath }}" alt="Secretary Seal — Humanity Foundation"
+                                                 style="position:absolute; top:-4px; right:-8px; width:76px; height:76px; transform:rotate(-10deg); opacity:.92; mix-blend-mode:multiply; pointer-events:none;">
+                                        @endif
+                                        <img src="{{ $sigPath }}" alt="Signature of Sk Alamgir, Secretary" style="height:42px; margin-top:22px;">
+                                    </span><br>
+                                    <span style="border-top:1px solid #94a3b8; padding-top:6px; display:inline-block;"><strong>Sk Alamgir</strong><br><span style="font-size:11px; color:#64748b;">Secretary, Humanity Foundation &nbsp;(with seal)</span></span>
                                 </td>
                             </tr>
                         </table>
