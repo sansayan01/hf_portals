@@ -24,7 +24,7 @@
                 <tr>
                     <td style="background-color:#2E3093; padding:22px 28px; text-align:center;">
                         <div style="color:#ffffff; font-size:24px; font-weight:bold; letter-spacing:1px;">HUMANITY FOUNDATION</div>
-                        <div style="color:#c7d2fe; font-size:12px; margin-top:4px;">Kendriyanagar, Keshabganj Chati, Purba Bardhaman - 713104, West Bengal</div>
+                        <div style="color:#c7d2fe; font-size:12px; margin-top:4px;">A2, 1st Floor, Shima Apartment, 1 K.N. Sen Road, Nagerbazar, Dumdum, Kolkata - 700028, West Bengal</div>
                         <div style="color:#c7d2fe; font-size:12px; margin-top:2px;">Govt. Registration No: IV-190100489 &nbsp;|&nbsp; Email: donation@hforg.in</div>
                     </td>
                 </tr>
@@ -120,7 +120,7 @@
                 </tr>
                 <tr>
                     <td style="padding:22px 28px; text-align:center; font-size:11px; color:#94a3b8;">
-                        Humanity Foundation &bull; Purba Bardhaman, West Bengal &bull; donation@hforg.in
+                        Humanity Foundation &bull; Dumdum, Kolkata - 700028 &bull; donation@hforg.in
                     </td>
                 </tr>
             </table>

@@ -47,7 +47,7 @@ export const FALLBACK_DISTRICTS: District[] = [
     blocks: 10,
     status: 'active',
     summary:
-      'We are currently making a significant impact across ten blocks in the Purba Bardhaman district — our home district and headquarters in Kendriyanagar, Keshabganj Chati.',
+      'We are currently making a significant impact across ten blocks in the Purba Bardhaman district through health awareness and community welfare programmes.',
   },
   {
     slug: 'malda',

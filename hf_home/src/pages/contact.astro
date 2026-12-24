@@ -5,14 +5,14 @@ import Icon from '../components/Icon.astro';
 import { site } from '../data/site';
 
 const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.mapQuery)}`;
-// OpenStreetMap embed (no API key / cookies required). Marker sits on GT Road, Bardhaman 713104.
+// OpenStreetMap embed (no API key / cookies required). Marker sits at Nagerbazar, Dumdum 700028.
 const mapSrc =
-  'https://www.openstreetmap.org/export/embed.html?bbox=87.8326%2C23.2512%2C87.8566%2C23.2682&layer=mapnik&marker=23.2597%2C87.8446';
+  'https://www.openstreetmap.org/export/embed.html?bbox=88.4167%2C22.6395%2C88.4407%2C22.6565&layer=mapnik&marker=22.648%2C88.4287';
 ---
 
 <BaseLayout
   title="Contact Us"
-  description="Contact Humanity Foundation — Kendriyanagar, Keshabganj Chati, Purba Bardhaman, 713104, West Bengal. Call +91 97355 63157 or email info@hforg.in."
+  description="Contact Humanity Foundation — A2, 1st Floor, Shima Apartment, 1 K.N. Sen Road, Nagerbazar, Dumdum, Kolkata 700028, West Bengal. Call +91 97355 63157 or email info@hforg.in."
 >
   <PageHero
     eyebrow="Contact Us"
@@ -144,7 +144,7 @@ const mapSrc =
       <div class="map-frame" data-reveal>
         <iframe
           src={mapSrc}
-          title="Humanity Foundation location — Purba Bardhaman, West Bengal"
+          title="Humanity Foundation location — Dumdum, Kolkata, West Bengal"
           loading="lazy"
           referrerpolicy="no-referrer-when-downgrade"></iframe>
         <div class="map-chip">

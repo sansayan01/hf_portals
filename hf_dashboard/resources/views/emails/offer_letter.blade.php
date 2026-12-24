@@ -33,7 +33,7 @@
                 </tr>
                 <tr>
                     <td style="padding:16px 28px; background-color:#f8fafc; text-align:center; font-size:11px; color:#94a3b8;">
-                        Humanity Foundation &bull; Purba Bardhaman, West Bengal &bull; hforg.in
+                        Humanity Foundation &bull; Dumdum, Kolkata - 700028 &bull; hforg.in
                     </td>
                 </tr>
             </table>

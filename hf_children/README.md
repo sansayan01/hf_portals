@@ -1,6 +1,6 @@
 # Humanity Foundation — website preview
 
-A local, multi-page storytelling website for **Humanity Foundation**, a proposed NGO based in Burdwan, West Bengal, supporting children facing serious illness and their families.
+A local, multi-page storytelling website for **Humanity Foundation**, a proposed NGO based in Dumdum, Kolkata, West Bengal, supporting children facing serious illness and their families.
 
 This build is a **design preview**. It is not connected to the Foundation's real operations, does not accept donations and must not be presented as a live NGO service.
 

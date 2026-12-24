@@ -11,10 +11,10 @@ export const site = {
   phones: ['+91 97355 63157', '033 4640 6586'],
   phoneLinks: ['+919735563157', '+913346406586'],
   address: {
-    line1: 'Kendriyanagar, Keshabganj Chati',
-    line2: 'Purba Bardhaman, 713104, West Bengal, India',
+    line1: 'A2, 1st Floor, Shima Apartment, 1 K.N. Sen Road',
+    line2: 'Nagerbazar, Dumdum, Kolkata 700028, West Bengal, India',
   },
-  mapQuery: 'Kendriyanagar, Keshabganj Chati, Purba Bardhaman, 713104, West Bengal',
+  mapQuery: 'A2, 1st Floor, Shima Apartment, 1 K.N. Sen Road, Nagerbazar, Dumdum, Kolkata 700028, West Bengal',
   whatsappChannel: 'https://whatsapp.com/channel/0029VbBYalRDDmFNtJ3dKf2Q',
   webmail: 'https://mail.hostinger.com/',
   dashboard: 'https://dashboard.hforg.in',

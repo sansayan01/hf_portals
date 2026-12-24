@@ -352,7 +352,7 @@
 
             <span style="color: #ffffff; font-weight: bold; display:inline-block; margin-right: 1pt; padding-top: 1pt;">
                 <img src="{{ $iconHq }}" style="width: 4.5pt; height: 4.5pt; transform: translateY(0.5pt);">
-            </span> Kendriyanagar, Keshabganj Chati, Purba Bardhaman, 713104, West Bengal
+            </span> A2, 1st Floor, Shima Apartment, 1 K.N. Sen Road, Nagerbazar, Dumdum, Kolkata 700028, West Bengal
         </div>
 
     </div>

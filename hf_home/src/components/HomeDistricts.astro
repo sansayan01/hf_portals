@@ -44,7 +44,7 @@ const nodePos: Record<string, { x: string; y: string }> = {
             <a
               href={`/district-info/${d.slug}`}
               data-dh-node={d.slug}
-              class:list={['dh-node', { 'is-hq': d.slug === 'burdwan', 'is-soon': d.status === 'upcoming' }]}
+              class:list={['dh-node', { 'is-hq': d.slug === 'north-24-parganas', 'is-soon': d.status === 'upcoming' }]}
               style={`--x:${nodePos[d.slug]?.x ?? '50%'};--y:${nodePos[d.slug]?.y ?? '50%'}`}
               aria-label={`${d.name} — view district`}
             >
@@ -52,14 +52,14 @@ const nodePos: Record<string, { x: string; y: string }> = {
             </a>
           ))}
         </div>
-        <p class="dh-map-foot"><i class="dh-map-dot dh-map-dot--hq" aria-hidden="true"></i> Headquarters · Purba Bardhaman</p>
+        <p class="dh-map-foot"><i class="dh-map-dot dh-map-dot--hq" aria-hidden="true"></i> Headquarters · Dumdum, Kolkata</p>
       </aside>
 
       <div class="dh-grid">
       {districts.map((d, i) => (
         <a
           href={`/district-info/${d.slug}`}
-          class:list={['dh-card', { 'is-hq': d.slug === 'burdwan', 'is-soon': d.status === 'upcoming' }]}
+          class:list={['dh-card', { 'is-hq': d.slug === 'north-24-parganas', 'is-soon': d.status === 'upcoming' }]}
           data-dh-card={d.slug}
           data-tilt="10"
           data-reveal
@@ -77,7 +77,7 @@ const nodePos: Record<string, { x: string; y: string }> = {
           <div class="dh-body">
             <h3>{d.short}</h3>
             <span class="dh-tag">
-              {d.slug === 'burdwan' ? 'Headquarters' : d.status === 'upcoming' ? 'Expanding soon' : 'Active district'}
+              {d.slug === 'north-24-parganas' ? 'Headquarters' : d.status === 'upcoming' ? 'Expanding soon' : 'Active district'}
             </span>
           </div>
 
