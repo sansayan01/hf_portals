@@ -41,6 +41,10 @@ return [
         'vision_model' => env('OPENROUTER_VISION_MODEL'),
     ],
 
+    'hostinger' => [
+        'token' => env('HOSTINGER_API_TOKEN'),
+    ],
+
     'razorpay' => [
         'key_id' => env('RAZORPAY_KEY_ID'),
         'key_secret' => env('RAZORPAY_KEY_SECRET'),

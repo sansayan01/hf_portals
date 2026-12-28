@@ -34,6 +34,12 @@ class AppServiceProvider extends ServiceProvider
             );
         });
 
+        // Log every sent mail (safety net for mails not sent via DashboardMailer)
+        \Illuminate\Support\Facades\Event::listen(
+            \Illuminate\Mail\Events\MessageSent::class,
+            \App\Listeners\LogSentMail::class
+        );
+
         // Register Observers for Google Sheets Sync
         \App\Models\User::observe(\App\Observers\GoogleSheetSyncObserver::class);
         \App\Models\User::observe(\App\Observers\UserHierarchyObserver::class);

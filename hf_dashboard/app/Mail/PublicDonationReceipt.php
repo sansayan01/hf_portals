@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Mail\Concerns\HasSubjectTemplate;
 use App\Models\Donation;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
@@ -15,6 +16,8 @@ use Illuminate\Mail\Mailables\Envelope;
  */
 class PublicDonationReceipt extends Mailable
 {
+    use HasSubjectTemplate;
+
     public Donation $donation;
 
     public function __construct(Donation $donation)
@@ -29,15 +32,24 @@ class PublicDonationReceipt extends Mailable
                 env('DONATION_MAIL_FROM_ADDRESS', 'donation@hforg.in'),
                 env('DONATION_MAIL_FROM_NAME', 'Humanity Foundation - Donations')
             ),
-            subject: 'Donation Receipt (Challan) - Humanity Foundation'
+            subject: $this->templatedSubject('public_donation_receipt', 'Donation Receipt (Challan) - Humanity Foundation', [
+                'name' => $this->donation->name ?? '',
+                'email' => $this->donation->email ?? '',
+                'amount' => $this->donation->amount ?? '',
+                'receipt' => $this->donation->receipt_number ?? '',
+            ])
         );
     }
 
     public function content(): Content
     {
-        return new Content(
-            view: 'emails.public_donation_receipt'
-        );
+        return $this->templatedContent('public_donation_receipt', 'emails.public_donation_receipt', [
+            'donation' => $this->donation,
+            'name' => $this->donation->name ?? '',
+            'email' => $this->donation->email ?? '',
+            'amount' => $this->donation->amount ?? '',
+            'receipt' => $this->donation->receipt_number ?? '',
+        ]);
     }
 
     public function attachments(): array

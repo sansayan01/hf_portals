@@ -356,9 +356,15 @@ class UserController extends Controller
     public function create()
     {
         $currentUser = auth()->user();
+        $requestedType = request('type', 'team');
 
-        // Check if user can create users
-        if (!$currentUser->canCreateUsers()) {
+        // Check if user can create users (staffs.create additionally allows
+        // delegated Pharmacist creation from the Staffs section)
+        $isDelegatedStaffCreation = $requestedType === 'staff'
+            && !$currentUser->isSuperAdmin()
+            && !$currentUser->isOfficeInCharge()
+            && $currentUser->hasPermission('staffs.create');
+        if (!$currentUser->canCreateUsers() && !$isDelegatedStaffCreation) {
             abort(403, 'You do not have permission to create users.');
         }
 
@@ -436,6 +442,17 @@ class UserController extends Controller
             return view('users.create', compact('allowedDesignation', 'allDesignations', 'potentialParents', 'potentialUplines', 'camps'));
         }
 
+        // Delegated staff creation (staffs.create): Pharmacists only, parent = creator
+        if ($isDelegatedStaffCreation) {
+            $allowedDesignation = 'staff';
+            $allDesignations = ['staff' => 'Pharmacist'];
+            $potentialParents = [];
+            $potentialUplines = [];
+            $camps = \App\Models\InventoryWarehouse::where('type', 'camp')->where('is_active', true)->get();
+
+            return view('users.create', compact('allowedDesignation', 'allDesignations', 'potentialParents', 'potentialUplines', 'camps'));
+        }
+
         // Regular users only create their specific child role
         $allowedDesignation = $currentUser->getAllowedChildDesignation();
 
@@ -450,8 +467,14 @@ class UserController extends Controller
         \Log::info('UserController@store started', ['request' => $request->all()]);
         $currentUser = auth()->user();
 
+        // Delegated Pharmacist creation via staffs.create (non-SA/OIC creators)
+        $isDelegatedStaffCreation = !$currentUser->isSuperAdmin()
+            && !$currentUser->isOfficeInCharge()
+            && $request->designation === 'staff'
+            && $currentUser->hasPermission('staffs.create');
+
         // Check if user can create users
-        if (!$currentUser->canCreateUsers()) {
+        if (!$currentUser->canCreateUsers() && !$isDelegatedStaffCreation) {
             abort(403, 'You do not have permission to create users.');
         }
 
@@ -487,6 +510,10 @@ class UserController extends Controller
 
             // Post validation for Super Admin
             $rules['post'] = 'nullable|required_if:designation,super_admin|string|max:255';
+        } elseif ($isDelegatedStaffCreation) {
+            // Delegated creators may only create Pharmacists under themselves
+            $rules['designation'] = 'required|in:staff';
+            $rules['parent_id'] = 'nullable';
         }
 
         // Determine effective designation for validation
@@ -592,6 +619,9 @@ class UserController extends Controller
                     // Fallback for any other future roles, though strictness implies we handled all.
                     $parentId = $request->parent_id;
                 }
+            } elseif ($isDelegatedStaffCreation) {
+                $designation = 'staff';
+                $parentId = $currentUser->id;
             } else {
                 $designation = $currentUser->getAllowedChildDesignation();
                 $parentId = $currentUser->id;
@@ -784,6 +814,14 @@ class UserController extends Controller
         // Check access
         if (!$currentUser->canAccess($user)) {
             abort(403, 'Unauthorized access');
+        }
+
+        // Viewing someone else's profile requires team.view_profile
+        // (team.view_any_profile already grants access via canAccess above).
+        if (!$currentUser->isSuperAdmin()
+            && $currentUser->id !== $user->id
+            && !$currentUser->hasPermission('team.view_profile')) {
+            abort(403, 'You do not have permission to view member profiles.');
         }
 
         $isMarkableRole = $user->isRO() || $user->isBM() || $user->isDM();
@@ -1184,7 +1222,8 @@ class UserController extends Controller
         $currentUser = auth()->user();
 
         // Permission check
-        if (!$currentUser->hasPermission('team.approve_users')) {
+        if (!$currentUser->hasPermission('team.approve_users')
+            || !$currentUser->hasPermission('team.bulk_actions')) {
             abort(403, 'Unauthorized access.');
         }
 
@@ -1255,8 +1294,8 @@ class UserController extends Controller
                 app()->terminating(function () use ($emailsToSend, $currentUser) {
                     foreach ($emailsToSend as $user) {
                         try {
-                            \Mail::to($user->email)->send(new UserApproved($user, $currentUser));
-                        } catch (\Exception $e) {
+                            app(\App\Services\DashboardMailer::class)->sendUserApproved($user, $currentUser);
+                        } catch (\Throwable $e) {
                             \Log::error('Failed to send bulk approval email for user ' . $user->id . ': ' . $e->getMessage());
                         }
 
@@ -1267,8 +1306,8 @@ class UserController extends Controller
 
                         // Offer Letter email (with PDF attachment) to the member
                         try {
-                            \Mail::mailer('welcome_smtp')->to($user->email)->send(new OfferLetter($user));
-                        } catch (\Exception $e) {
+                            app(\App\Services\DashboardMailer::class)->sendOfferLetter($user);
+                        } catch (\Throwable $e) {
                             \Log::error('Failed to send offer letter to user ' . $user->id . ': ' . $e->getMessage());
                         }
                     }
@@ -1293,9 +1332,11 @@ class UserController extends Controller
 
         // Check permission based on target user type
         $isStaff = in_array($user->designation, ['staff', 'office_in_charge', 'camp_organizer']) || $user->is_office_in_charge;
-        $permissionKey = $isStaff ? 'staffs.delete' : 'team.delete';
+        $canDelete = $isStaff
+            ? $currentUser->hasPermission('staffs.delete')
+            : $currentUser->hasPermission('team.delete_users');
 
-        if (!$currentUser->hasPermission($permissionKey)) {
+        if (!$canDelete) {
             abort(403, "Permission denied: You do not have permission to delete this member.");
         }
 
@@ -1336,7 +1377,7 @@ class UserController extends Controller
     public function bin()
     {
         $currentUser = User::getEffectiveUser();
-        if (!$currentUser->hasPermission('bin.team_bin')) {
+        if (!$currentUser->hasPermission('bin.view')) {
             abort(403, 'Unauthorized access.');
         }
 
@@ -1437,7 +1478,7 @@ class UserController extends Controller
     public function idCard(User $user, Request $request)
     {
         // Only specific users can generate ID cards
-        if (!User::getEffectiveUser()->hasPermission('team.id_card')) {
+        if (!User::getEffectiveUser()->hasPermission('team.generate_id_card')) {
             abort(403, 'Unauthorized. You do not have permission to generate ID cards.');
         }
 
@@ -1456,6 +1497,10 @@ class UserController extends Controller
         // Check access
         if (!$currentUser->canAccess($user)) {
             abort(403, 'Unauthorized access.');
+        }
+
+        if (!$currentUser->hasPermission('team.generate_offer_letter')) {
+            abort(403, 'You do not have permission to generate offer letters.');
         }
 
         return view('users.joining_letter', compact('user'));
@@ -1513,6 +1558,10 @@ class UserController extends Controller
      */
     public function printableOfferLetters(Request $request)
     {
+        if (!auth()->user()->hasPermission('team.generate_offer_letter')) {
+            abort(403, 'You do not have permission to generate offer letters.');
+        }
+
         $query = User::with('profile');
 
         if ($request->has('selected_users')) {
@@ -1535,6 +1584,10 @@ class UserController extends Controller
      */
     public function bulkOfferLetters(Request $request)
     {
+        if (!auth()->user()->hasPermission('team.generate_offer_letter')) {
+            abort(403, 'You do not have permission to generate offer letters.');
+        }
+
         $query = User::with('profile');
 
         if ($request->has('selected_users')) {
@@ -1558,7 +1611,7 @@ class UserController extends Controller
     public function printAllIdCards(Request $request)
     {
         // Only Super Admin can print IDs
-        if (!User::getEffectiveUser()->hasPermission('team.id_card')) {
+        if (!User::getEffectiveUser()->hasPermission('team.generate_id_card')) {
             abort(403, 'Unauthorized. You do not have permission to generate ID cards.');
         }
 
@@ -1589,7 +1642,7 @@ class UserController extends Controller
         $currentUser = User::getEffectiveUser();
 
         // Permission check
-        if (!$currentUser->hasPermission('staffs.manage')) {
+        if (!$currentUser->hasPermission('team.toggle_oic')) {
             abort(403, 'Unauthorized access.');
         }
 
@@ -1691,7 +1744,7 @@ class UserController extends Controller
     public function toggleSalaryMode(User $user)
     {
         $currentUser = User::getEffectiveUser();
-        if (!$currentUser->hasPermission('users.salary_mode')) {
+        if (!$currentUser->hasPermission('team.toggle_salary_mode')) {
             abort(403, 'Unauthorized access.');
         }
 
@@ -1819,7 +1872,7 @@ class UserController extends Controller
     public function resetAndRevealPassword(User $user)
     {
         $currentUser = User::getEffectiveUser();
-        if (!$currentUser->hasPermission('users.reset_password')) {
+        if (!$currentUser->hasPermission('team.view_password')) {
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
 

@@ -195,6 +195,23 @@ Route::middleware(['auth', 'hierarchy.access'])->group(function () {
         Route::delete('/{incentiveConfig}', [IncentiveConfigController::class, 'destroy'])->name('destroy');
     });
 
+    // Mail Logs (Super Admin only - checked in controller)
+    Route::middleware(['auth'])->prefix('admin/mail-logs')->name('admin.mail-logs.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\MailLogController::class, 'index'])->name('index');
+        Route::get('/compose', [\App\Http\Controllers\MailLogController::class, 'compose'])->name('compose');
+        Route::post('/compose', [\App\Http\Controllers\MailLogController::class, 'sendCompose'])->name('send-compose');
+        Route::post('/routing', [\App\Http\Controllers\MailLogController::class, 'updateRouting'])->name('routing.update');
+        Route::post('/accounts/sync', [\App\Http\Controllers\MailLogController::class, 'syncMailAccounts'])->name('accounts.sync');
+        Route::post('/failed-jobs/{id}/retry', [\App\Http\Controllers\MailLogController::class, 'retryFailedJob'])->name('failed-jobs.retry');
+        Route::post('/failed-jobs/{id}/forget', [\App\Http\Controllers\MailLogController::class, 'forgetFailedJob'])->name('failed-jobs.forget');
+        Route::post('/templates/{mailTemplate}/delete', [\App\Http\Controllers\MailLogController::class, 'deleteTemplate'])->name('templates.delete');
+        Route::get('/templates', [\App\Http\Controllers\MailTemplateController::class, 'index'])->name('templates.index');
+        Route::get('/templates/{purpose}/preview', [\App\Http\Controllers\MailTemplateController::class, 'preview'])->name('templates.preview');
+        Route::post('/templates/{purpose}', [\App\Http\Controllers\MailTemplateController::class, 'update'])->name('templates.update');
+        Route::post('/templates/{purpose}/restore', [\App\Http\Controllers\MailTemplateController::class, 'restore'])->name('templates.restore');
+        Route::post('/{mailLog}/resend', [\App\Http\Controllers\MailLogController::class, 'resend'])->name('resend');
+    });
+
     // AI Assistant
     Route::post('/ai/chat', [\App\Http\Controllers\AIController::class, 'chat'])->name('ai.chat');
 

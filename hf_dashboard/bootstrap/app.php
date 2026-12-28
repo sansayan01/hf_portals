@@ -30,6 +30,13 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withSchedule(function ($schedule) {
         $schedule->command('hf:cleanup-bin')->daily();
         $schedule->command('hf:cleanup-coupons')->daily();
+        // Process queued jobs (mails etc.) every minute when the scheduler cron runs.
+        // Skipped while the queue connection is "sync" (direct sending).
+        if (config('queue.default') === 'database') {
+            $schedule->command('queue:work', ['--stop-when-empty' => true, '--tries' => 3, '--timeout' => 90])->everyMinute();
+        }
+        // Daily payment/approval pending reminders at 10:00.
+        $schedule->command('hf:mail-reminders')->dailyAt('10:00');
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

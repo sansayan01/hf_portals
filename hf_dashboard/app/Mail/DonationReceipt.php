@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Mail\Concerns\HasSubjectTemplate;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -13,7 +14,7 @@ use Illuminate\Queue\SerializesModels;
 
 class DonationReceipt extends Mailable implements ShouldQueue
 {
-    use Queueable, SerializesModels;
+    use Queueable, SerializesModels, HasSubjectTemplate;
 
     /**
      * The user whose joining donation was received.
@@ -41,7 +42,12 @@ class DonationReceipt extends Mailable implements ShouldQueue
                 config('mail.donation_from.address', env('DONATION_MAIL_FROM_ADDRESS', 'donation@hforg.in')),
                 config('mail.donation_from.name', env('DONATION_MAIL_FROM_NAME', 'Humanity Foundation - Donations'))
             ),
-            subject: 'Donation Receipt - Humanity Foundation',
+            subject: $this->templatedSubject('donation_receipt', 'Donation Receipt - Humanity Foundation', [
+                'name' => $this->user->profile->full_name ?? '',
+                'email' => $this->user->email ?? '',
+                'employee_id' => $this->user->employee_id ?? '',
+                'amount' => $this->user->joining_donation ?? '',
+            ]),
         );
     }
 
@@ -50,9 +56,14 @@ class DonationReceipt extends Mailable implements ShouldQueue
      */
     public function content(): Content
     {
-        return new Content(
-            view: 'emails.donation_receipt',
-        );
+        return $this->templatedContent('donation_receipt', 'emails.donation_receipt', [
+            'user' => $this->user,
+            'verifier' => $this->verifier,
+            'name' => $this->user->profile->full_name ?? $this->user->email ?? '',
+            'email' => $this->user->email ?? '',
+            'employee_id' => $this->user->employee_id ?? '',
+            'amount' => $this->user->joining_donation ?? '',
+        ]);
     }
 
     /**

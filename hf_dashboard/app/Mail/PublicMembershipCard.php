@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Helpers\QrCode;
+use App\Mail\Concerns\HasSubjectTemplate;
 use App\Models\MembershipApplication;
 use App\Models\RazorpayTransaction;
 use App\Models\Survey;
@@ -21,6 +22,8 @@ use Illuminate\Support\Facades\Log;
  */
 class PublicMembershipCard extends Mailable
 {
+    use HasSubjectTemplate;
+
     public Survey $patient;
 
     public MembershipApplication $application;
@@ -41,15 +44,24 @@ class PublicMembershipCard extends Mailable
                 env('DONATION_MAIL_FROM_ADDRESS', 'donation@hforg.in'),
                 env('DONATION_MAIL_FROM_NAME', 'Humanity Foundation - Membership')
             ),
-            subject: 'Your HF Health Membership Card - ' . $this->patient->patient_id
+            subject: $this->templatedSubject('public_membership_card', 'Your HF Health Membership Card - ' . $this->patient->patient_id, [
+                'name' => $this->patient->full_name ?? $this->application->full_name ?? '',
+                'email' => $this->application->email ?? '',
+                'employee_id' => $this->patient->patient_id ?? '',
+            ])
         );
     }
 
     public function content(): Content
     {
-        return new Content(
-            view: 'emails.public_membership_card'
-        );
+        return $this->templatedContent('public_membership_card', 'emails.public_membership_card', [
+            'patient' => $this->patient,
+            'application' => $this->application,
+            'transaction' => $this->transaction,
+            'name' => $this->patient->full_name ?? $this->application->full_name ?? '',
+            'email' => $this->application->email ?? '',
+            'employee_id' => $this->patient->patient_id ?? '',
+        ]);
     }
 
     public function attachments(): array

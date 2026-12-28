@@ -54,8 +54,8 @@ class RegistrationNotificationJob implements ShouldQueue
             $isRazorpayPayment = str_starts_with((string) $user->payment_reference, 'Razorpay');
             if ((float) $user->joining_donation > 0 && ($isCouponPayment || $isRazorpayPayment || !empty($user->payment_screenshot))) {
                 try {
-                    Mail::to($user->email)->send(new DonationReceipt($user, null));
-                } catch (\Exception $donationEx) {
+                    app(\App\Services\DashboardMailer::class)->sendDonationReceipt($user, null);
+                } catch (\Throwable $donationEx) {
                     Log::error('RegistrationNotificationJob DonationReceipt failed for user ' . $user->id . ': ' . $donationEx->getMessage());
                 }
             }
@@ -67,9 +67,9 @@ class RegistrationNotificationJob implements ShouldQueue
                 $whatsApp->notifyUplineNewRegistration($user->parent, $user, $pdfUrl);
 
                 // 2. Send Offer Letter (unsigned) to Upline ONLY via Email
-                Mail::to($user->parent->email)->send(new OfferLetterToUpline($user, $user->parent));
+                app(\App\Services\DashboardMailer::class)->sendOfferLetterToUpline($user, $user->parent);
             }
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('RegistrationNotificationJob failed for user ' . $this->userId . ': ' . $e->getMessage());
         }
     }

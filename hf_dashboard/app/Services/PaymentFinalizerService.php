@@ -191,9 +191,7 @@ class PaymentFinalizerService
         }
 
         try {
-            Mail::mailer('donation_smtp')
-                ->to($recipient)
-                ->send(new PublicMembershipCard($member, $application, $transaction));
+            app(DashboardMailer::class)->sendPublicMembershipCard($member, $application, $transaction, $recipient);
         } catch (\Throwable $e) {
             Log::warning('Membership card mail failed', [
                 'application_id' => $application->id,
@@ -258,9 +256,7 @@ class PaymentFinalizerService
         }
 
         try {
-            Mail::mailer('donation_smtp')
-                ->to($recipient)
-                ->send(new PublicDonationReceipt($donation));
+            app(DashboardMailer::class)->sendPublicDonationReceipt($donation, $recipient);
         } catch (\Throwable $e) {
             Log::warning('Donation challan mail failed', [
                 'donation_id' => $donation->id,

@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Mail\Concerns\HasSubjectTemplate;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Bus\Queueable;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\Log;
 
 class OfferLetter extends Mailable implements ShouldQueue
 {
-    use Queueable, SerializesModels;
+    use Queueable, SerializesModels, HasSubjectTemplate;
 
     /**
      * The user receiving the offer letter.
@@ -38,7 +39,11 @@ class OfferLetter extends Mailable implements ShouldQueue
                 env('WELCOME_MAIL_FROM_ADDRESS', 'welcome@hforg.in'),
                 env('WELCOME_MAIL_FROM_NAME', 'Humanity Foundation - Welcome')
             ),
-            subject: 'Your Offer Letter - Humanity Foundation',
+            subject: $this->templatedSubject('offer_letter', 'Your Offer Letter - Humanity Foundation', [
+                'name' => $this->user->profile->full_name ?? '',
+                'email' => $this->user->email ?? '',
+                'employee_id' => $this->user->employee_id ?? '',
+            ]),
         );
     }
 
@@ -47,9 +52,12 @@ class OfferLetter extends Mailable implements ShouldQueue
      */
     public function content(): Content
     {
-        return new Content(
-            view: 'emails.offer_letter',
-        );
+        return $this->templatedContent('offer_letter', 'emails.offer_letter', [
+            'user' => $this->user,
+            'name' => $this->user->profile->full_name ?? $this->user->email ?? '',
+            'email' => $this->user->email ?? '',
+            'employee_id' => $this->user->employee_id ?? '',
+        ]);
     }
 
     /**

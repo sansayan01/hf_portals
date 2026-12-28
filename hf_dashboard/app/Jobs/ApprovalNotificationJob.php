@@ -45,12 +45,12 @@ class ApprovalNotificationJob implements ShouldQueue
 
         try {
             // 1. Send UserApproved Email (Greeting mail with ID, Password, and Login Link)
-            Mail::to($user->email)->send(new UserApproved($user, $approver));
+            app(\App\Services\DashboardMailer::class)->sendUserApproved($user, $approver);
 
             // 1b. Send Offer Letter email with PDF attachment to the member
             try {
-                Mail::mailer('welcome_smtp')->to($user->email)->send(new OfferLetter($user));
-            } catch (\Exception $offerEx) {
+                app(\App\Services\DashboardMailer::class)->sendOfferLetter($user);
+            } catch (\Throwable $offerEx) {
                 Log::error('ApprovalNotificationJob OfferLetter mail failed for user ' . $user->id . ': ' . $offerEx->getMessage());
             }
 
@@ -68,13 +68,13 @@ class ApprovalNotificationJob implements ShouldQueue
 
                 $pdfUrl = url('/') . '/storage-render/' . $fileName;
                 $whatsApp->notifyApprovedNewbie($user, $pdfUrl);
-            } catch (\Exception $pdfEx) {
+            } catch (\Throwable $pdfEx) {
                 \Log::error('ApprovalNotificationJob PDF/WhatsApp failed: ' . $pdfEx->getMessage());
                 // Still proceed, email is most important
                 $whatsApp->notifyApprovedNewbie($user, null);
             }
 
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('ApprovalNotificationJob failed for user ' . $this->userId . ': ' . $e->getMessage());
         }
     }

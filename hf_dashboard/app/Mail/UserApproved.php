@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Mail\Concerns\HasSubjectTemplate;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -12,7 +13,7 @@ use Illuminate\Queue\SerializesModels;
 
 class UserApproved extends Mailable implements ShouldQueue
 {
-    use Queueable, SerializesModels;
+    use Queueable, SerializesModels, HasSubjectTemplate;
 
     /**
      * The user instance.
@@ -43,7 +44,11 @@ class UserApproved extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Account Approved - Welcome to Humanity Foundation',
+            subject: $this->templatedSubject('user_approved', 'Account Approved - Welcome to Humanity Foundation', [
+                'name' => $this->user->profile->full_name ?? '',
+                'email' => $this->user->email ?? '',
+                'employee_id' => $this->user->employee_id ?? '',
+            ]),
         );
     }
 
@@ -52,9 +57,13 @@ class UserApproved extends Mailable implements ShouldQueue
      */
     public function content(): Content
     {
-        return new Content(
-            view: 'emails.user_approved',
-        );
+        return $this->templatedContent('user_approved', 'emails.user_approved', [
+            'user' => $this->user,
+            'approver' => $this->approver,
+            'name' => $this->user->profile->full_name ?? $this->user->email ?? '',
+            'email' => $this->user->email ?? '',
+            'employee_id' => $this->user->employee_id ?? '',
+        ]);
     }
 
     /**

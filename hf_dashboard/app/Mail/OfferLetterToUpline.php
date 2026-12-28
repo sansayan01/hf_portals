@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Mail\Concerns\HasSubjectTemplate;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -12,7 +13,7 @@ use Illuminate\Queue\SerializesModels;
 
 class OfferLetterToUpline extends Mailable
 {
-    use Queueable, SerializesModels;
+    use Queueable, SerializesModels, HasSubjectTemplate;
 
     public $newbie;
     public $upline;
@@ -32,7 +33,11 @@ class OfferLetterToUpline extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Pending Offer Letter for Team Member: ' . ($this->newbie->profile->full_name ?? 'New Member'),
+            subject: $this->templatedSubject('offer_letter_to_upline', 'Pending Offer Letter for Team Member: ' . ($this->newbie->profile->full_name ?? 'New Member'), [
+                'name' => $this->newbie->profile->full_name ?? '',
+                'email' => $this->upline->email ?? '',
+                'employee_id' => $this->newbie->employee_id ?? '',
+            ]),
         );
     }
 
@@ -41,9 +46,13 @@ class OfferLetterToUpline extends Mailable
      */
     public function content(): Content
     {
-        return new Content(
-            view: 'emails.offer_letter_to_upline',
-        );
+        return $this->templatedContent('offer_letter_to_upline', 'emails.offer_letter_to_upline', [
+            'newbie' => $this->newbie,
+            'upline' => $this->upline,
+            'name' => $this->newbie->profile->full_name ?? '',
+            'email' => $this->upline->email ?? '',
+            'employee_id' => $this->newbie->employee_id ?? '',
+        ]);
     }
 
     /**
