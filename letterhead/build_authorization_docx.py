@@ -1,7 +1,7 @@
 from pathlib import Path
 from docx import Document
 from docx.shared import Pt, Cm, RGBColor, Mm
-from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK, WD_COLOR_INDEX
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -34,8 +34,6 @@ def add_marked_text(p, text, size=9, color=INK, bold=False, italic=False, font="
         r.font.size = Pt(size)
         r.font.color.rgb = color
         r.font.name = font
-        if is_name:
-            r.font.highlight_color = WD_COLOR_INDEX.YELLOW
     return p
 
 
