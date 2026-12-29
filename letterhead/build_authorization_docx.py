@@ -1,10 +1,11 @@
 from pathlib import Path
 from docx import Document
 from docx.shared import Pt, Cm, RGBColor, Mm
-from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK, WD_COLOR_INDEX
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+import re
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "output" / "Humanity-Foundation_Authorization-Helpwind-Welfare-Foundation.docx"
@@ -16,6 +17,26 @@ GOLD = RGBColor(0x8F, 0x64, 0x10)
 INK = RGBColor(0x1B, 0x23, 0x33)
 MUTED = RGBColor(0x5B, 0x64, 0x72)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
+
+
+NAME_RE = re.compile(r"(Humanity Foundation|Helpwind Welfare Foundation)")
+
+
+def add_marked_text(p, text, size=9, color=INK, bold=False, italic=False, font="Calibri"):
+    """Add runs, making foundation names bold + yellow highlight."""
+    for part in NAME_RE.split(text):
+        if not part:
+            continue
+        r = p.add_run(part)
+        is_name = bool(NAME_RE.fullmatch(part))
+        r.bold = True if is_name else bold
+        r.italic = italic
+        r.font.size = Pt(size)
+        r.font.color.rgb = color
+        r.font.name = font
+        if is_name:
+            r.font.highlight_color = WD_COLOR_INDEX.YELLOW
+    return p
 
 
 def shade(cell, hexcolor):
@@ -46,12 +67,7 @@ def set_cell_text(cell, text="", bold=False, color=INK, size=9, italic=False, al
     p.paragraph_format.line_spacing = 1.05
     if align is not None:
         p.alignment = align
-    r = p.add_run(text)
-    r.bold = bold
-    r.italic = italic
-    r.font.size = Pt(size)
-    r.font.color.rgb = color
-    r.font.name = "Calibri"
+    add_marked_text(p, text, size=size, color=color, bold=bold, italic=italic, font="Calibri")
     return p
 
 
@@ -63,24 +79,14 @@ def para(doc="", text="", size=9, bold=False, italic=False, color=INK, space_bef
     if align is not None:
         p.alignment = align
     if text:
-        r = p.add_run(text)
-        r.bold = bold
-        r.italic = italic
-        r.font.size = Pt(size)
-        r.font.color.rgb = color
-        r.font.name = "Calibri"
+        add_marked_text(p, text, size=size, color=color, bold=bold, italic=italic, font="Calibri")
     return p
 
 
 def rich(p, parts, size=9, color=INK):
     """parts: list of (text, bold, italic)"""
     for text, bold, italic in parts:
-        r = p.add_run(text)
-        r.bold = bold
-        r.italic = italic
-        r.font.size = Pt(size)
-        r.font.color.rgb = color
-        r.font.name = "Calibri"
+        add_marked_text(p, text, size=size, color=color, bold=bold, italic=italic, font="Calibri")
     return p
 
 
@@ -261,13 +267,10 @@ def point(doc, num, title, label, body, bullets):
         # support simple bold lead before colon
         if ":" in b and len(b.split(":", 1)[0]) < 45:
             lead, rest = b.split(":", 1)
-            r = p.add_run(lead + ":")
-            r.bold = True; r.font.size = Pt(9); r.font.name = "Calibri"; r.font.color.rgb = GREEN
-            r2 = p.add_run(rest)
-            r2.font.size = Pt(9); r2.font.name = "Calibri"; r2.font.color.rgb = INK
+            add_marked_text(p, lead + ":", size=9, color=GREEN, bold=True, font="Calibri")
+            add_marked_text(p, rest, size=9, color=INK, font="Calibri")
         else:
-            r = p.add_run(b)
-            r.font.size = Pt(9); r.font.name = "Calibri"; r.font.color.rgb = INK
+            add_marked_text(p, b, size=9, color=INK, font="Calibri")
 
 
 def org_table(doc):
@@ -381,8 +384,8 @@ def build():
             "Mutual consultation before launch; clear division of roles and responsibilities.",
             "Helpwind's support will be within the agreed scope and mutually approved plans.",
           ])
-    point(doc, 2, "Teamwork, Supply and Honoraria", "Operational Support",
-          "The parties will work as a team. Helpwind will arrange and provide the required supply for DM, BM and RO. Humanity Foundation will pay honoraria from its own account only for BM and RO. For DM, Humanity Foundation will estimate the honorarium and credit it to Helpwind's account; Helpwind will then pay the DM honorarium from its own account. Supply and honorarium are separate; Helpwind's supply arrangement does not include honorarium.",
+    point(doc, 2, "Teamwork, Supply and Honorarium", "Operational Support",
+          "The parties will work as a team. Helpwind will arrange and provide the required supply for DM, BM and RO. Humanity Foundation will pay honorarium from its own account only for BM and RO. For DM, Humanity Foundation will estimate the honorarium and credit it to Helpwind's account; Helpwind will then pay the DM honorarium from its own account. Supply and honorarium are separate; Helpwind's supply arrangement does not include honorarium.",
           [
             "Helpwind: supply for DM, BM and RO.",
             "Humanity Foundation: honorarium for BM and RO from its own account.",
@@ -407,7 +410,7 @@ def build():
             "Both sides to follow the agreed appointment/coordination process; no exchange of documents beyond this understanding.",
           ])
     point(doc, 4, "Geographic Scope", "Current Phase",
-          "For the current phase, this working arrangement will be limited to Purba Medinipur and Paschim Medinipur districts. No activities, supply, honoraria or commitments will be extended to other districts without prior written approval of Humanity Foundation.",
+          "For the current phase, this working arrangement will be limited to Purba Medinipur and Paschim Medinipur districts. No activities, supply, honorarium or commitments will be extended to other districts without prior written approval of Humanity Foundation.",
           [
             "In scope: Purba Medinipur and Paschim Medinipur.",
             "Other districts: not in scope; no exchange of any resources, documents or commitments.",
@@ -442,7 +445,7 @@ def build():
         cell.text = ""
         p = cell.paragraphs[0]
         p.paragraph_format.space_before = Pt(0); p.paragraph_format.space_after = Pt(1)
-        r = p.add_run(heading); r.italic = True; r.bold = True; r.font.size = Pt(11); r.font.color.rgb = GREEN; r.font.name = "Cambria"
+        add_marked_text(p, heading, size=11, color=GREEN, bold=True, italic=True, font="Cambria")
         p2 = cell.add_paragraph(); p2.paragraph_format.space_before = Pt(0); p2.paragraph_format.space_after = Pt(10)
         r2 = p2.add_run(role); r2.bold = True; r2.font.size = Pt(9); r2.font.name = "Calibri"
         for label in ["Name: _______________________________", "Designation: _________________________", "Signature and Seal: ____________________"]:
