@@ -32,6 +32,23 @@ const jsonLd = {
   email: site.email,
   telephone: site.phones[0],
   foundingDate: '2024-09-24',
+  areaServed: [
+    { '@type': 'City', name: 'Kolkata' },
+    { '@type': 'AdministrativeArea', name: 'West Bengal' },
+  ],
+  knowsAbout: [
+    'Healthcare',
+    'NGO',
+    'Community welfare',
+    'Financial inclusion',
+    'Legal services',
+  ],
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'customer service',
+    telephone: site.phones[0],
+    email: site.email,
+  },
   address: {
     '@type': 'PostalAddress',
     streetAddress: site.address.line1,
@@ -45,10 +62,11 @@ const jsonLd = {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
