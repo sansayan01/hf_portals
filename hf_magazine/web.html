@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Humanity Foundation — Healthy Society, Edition 01</title>
+<meta name="description" content="A digital magazine from Humanity Foundation: mission, six service areas, reach, people and how to get involved.">
+<link rel="icon" href="assets/images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy-950: #060917;
+    --navy-900: #0a0f24;
+    --navy-800: #111a44;
+    --navy-700: #1a2a7a;
+    --emerald-800: #07493a;
+    --emerald-700: #0b634c;
+    --emerald-600: #0f7b5c;
+    --emerald-500: #17a074;
+    --emerald-100: #dff2ea;
+    --gold-600: #b57e17;
+    --gold-500: #e0a52e;
+    --gold-400: #f0be58;
+    --gold-100: #f9ecd0;
+    --cream: #f4f0e7;
+    --paper: #fbfaf6;
+    --ink: #0b0e1a;
+    --ink-soft: #2a2f42;
+    --muted: #62677a;
+    --line: rgba(11, 14, 26, 0.12);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color: var(--ink-soft);
+    background: #e9e4d9;
+    line-height: 1.7;
+  }
+  img { max-width: 100%; display: block; }
+  a { color: var(--emerald-700); }
+  .wrap { width: min(1180px, 92vw); margin: 0 auto; }
+  .narrow { width: min(880px, 92vw); margin: 0 auto; }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(251, 250, 246, .94);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .header-inner {
+    width: min(1180px, 92vw);
+    margin: 0 auto;
+    min-height: 74px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
+  .brand .mark {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--navy-900); color: var(--gold-400);
+    display: grid; place-items: center;
+    font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 1.05rem;
+  }
+  .brand-name { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.12rem; line-height: 1.05; font-weight: 700; }
+  .brand-name span { color: var(--emerald-700); }
+  .brand-place {
+    display: block; margin-top: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .6rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
+  }
+  .nav { display: flex; align-items: center; gap: 20px; font-size: .82rem; font-weight: 700; }
+  .nav a { color: var(--ink-soft); text-decoration: none; }
+  .nav a:hover { color: var(--emerald-700); }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 20px; border-radius: 999px;
+    background: var(--emerald-700); color: #fff; text-decoration: none;
+    font-size: .82rem; font-weight: 800; border: 1px solid var(--emerald-700);
+  }
+  .btn:hover { background: var(--emerald-800); border-color: var(--emerald-800); }
+  .btn.ghost { background: transparent; color: var(--navy-900); border-color: rgba(11,14,26,.2); }
+  .btn.ghost:hover { background: #fff; }
+
+  .hero {
+    background:
+      radial-gradient(900px 500px at 90% -10%, rgba(23, 160, 116, .28), transparent 60%),
+      radial-gradient(700px 400px at 0% 100%, rgba(224, 165, 46, .16), transparent 60%),
+      var(--navy-950);
+    color: var(--paper);
+    overflow: hidden;
+  }
+  .hero-grid {
+    width: min(1180px, 92vw); margin: 0 auto;
+    display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px;
+    align-items: center; padding: 80px 0 70px;
+  }
+  .hero-kicker {
+    margin: 0 0 22px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .72rem; font-weight: 700; letter-spacing: .2em;
+    text-transform: uppercase; color: var(--gold-400);
+  }
+  .hero h1 {
+    margin: 0 0 24px;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 700;
+    font-size: clamp(2.8rem, 6vw, 5.2rem);
+    line-height: .94;
+    letter-spacing: -.03em;
+  }
+  .hero h1 em { color: var(--gold-400); }
+  .hero p {
+    max-width: 56ch;
+    margin: 0 0 32px;
+    font-size: 1.08rem;
+    line-height: 1.65;
+    color: rgba(251,250,246,.84);
+  }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .hero .btn.light { background: var(--paper); color: var(--navy-900); border-color: var(--paper); }
+  .hero .btn.light:hover { background: #fff; }
+  .hero .btn.ghost-dark { background: transparent; color: var(--paper); border-color: rgba(251,250,246,.4); }
+  .hero .btn.ghost-dark:hover { background: rgba(251,250,246,.1); }
+  .hero-visual {
+    border-radius: 28px; overflow: hidden; background: #dbe3d8;
+    box-shadow: 0 30px 80px rgba(0,0,0,.45);
+  }
+  .hero-visual img { width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .hero-meta {
+    width: min(1180px, 92vw); margin: 0 auto;
+    display: flex; justify-content: space-between; gap: 20px;
+    padding: 0 0 28px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .68rem; letter-spacing: .14em; text-transform: uppercase;
+    color: rgba(251,250,246,.68);
+  }
+
+  .stats {
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+  .stats-grid {
+    width: min(1180px, 92vw); margin: 0 auto;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: 48px 0;
+  }
+  .stat { padding: 0 28px; border-left: 1px solid var(--line); }
+  .stat:first-child { border-left: 0; padding-left: 0; }
+  .stat strong {
+    display: block;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1; color: var(--navy-900);
+  }
+  .stat span {
+    display: block; margin-top: 8px;
+    font-size: .9rem; font-weight: 700; color: var(--ink);
+  }
+  .stat p { margin: 4px 0 0; font-size: .82rem; line-height: 1.5; color: var(--muted); }
+
+  section { padding: 92px 0; }
+  section.alt { background: var(--paper); }
+  section.cream { background: var(--cream); }
+
+  .eyebrow {
+    margin: 0 0 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .72rem; font-weight: 700; letter-spacing: .19em;
+    text-transform: uppercase; color: var(--emerald-700);
+  }
+  .eyebrow.gold { color: var(--gold-600); }
+  h2 {
+    margin: 0 0 20px;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 700;
+    font-size: clamp(2rem, 4.2vw, 3.5rem);
+    line-height: .98;
+    letter-spacing: -.025em;
+    color: var(--ink);
+  }
+  h2 em, h3 em { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; color: var(--emerald-700); }
+  h3 { margin: 0 0 10px; font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.45rem; line-height: 1.15; color: var(--ink); }
+  p { margin: 0 0 18px; }
+  .lede {
+    max-width: 70ch;
+    font-size: 1.18rem;
+    line-height: 1.6;
+    color: #2a2f42;
+  }
+  .small { font-size: .94rem; line-height: 1.65; color: var(--muted); }
+  .tiny { font-size: .8rem; line-height: 1.6; color: var(--muted); }
+
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: center;
+    margin-top: 56px;
+  }
+  .split-media { border-radius: 26px; overflow: hidden; background: #dfe3d8; }
+  .split-media img { width: 100%; height: auto; }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 30px;
+  }
+  .card.cream { background: var(--cream); border-color: rgba(11,14,26,.08); }
+  .card.tint { background: var(--emerald-100); border-color: rgba(11,99,76,.14); }
+  .card.gold { background: var(--gold-100); border-color: rgba(181,126,23,.18); }
+  .card p { margin: 0; font-size: .96rem; line-height: 1.6; }
+  .card h3 { margin-bottom: 10px; }
+
+  .list, .check-list, .number-list { list-style: none; margin: 0 0 24px; padding: 0; }
+  .list li, .check-list li {
+    position: relative;
+    padding-left: 28px;
+    margin-bottom: 14px;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .list li:last-child, .check-list li:last-child { margin-bottom: 0; }
+  .list li::before {
+    content: ''; position: absolute; left: 0; top: 10px;
+    width: 10px; height: 10px; border-radius: 50%; background: var(--gold-500);
+  }
+  .check-list li::before {
+    content: ''; position: absolute; left: 0; top: 6px;
+    width: 14px; height: 7px;
+    border-left: 3px solid var(--emerald-600);
+    border-bottom: 3px solid var(--emerald-600);
+    transform: rotate(-45deg);
+  }
+  .number-list { counter-reset: step; }
+  .number-list li {
+    position: relative;
+    padding-left: 54px;
+    margin-bottom: 20px;
+    font-size: 1.05rem;
+    line-height: 1.55;
+  }
+  .number-list li::before {
+    counter-increment: step;
+    content: '0' counter(step);
+    position: absolute; left: 0; top: -2px;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 1.8rem; font-weight: 700; color: var(--gold-600);
+  }
+
+  .notice {
+    background: var(--emerald-100);
+    border-left: 6px solid var(--emerald-600);
+    border-radius: 0 18px 18px 0;
+    padding: 22px 26px;
+    font-size: .96rem;
+    line-height: 1.6;
+    color: #23352f;
+  }
+  .notice strong { color: var(--emerald-800); }
+  .notice.gold { background: var(--gold-100); border-left-color: var(--gold-500); color: #3c2d13; }
+  .notice.gold strong { color: var(--navy-900); }
+
+  .quote {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line-strong, rgba(11,14,26,.2));
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-style: italic;
+    font-size: clamp(1.7rem, 3vw, 2.4rem);
+    line-height: 1.12;
+    color: var(--navy-900);
+  }
+  .quote span {
+    display: block; margin-top: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-style: normal; font-size: .68rem; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  .vision-band {
+    margin-top: 56px;
+    background: var(--navy-900);
+    color: rgba(251,250,246,.86);
+    border-radius: 26px;
+    padding: 44px 48px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+  }
+  .vision-band .eyebrow { color: var(--gold-400); }
+  .vision-band h3 { color: var(--paper); font-size: clamp(1.5rem, 2.6vw, 2.1rem); margin: 0 0 14px; }
+  .vision-band ul { margin: 0; padding: 0; list-style: none; }
+  .vision-band li {
+    position: relative; padding-left: 20px; margin-bottom: 12px;
+    font-size: .98rem; line-height: 1.55;
+  }
+  .vision-band li::before {
+    content: ''; position: absolute; left: 0; top: 11px;
+    width: 9px; height: 9px; border-radius: 50%; background: var(--gold-400);
+  }
+
+  .fact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .fact {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 24px;
+  }
+  .fact .label {
+    display: block; margin-bottom: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .64rem; font-weight: 700; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .fact .value {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 1.45rem; line-height: 1.12; font-weight: 700; color: var(--navy-900);
+  }
+  .fact .value.small-value { font-size: 1.05rem; line-height: 1.3; }
+
+  .cert-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .cert-pill {
+    padding: 10px 18px;
+    border: 1px solid rgba(11,14,26,.16);
+    border-radius: 999px;
+    background: #fff;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .7rem; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--navy-900);
+  }
+
+  .triptych { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 48px; }
+  .four-col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .triptych .frame { border-radius: 22px; overflow: hidden; background: #dfe3d8; }
+  .triptych .frame img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .triptych .caption { margin-top: 10px; font-size: .88rem; line-height: 1.5; color: var(--muted); }
+
+  .barrier-list { list-style: none; margin: 0; padding: 0; }
+  .barrier-list li {
+    position: relative;
+    padding-left: 44px;
+    margin-bottom: 18px;
+    font-size: 1.18rem;
+    line-height: 1.35;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .barrier-list li::before {
+    content: '×';
+    position: absolute; left: 0; top: -6px;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 2rem; line-height: 1; color: #c05a4a;
+  }
+
+  .pillars { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .pillar {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 26px;
+  }
+  .pillar .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .7rem; font-weight: 700; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--gold-600);
+  }
+  .pillar h3 { font-size: 1.3rem; margin: 8px 0 10px; }
+  .pillar p { margin: 0; font-size: .95rem; line-height: 1.6; }
+
+  .reach-band {
+    margin-top: 48px;
+    background: var(--emerald-800);
+    color: var(--paper);
+    border-radius: 26px;
+    padding: 36px 40px;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 40px;
+    align-items: center;
+  }
+  .reach-band .eyebrow { color: var(--gold-400); }
+  .reach-band h3 { color: var(--paper); font-size: clamp(1.6rem, 3vw, 2.4rem); margin: 0; }
+  .reach-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .reach-stat strong {
+    display: block;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1; color: var(--gold-400);
+  }
+  .reach-stat span { display: block; margin-top: 8px; font-size: .86rem; line-height: 1.4; color: rgba(251,250,246,.78); }
+
+  .district-line {
+    margin-top: 20px;
+    font-size: .95rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  /* Services */
+  .service { padding: 92px 0; }
+  .service:nth-child(even) { background: var(--cream); }
+  .service-head { display: flex; align-items: baseline; gap: 20px; margin-bottom: 18px; }
+  .service-head .num {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 4rem; line-height: .9; font-weight: 700;
+    color: rgba(11,14,26,.18);
+  }
+  .service-head .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .76rem; font-weight: 700; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--gold-600);
+  }
+  .service h2 { font-size: clamp(2rem, 4vw, 3.2rem); margin-bottom: 18px; }
+  .service .lede { font-size: 1.1rem; margin-bottom: 32px; }
+  .service-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 56px;
+    align-items: center;
+  }
+  .service:nth-child(even) .service-grid { direction: rtl; }
+  .service:nth-child(even) .service-grid > * { direction: ltr; }
+  .service-grid .frame { border-radius: 26px; overflow: hidden; background: #dfe3d8; }
+  .service-grid .frame img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+  .service .notice { margin-top: 22px; }
+  .partner-line {
+    margin-top: 18px;
+    font-size: .9rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .partner-line strong { color: var(--navy-900); }
+
+  /* People */
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-top: 40px;
+  }
+  .team-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    overflow: hidden;
+  }
+  .team-card .photo { aspect-ratio: 1 / 1.15; background: var(--cream); }
+  .team-card .photo img { width: 100%; height: 100%; object-fit: cover; }
+  .team-card .photo.empty {
+    display: grid; place-items: center;
+    background: var(--navy-900);
+  }
+  .team-card .photo.empty span {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 3rem; font-weight: 700; color: var(--gold-400);
+  }
+  .team-card .body { padding: 20px; }
+  .team-card .body h4 { margin: 0 0 6px; font-size: 1.05rem; line-height: 1.25; color: var(--ink); }
+  .team-card .body .role {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .64rem; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--emerald-700);
+  }
+
+  .partner-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 40px; }
+  .partner-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 26px;
+  }
+  .partner-card .logo { height: 80px; display: flex; align-items: center; margin-bottom: 16px; }
+  .partner-card .logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .partner-card .cat {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .64rem; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--gold-600);
+    margin-bottom: 8px;
+  }
+  .partner-card h3 { font-size: 1.3rem; margin: 0 0 8px; }
+  .partner-card p { margin: 0; font-size: .9rem; line-height: 1.55; color: var(--muted); }
+
+  /* Get involved / donation */
+  .way-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .way-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 28px;
+  }
+  .way-card .icon {
+    width: 54px; height: 54px; border-radius: 50%;
+    background: var(--gold-100); color: var(--gold-600);
+    display: grid; place-items: center;
+    margin-bottom: 20px;
+    font-size: 1.4rem;
+  }
+  .way-card h3 { font-size: 1.35rem; margin: 0 0 10px; }
+  .way-card p { margin: 0 0 18px; font-size: .95rem; line-height: 1.6; }
+  .way-card .link {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .7rem; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--emerald-700);
+  }
+
+  .donate-panel {
+    background: var(--navy-900);
+    color: rgba(251,250,246,.86);
+    border-radius: 26px;
+    padding: 40px;
+  }
+  .donate-panel .eyebrow { color: var(--gold-400); }
+  .donate-panel h3 {
+    color: var(--paper);
+    font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+    line-height: 1.05;
+    margin: 0 0 14px;
+  }
+  .donate-panel .lead {
+    margin: 0 0 24px;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: rgba(251,250,246,.8);
+  }
+  .tier-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .tier {
+    background: rgba(251,250,246,.07);
+    border: 1px solid rgba(251,250,246,.14);
+    border-radius: 18px;
+    padding: 20px;
+  }
+  .tier strong {
+    display: block;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 1.8rem; line-height: 1; color: var(--gold-400);
+  }
+  .tier span { display: block; margin-top: 10px; font-size: .86rem; line-height: 1.45; color: rgba(251,250,246,.78); }
+  .desk-actions {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(251,250,246,.16);
+    display: grid;
+    gap: 8px;
+    font-size: .9rem;
+    line-height: 1.55;
+  }
+  .desk-actions a { color: var(--paper); text-decoration: none; }
+  .desk-actions a:hover { color: var(--gold-400); }
+  .desk-note {
+    margin-top: 18px;
+    font-size: .8rem;
+    line-height: 1.5;
+    color: rgba(251,250,246,.6);
+  }
+
+  .contact-card {
+    background: var(--navy-900);
+    color: rgba(251,250,246,.86);
+    border-radius: 26px;
+    padding: 36px;
+  }
+  .contact-card .eyebrow { color: var(--gold-400); }
+  .contact-card h3 { color: var(--paper); font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.1; margin: 0 0 18px; }
+  .contact-card p { margin: 0 0 14px; font-size: .98rem; line-height: 1.6; color: rgba(251,250,246,.8); }
+  .contact-card a { color: var(--paper); text-decoration: none; }
+  .contact-card a:hover { color: var(--gold-400); }
+
+  /* Transparency / colophon */
+  .cert-list { list-style: none; margin: 0; padding: 0; }
+  .cert-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .cert-list li:last-child { border-bottom: 0; }
+  .cert-list .name { font-weight: 700; font-size: 1.05rem; color: var(--ink); }
+  .cert-list .meta { display: block; margin-top: 4px; font-size: .9rem; line-height: 1.5; color: var(--muted); }
+  .cert-list .id {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .78rem; line-height: 1.5;
+    color: var(--emerald-700);
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .edition-mark {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line-strong, rgba(11,14,26,.2));
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .7rem;
+    line-height: 1.6;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  footer {
+    background: var(--navy-950);
+    color: rgba(251,250,246,.72);
+    padding: 72px 0 40px;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 48px;
+  }
+  footer h3 { color: var(--paper); font-size: 1.1rem; margin: 0 0 18px; }
+  .footer-links { list-style: none; margin: 0; padding: 0; }
+  .footer-links li { margin-bottom: 10px; font-size: .95rem; }
+  .footer-links a { color: inherit; text-decoration: none; }
+  .footer-links a:hover { color: var(--gold-400); }
+  .footer-wordmark {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: clamp(3rem, 10vw, 8rem);
+    line-height: 1;
+    text-align: center;
+    margin: 72px 0 32px;
+    color: rgba(251,250,246,.9);
+  }
+  .footer-bottom {
+    text-align: center;
+    font-size: .82rem;
+    color: rgba(251,250,246,.6);
+    border-top: 1px solid rgba(251,250,246,.18);
+    padding-top: 28px;
+  }
+  .footer-bottom a { color: inherit; }
+
+  @media (max-width: 980px) {
+    .hero-grid, .split, .service-grid, .reach-band, .vision-band { grid-template-columns: 1fr; }
+    .hero-grid { padding: 56px 0 44px; }
+    .hero-visual { order: -1; }
+    .stats-grid { grid-template-columns: 1fr 1fr; gap: 28px 0; }
+    .stat:nth-child(3) { border-left: 0; padding-left: 0; }
+    .stat:nth-child(n + 3) { margin-top: 28px; border-top: 1px solid var(--line); }
+    .team-grid { grid-template-columns: repeat(2, 1fr); }
+    .partner-grid, .way-grid { grid-template-columns: 1fr; }
+    .four-col { grid-template-columns: 1fr 1fr; }
+    .nav { display: none; }
+    section, .service { padding: 72px 0; }
+  }
+
+  @media (max-width: 620px) {
+    .header-inner { min-height: 64px; }
+    .brand-place { display: none; }
+    .hero h1 { font-size: 2.7rem; }
+    .fact-grid { grid-template-columns: 1fr; }
+    .team-grid { grid-template-columns: 1fr 1fr; }
+    .tier-grid { grid-template-columns: 1fr; }
+    .reach-stats { grid-template-columns: 1fr 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .hero-meta { flex-direction: column; gap: 6px; }
+    .donate-panel, .contact-card, .reach-band, .vision-band { padding: 28px 24px; }
+    .four-col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#top">
+      <span class="mark">HF</span>
+      <span>
+        <span class="brand-name">Humanity <span>Foundation</span></span>
+        <span class="brand-place">Dumdum · West Bengal</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#mission">Mission</a>
+      <a href="#work">What we do</a>
+      <a href="#reach">How we work</a>
+      <a href="#people">People</a>
+      <a href="#involved">Get involved</a>
+      <a class="btn ghost" href="output/Humanity-Foundation-Magazine-Print.pdf">Print edition (PDF)</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <p class="hero-kicker">Edition 01 · 2026</p>
+        <h1>A healthy<br>society is<br>built <em>together.</em></h1>
+        <p>Healthcare, awareness, financial inclusion and legal support for communities across West Bengal. Registered in Purba Bardhaman, working from Dumdum, Kolkata.</p>
+        <div class="hero-actions">
+          <a class="btn light" href="#mission">Read the magazine</a>
+          <a class="btn ghost-dark" href="#involved">Get involved</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img src="assets/images/about-main.webp" alt="Community members at a Humanity Foundation awareness programme">
+      </div>
+    </div>
+    <div class="hero-meta">
+      <span>Humanity Foundation · Reg. IV-190100489</span>
+      <span>Dumdum, Kolkata</span>
+    </div>
+  </section>
+
+  <div class="stats">
+    <div class="stats-grid">
+      <div class="stat"><strong>8</strong><span>Districts</span><p>Across West Bengal, from Bardhaman to the Sundarbans belt.</p></div>
+      <div class="stat"><strong>52+</strong><span>Blocks reached</span><p>Villages and wards where our teams show up.</p></div>
+      <div class="stat"><strong>2024</strong><span>Established</span><p>Registered on 24 September 2024 in Purba Bardhaman.</p></div>
+      <div class="stat"><strong>80G</strong><span>Tax-exempt</span><p>Donations are 80G eligible; receipts shared by our team.</p></div>
+    </div>
+  </div>
+
+  <section class="alt" id="mission">
+    <div class="narrow">
+      <p class="eyebrow">Mission &amp; vision</p>
+      <h2>A healthier, more compassionate world starts with <em>community.</em></h2>
+      <p class="lede">Humanity Foundation works to make marginalised communities aware of health consciousness — because only together can we build a healthy society.</p>
+
+      <div class="split">
+        <div>
+          <ol class="number-list">
+            <li>Empowering communities to build a healthier, more compassionate world.</li>
+            <li>Championing human rights and fostering sustainable development for all.</li>
+            <li>Creating opportunities for every individual to thrive and contribute to society.</li>
+          </ol>
+          <div class="quote">“Only together we can build a healthy society.”<span>Our mission, in one line</span></div>
+        </div>
+        <div class="split-media">
+          <img src="assets/images/about-side.webp" alt="Humanity Foundation volunteers with families in a village">
+        </div>
+      </div>
+
+      <div class="vision-band">
+        <div>
+          <p class="eyebrow">Our vision</p>
+          <h3>A world where every human has the opportunity to lead a healthy, dignified and productive life.</h3>
+        </div>
+        <div>
+          <ul>
+            <li>A future where equity, compassion and sustainability guide our shared human experience.</li>
+            <li>A community where every person is valued, respected and empowered.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cream" id="who">
+    <div class="narrow">
+      <p class="eyebrow">Who we are</p>
+      <h2>Registered, rooted,<br>and on the <em>ground.</em></h2>
+      <p class="lede">Humanity Foundation is a registered non-government organisation working for healthcare, health awareness, financial inclusion and community welfare across West Bengal.</p>
+
+      <div class="split">
+        <div>
+          <p>We are registered on 24 September 2024 at Kendriyanagar, Keshabganj Chati, Purba Bardhaman, 713104, West Bengal. Our head office is in Dumdum, Kolkata.</p>
+          <p>Our endeavour is to reach every remote rural and semi-urban locality where people cannot get their basic health care needs. Our teams work across blocks and districts, with community partners and local institutions.</p>
+          <div class="notice gold" style="margin-top:24px;">
+            <strong>Head office.</strong> A2, 1st Floor, Shima Apartment, 1 K.N. Sen Road, Nagerbazar, Dumdum, Kolkata — 700028, West Bengal.
+          </div>
+        </div>
+        <div>
+          <div class="fact-grid">
+            <div class="fact"><span class="label">Govt. registration</span><span class="value">IV-190100489</span></div>
+            <div class="fact"><span class="label">NGO Darpan</span><span class="value small-value">WB/2024/0469545</span></div>
+            <div class="fact"><span class="label">Established</span><span class="value">24 Sep 2024</span></div>
+            <div class="fact"><span class="label">Reach</span><span class="value">8 districts<br>52+ blocks</span></div>
+          </div>
+          <div class="cert-strip">
+            <span class="cert-pill">80G</span>
+            <span class="cert-pill">12A</span>
+            <span class="cert-pill">Darpan</span>
+            <span class="cert-pill">LEI</span>
+            <span class="cert-pill">PAN</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="triptych">
+        <div>
+          <div class="frame"><img src="assets/images/gallery-01.webp" alt="Humanity Foundation volunteers at a community event"></div>
+          <p class="caption">Community events and awareness drives.</p>
+        </div>
+        <div>
+          <div class="frame"><img src="assets/images/gallery-26.webp" alt="Humanity Foundation health camp and awareness drive"></div>
+          <p class="caption">Health camps and check-ups on the ground.</p>
+        </div>
+        <div>
+          <div class="frame"><img src="assets/images/gallery-38.webp" alt="Humanity Foundation outreach and certificate distribution"></div>
+          <p class="caption">Outreach and community participation.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gap">
+    <div class="wrap">
+      <p class="eyebrow">Why our work matters</p>
+      <h2>What stands between<br>people and <em>care.</em></h2>
+      <p class="lede">Access to comprehensive, quality health care is essential for promoting and maintaining health, preventing and managing disease, and achieving health equity for all. Yet many families still face barriers that keep care out of reach.</p>
+
+      <div class="split">
+        <div>
+          <h3 style="margin-bottom:24px;">Common barriers</h3>
+          <ul class="barrier-list">
+            <li>Lack of health awareness</li>
+            <li>Lack of availability of medical services</li>
+            <li>Low nutrition and low immunity</li>
+            <li>High cost of hospital charges and tests</li>
+            <li>High cost of medicines</li>
+          </ul>
+        </div>
+        <div class="split-media">
+          <img src="assets/images/gallery-27.webp" alt="Humanity Foundation health camp and awareness drive">
+        </div>
+      </div>
+
+      <div class="card cream" style="margin-top:56px;">
+        <p class="eyebrow">Our approach</p>
+        <h3>We facilitate healthy and <em>peaceful living.</em></h3>
+        <p class="small" style="margin:12px 0 0;">We work with communities, health providers and local institutions to make care easier to reach — through awareness, camps, referrals, follow-up and partnerships.</p>
+      </div>
+
+      <div class="four-col" style="gap:20px; margin-top:24px;">
+        <div class="card"><span class="eyebrow" style="margin-bottom:8px;">01</span><h3>Awareness</h3><p>Health, nutrition and hygiene education in villages and wards.</p></div>
+        <div class="card"><span class="eyebrow" style="margin-bottom:8px;">02</span><h3>Access</h3><p>Camps, check-ups and referrals to partner hospitals and labs.</p></div>
+        <div class="card"><span class="eyebrow" style="margin-bottom:8px;">03</span><h3>Follow-through</h3><p>Post-treatment follow-up and guidance for families.</p></div>
+        <div class="card"><span class="eyebrow" style="margin-bottom:8px;">04</span><h3>Partnerships</h3><p>Government, financial, legal and community partners.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="work">
+    <div class="wrap">
+      <p class="eyebrow">What we do</p>
+      <h2>Six ways we <em>serve.</em></h2>
+      <p class="lede">From medical camps to financial inclusion and legal guidance, each programme is designed around the needs of the community — with clear boundaries and honest limits.</p>
+
+      <article class="service">
+        <div class="service-head"><span class="num">01</span><span class="label">Medical Services</span></div>
+        <h2>Care that reaches <em>where it's needed.</em></h2>
+        <p class="lede">Access to quality healthcare is a fundamental human right. Our Medical Services programme provides comprehensive care to underserved communities through camps, awareness drives and referral support.</p>
+        <div class="service-grid">
+          <div>
+            <ul class="list">
+              <li>Free health check-up and awareness camps</li>
+              <li>Referral support with partner hospitals and diagnostic labs</li>
+              <li>Medicine support for patients who cannot afford treatment</li>
+              <li>Health education on nutrition, hygiene and preventive care</li>
+            </ul>
+            <div class="notice"><strong>What this means.</strong> Medical camps, awareness drives and referral support reach rural and semi-urban families who cannot easily access basic health care.</div>
+            <p class="partner-line"><strong>Partners:</strong> Dr Lal PathLabs (diagnostics) · Suvida (awareness camps)</p>
+          </div>
+          <div class="frame"><img src="assets/images/gallery-26.webp" alt="Humanity Foundation health camp and awareness drive"></div>
+        </div>
+      </article>
+
+      <article class="service">
+        <div class="service-head"><span class="num">02</span><span class="label">Patient Care Unit</span></div>
+        <h2>Care that continues<br><em>after the visit.</em></h2>
+        <p class="lede">Our Patient Care Unit is dedicated to helping every patient recover fully — with follow-up after treatment, guidance on medicines and recovery, and a friendly point of contact for families.</p>
+        <div class="service-grid">
+          <div>
+            <ul class="list">
+              <li>Post-treatment follow-up with every patient</li>
+              <li>Guidance on medicines, dosage and recovery</li>
+              <li>A friendly point of contact for families in distress</li>
+            </ul>
+            <div class="notice"><strong>What this means.</strong> We stay with the family through recovery, answering questions and coordinating with the treating team.</div>
+            <div class="notice gold" style="margin-top:16px;"><strong>Boundaries.</strong> Follow-up is coordinated with the patient's treating team. We do not replace clinical advice or medicine changes.</div>
+          </div>
+          <div class="frame"><img src="assets/images/gallery-27.webp" alt="Humanity Foundation health camp and awareness drive"></div>
+        </div>
+      </article>
+
+      <article class="service">
+        <div class="service-head"><span class="num">03</span><span class="label">Healthy Society</span></div>
+        <h2>A community where<br><em>everyone can be healthy.</em></h2>
+        <p class="lede">Our mission is to support marginalised and vulnerable populations, making sure everyone can access the healthcare and resources they need — regardless of background, income or location.</p>
+        <div class="service-grid">
+          <div>
+            <ul class="list">
+              <li>Health awareness programmes in villages and wards</li>
+              <li>Outreach for women, children and the elderly</li>
+              <li>Community partnerships for lasting change</li>
+            </ul>
+            <div class="notice"><strong>What this means.</strong> Awareness programmes and community outreach work to remove the barriers that keep people from living healthy, productive lives.</div>
+            <div class="notice gold" style="margin-top:16px;"><strong>The bigger picture.</strong> Healthy Society is both a programme and the mission itself — care, dignity and opportunity for the whole community.</div>
+          </div>
+          <div class="frame"><img src="assets/images/gallery-39.webp" alt="Humanity Foundation outreach and community programme"></div>
+        </div>
+      </article>
+
+      <article class="service">
+        <div class="service-head"><span class="num">04</span><span class="label">Financial Services</span></div>
+        <h2>Stability at home,<br><em>strength in the community.</em></h2>
+        <p class="lede">Our Financial Services programme helps families access banking, micro-loans and livelihood opportunities so they can build stability and independence — while supporting others in their community.</p>
+        <div class="service-grid">
+          <div>
+            <ul class="list">
+              <li>Awareness of banking and loan facilities</li>
+              <li>Microfinance linkage for women entrepreneurs</li>
+              <li>Support for small businesses and self-employment</li>
+            </ul>
+            <div class="notice"><strong>What this means.</strong> We help families understand and use financial services that can build stability and independence.</div>
+            <div class="notice gold" style="margin-top:16px;"><strong>Why it matters.</strong> Financial inclusion is health infrastructure too: household stability makes care and recovery possible.</div>
+            <p class="partner-line"><strong>Partner:</strong> Kotak Mahindra Bank — banking &amp; financial inclusion</p>
+          </div>
+          <div class="frame"><img src="assets/images/gallery-40.webp" alt="Humanity Foundation community outreach and programme"></div>
+        </div>
+      </article>
+
+      <article class="service">
+        <div class="service-head"><span class="num">05</span><span class="label">Government Projects</span></div>
+        <h2>Bringing schemes to <em>the last mile.</em></h2>
+        <p class="lede">We work in close collaboration with government agencies and local bodies to bring health and welfare schemes to the people who need them most, ensuring benefits reach the last mile.</p>
+        <div class="service-grid">
+          <div>
+            <ul class="list">
+              <li>Collaboration with government health initiatives</li>
+              <li>Awareness and facilitation of public welfare schemes</li>
+              <li>Joint community development drives</li>
+            </ul>
+            <div class="notice"><strong>What this means.</strong> We help bridge the gap between public schemes and the communities that need them.</div>
+            <div class="notice gold" style="margin-top:16px;"><strong>Boundaries.</strong> We help families understand and access schemes; eligibility and final approval remain with the respective government agencies.</div>
+          </div>
+          <div class="frame"><img src="assets/images/gallery-41.webp" alt="Humanity Foundation community outreach and programme"></div>
+        </div>
+      </article>
+
+      <article class="service">
+        <div class="service-head"><span class="num">06</span><span class="label">Legal Services</span></div>
+        <h2>Rights, protection<br>and <em>clear next steps.</em></h2>
+        <p class="lede">Everyone deserves to know their rights. Our Legal Services programme guides people who face legal complications and connects vulnerable families with the help and protection they are entitled to.</p>
+        <div class="service-grid">
+          <div>
+            <ul class="list">
+              <li>Guidance on legal rights and entitlements</li>
+              <li>Support for vulnerable women and families</li>
+              <li>Referral to legal aid and protection services</li>
+            </ul>
+            <div class="notice"><strong>What this means.</strong> We help people understand their rights and find the right support.</div>
+            <div class="notice gold" style="margin-top:16px;"><strong>Boundaries.</strong> We provide guidance and referral, not legal representation. Final legal decisions rest with qualified professionals and the courts.</div>
+          </div>
+          <div class="frame"><img src="assets/images/gallery-42.webp" alt="Humanity Foundation community outreach and programme"></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="reach">
+    <div class="narrow">
+      <p class="eyebrow">How we work</p>
+      <h2>From awareness<br>to the <em>last mile.</em></h2>
+      <p class="lede">Our work moves from community awareness to camps, referrals, follow-up and partnerships — so support is not a one-time event but a continuous presence.</p>
+
+      <div class="split">
+        <div>
+          <div class="pillars" style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+            <div class="pillar"><span class="num">01</span><h3>Awareness</h3><p>Health, nutrition and hygiene programmes in villages and wards.</p></div>
+            <div class="pillar"><span class="num">02</span><h3>Camps &amp; referrals</h3><p>Check-ups, medicine support and referrals to partner hospitals and labs.</p></div>
+            <div class="pillar"><span class="num">03</span><h3>Follow-up</h3><p>Post-treatment support and guidance for families.</p></div>
+            <div class="pillar"><span class="num">04</span><h3>Partnerships</h3><p>Government, financial, legal and community partnerships.</p></div>
+          </div>
+          <div class="card cream" style="margin-top:24px;">
+            <p class="eyebrow" style="margin-bottom:8px;">How support often moves</p>
+            <p class="small" style="margin:0;">Awareness → camp / referral → follow-up → community partnership. Each step is coordinated with the family and the providers involved.</p>
+          </div>
+        </div>
+        <div class="split-media">
+          <img src="assets/images/gallery-05.webp" alt="Humanity Foundation volunteers and community members">
+        </div>
+      </div>
+
+      <div class="reach-band">
+        <div>
+          <p class="eyebrow">Where we work</p>
+          <h3>Across West Bengal — from Bardhaman to the Sundarbans belt.</h3>
+        </div>
+        <div class="reach-stats">
+          <div class="reach-stat"><strong>8</strong><span>Districts</span></div>
+          <div class="reach-stat"><strong>52+</strong><span>Blocks reached</span></div>
+          <div class="reach-stat"><strong>2024</strong><span>Established</span></div>
+        </div>
+      </div>
+
+      <p class="district-line"><strong>Districts:</strong> Bankura · Birbhum · Bardhaman (Purba Bardhaman) · Malda · Murshidabad · Nadia · North 24 Parganas · South 24 Parganas.</p>
+    </div>
+  </section>
+
+  <section class="alt" id="people">
+    <div class="narrow">
+      <p class="eyebrow">Leadership &amp; partners</p>
+      <h2>The people behind<br>the <em>work.</em></h2>
+      <p class="lede">Stewards of our mission — guiding Humanity Foundation with integrity, empathy and dedication, alongside partners who help us reach communities.</p>
+
+      <div class="team-grid">
+        <div class="team-card">
+          <div class="photo"><img src="assets/images/team-umakanta.webp" alt="Umakanta Jana — President"></div>
+          <div class="body"><h4>Umakanta Jana</h4><span class="role">President</span></div>
+        </div>
+        <div class="team-card">
+          <div class="photo"><img src="assets/images/team-suman.webp" alt="Suman Adhikary — Vice President"></div>
+          <div class="body"><h4>Suman Adhikary</h4><span class="role">Vice President</span></div>
+        </div>
+        <div class="team-card">
+          <div class="photo"><img src="assets/images/team-alamgir.webp" alt="Sk Alamgir — Secretary"></div>
+          <div class="body"><h4>Sk Alamgir</h4><span class="role">Secretary</span></div>
+        </div>
+        <div class="team-card">
+          <div class="photo"><img src="assets/images/team-anita.webp" alt="Anita Kayal — General Secretary"></div>
+          <div class="body"><h4>Anita Kayal</h4><span class="role">General Secretary</span></div>
+        </div>
+        <div class="team-card">
+          <div class="photo"><img src="assets/images/team-suban.webp" alt="Suban Kujur — Member Secretary"></div>
+          <div class="body"><h4>Suban Kujur</h4><span class="role">Member Secretary</span></div>
+        </div>
+        <div class="team-card">
+          <div class="photo empty"><span>SM</span></div>
+          <div class="body"><h4>Sayan Mondal</h4><span class="role">Joint Secretary</span></div>
+        </div>
+        <div class="team-card">
+          <div class="photo"><img src="assets/images/team-samrat.webp" alt="Samrat Adhikary — Treasurer"></div>
+          <div class="body"><h4>Samrat Adhikary</h4><span class="role">Treasurer</span></div>
+        </div>
+      </div>
+
+      <div class="partner-grid">
+        <div class="partner-card">
+          <div class="logo"><img src="assets/images/partner-suvida.webp" alt="Suvida"></div>
+          <span class="cat">Health awareness camps</span>
+          <h3>Suvida</h3>
+          <p>Suvida, the flagship brand of Eskag, supports health awareness camps across our project districts.</p>
+        </div>
+        <div class="partner-card">
+          <div class="logo"><img src="assets/images/partner-kotak.svg" alt="Kotak Mahindra Bank"></div>
+          <span class="cat">Banking &amp; financial inclusion</span>
+          <h3>Kotak Mahindra Bank</h3>
+          <p>Supports our financial inclusion efforts, helping communities learn about banking, savings and livelihood opportunities.</p>
+        </div>
+        <div class="partner-card">
+          <div class="logo"><img src="assets/images/partner-2.png" alt="Dr Lal PathLabs"></div>
+          <span class="cat">Diagnostics &amp; pathology</span>
+          <h3>Dr Lal PathLabs</h3>
+          <p>Works with us to make affordable pathology and diagnostic services accessible to rural families.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="involved">
+    <div class="wrap">
+      <p class="eyebrow">There is room in this circle</p>
+      <h2>Be part of<br>a <em>healthy society.</em></h2>
+      <p class="lede">Time, skills, resources or a door opened at the right moment — every form of thoughtful support can help a community live healthier.</p>
+
+      <div class="way-grid" style="margin-top:40px;">
+        <div class="way-card">
+          <div class="icon">✓</div>
+          <h3>Volunteer</h3>
+          <p>Give your time at a health camp, awareness drive or patient follow-up programme in your district.</p>
+          <span class="link">Join as volunteer</span>
+        </div>
+        <div class="way-card">
+          <div class="icon">§</div>
+          <h3>Partner / CSR</h3>
+          <p>Businesses, clinics, labs and CSR teams can partner with us to multiply the impact on the ground.</p>
+          <span class="link">See our partners</span>
+        </div>
+        <div class="way-card">
+          <div class="icon">♥</div>
+          <h3>Spread the word</h3>
+          <p>Share our work with friends and family — awareness is the first step towards a healthier society.</p>
+          <span class="link">WhatsApp channel</span>
+        </div>
+      </div>
+
+      <div class="split" style="margin-top:56px;">
+        <div>
+          <div class="contact-card">
+            <p class="eyebrow">Contact</p>
+            <h3>Let's talk.</h3>
+            <p>A2, 1st Floor, Shima Apartment, 1 K.N. Sen Road, Nagerbazar, Dumdum, Kolkata — 700028</p>
+            <p>+91 97355 63157 · 033 4640 6586<br>info@hforg.in</p>
+          </div>
+        </div>
+        <div>
+          <div class="donate-panel">
+            <p class="eyebrow">Donation desk</p>
+            <h3>Make a donation.</h3>
+            <p class="lead">Your generosity becomes a check-up, a medicine, a smile. Every contribution is recorded and receipted; 80G eligible.</p>
+            <div class="tier-grid">
+              <div class="tier"><strong>₹500</strong><span>Health awareness materials for a community camp</span></div>
+              <div class="tier"><strong>₹1,000</strong><span>Medicines and check-up support for families</span></div>
+              <div class="tier"><strong>₹2,500</strong><span>Patient follow-up and care kits</span></div>
+              <div class="tier"><strong>₹5,000</strong><span>Support towards a community health camp</span></div>
+            </div>
+            <div class="desk-actions">
+              <p><strong>Pay online:</strong> secure Razorpay checkout — UPI, cards &amp; netbanking.</p>
+              <p><strong>Or contact the desk:</strong> +91 97355 63157 · 033 4640 6586</p>
+              <p><strong>Email:</strong> info@hforg.in · <strong>WhatsApp:</strong> official channel</p>
+            </div>
+            <p class="desk-note">Prefer to talk first? Please contact our team. Payments are processed securely by Razorpay.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="transparency">
+    <div class="narrow">
+      <p class="eyebrow">Certificates &amp; contact</p>
+      <h2>Built to be <em>transparent.</em></h2>
+      <p class="lede">Registration, certificates and contact details are published so that supporters, partners and communities can verify who we are and how to reach us.</p>
+
+      <div class="split" style="align-items:start;">
+        <div>
+          <h3 style="margin-bottom:16px;">Certificates &amp; registration</h3>
+          <ul class="cert-list">
+            <li><div><span class="name">Form 80G</span><span class="meta">Income-tax exemption for donations</span></div><span class="id">80G<br>eligible</span></li>
+            <li><div><span class="name">Form 12A</span><span class="meta">Income-tax registration for the trust</span></div><span class="id">12A<br>registered</span></li>
+            <li><div><span class="name">NGO Darpan</span><span class="meta">NITI Aayog NGO Darpan, active</span></div><span class="id">WB/2024/0469545</span></li>
+            <li><div><span class="name">LEI</span><span class="meta">Legal Entity Identifier registration</span></div><span class="id">LEI<br>registered</span></li>
+            <li><div><span class="name">PAN</span><span class="meta">Permanent Account Number of the organisation</span></div><span class="id">PAN<br>on file</span></li>
+          </ul>
+          <p class="tiny" style="margin-top:20px;">Certificates are available on hforg.in/certifications. Govt. registration: IV-190100489.</p>
+        </div>
+
+        <div>
+          <div class="contact-card">
+            <p class="eyebrow">Find us</p>
+            <h3>Humanity Foundation</h3>
+            <p>A2, 1st Floor, Shima Apartment, 1 K.N. Sen Road, Nagerbazar, Dumdum, Kolkata — 700028, West Bengal</p>
+            <p>+91 97355 63157 · 033 4640 6586<br>info@hforg.in</p>
+            <p>Registered at Kendriyanagar, Keshabganj Chati, Purba Bardhaman — 713104, West Bengal.</p>
+          </div>
+          <div class="card cream" style="margin-top:24px;">
+            <p class="eyebrow">Colophon</p>
+            <p class="tiny" style="margin:0;">Edition 01 · 2026. Content compiled from hforg.in. Photographs: Humanity Foundation gallery and team. Type: Bricolage Grotesque, Instrument Serif, Manrope and JetBrains Mono. Designed in Dumdum. © 2026 Humanity Foundation.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="edition-mark">
+        <span>Humanity Foundation · Healthy Society · Edition 01</span>
+        <span>Prepared for publication · December 2026</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h3>Humanity Foundation</h3>
+        <p class="small" style="margin:0; color: rgba(251,250,246,.72);">Standing with communities across West Bengal for health, awareness, financial inclusion and legal protection.</p>
+      </div>
+      <div>
+        <h3>Explore</h3>
+        <ul class="footer-links">
+          <li><a href="#mission">Mission</a></li>
+          <li><a href="#work">What we do</a></li>
+          <li><a href="#reach">How we work</a></li>
+          <li><a href="#involved">Get involved</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Find us</h3>
+        <ul class="footer-links">
+          <li>Dumdum, Kolkata, West Bengal</li>
+          <li>+91 97355 63157 · 033 4640 6586</li>
+          <li><a href="mailto:info@hforg.in">info@hforg.in</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-wordmark" aria-hidden="true">Humanity Foundation</div>
+    <div class="footer-bottom">
+      © 2026 Humanity Foundation · Edition 01 · <a href="output/Humanity-Foundation-Magazine-Print.pdf">Print edition (PDF)</a> · <a href="output/Show-Edition-A5-Booklet.pdf">Show edition (A5 booklet)</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

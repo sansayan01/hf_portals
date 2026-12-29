@@ -445,6 +445,15 @@ import Icon from './Icon.astro';
   // reached from a cached homepage whose buttons still link to /donate).
   (window as unknown as Record<string, unknown>).HFOpenDonate = (amt?: string) => openModal(amt);
 
+  // QR / direct /donate links should land on the same popup as the header button.
+  const autoDonate =
+    window.location.pathname.replace(/\/+$/, '') === '/donate' ||
+    new URLSearchParams(window.location.search).get('donate') === '1' ||
+    window.location.hash === '#donate';
+  if (autoDonate) {
+    window.setTimeout(() => (window as unknown as Record<string, unknown>).HFOpenDonate?.(), 150);
+  }
+
   chips.forEach((chip) => {
     chip.addEventListener('click', () => setAmount(chip.dataset.amount || ''));
   });

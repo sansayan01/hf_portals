@@ -12,6 +12,6 @@ export const team: TeamMember[] = [
   { name: 'Sk Alamgir', role: 'Secretary', image: '/images/team-alamgir.webp', monogram: 'SA' },
   { name: 'Anita Kayal', role: 'General Secretary', image: '/images/team-anita.webp', monogram: 'AK' },
   { name: 'Suban Kujur', role: 'Member Secretary', image: '/images/team-suban.webp', monogram: 'SJ' },
-  { name: 'Sayan Mondal', role: 'Joint Secretary', image: undefined, monogram: 'SM' },
-  { name: 'Samrat Adhikary', role: 'Treasurer', image: '/images/team-samrat.webp', monogram: 'SR' },
-];
+  { name: 'Sayan Mondal', role: 'Joint Secretary', image: '/images/team-sayan.webp', monogram: 'SM' },
+    { name: 'Samrat Adhikary', role: 'Treasurer', image: '/images/team-samrat.webp', monogram: 'SR' },
+    ];

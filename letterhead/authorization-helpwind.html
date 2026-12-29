@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Humanity Foundation — Authorization Letter for Helpwind Welfare Foundation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green-950:#05231d; --green-900:#0b3b32; --green-800:#105044; --green-700:#176556; --green-600:#1e7d68;
+    --gold-700:#8f6410; --gold-600:#b47e14; --gold-500:#e0a52e; --gold-400:#f2c463; --gold-300:#f8dd9a;
+    --ink:#1b2333; --ink-soft:#43506a; --muted:#6b7690;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html{background:#e8e2d2}
+  body{
+    font-family:'Manrope',system-ui,sans-serif;color:var(--ink);
+    background:radial-gradient(900px 500px at 15% -10%,#f3ead3 0%,transparent 60%),radial-gradient(800px 500px at 100% 0%,#dfe8f5 0%,transparent 55%),#e8e2d2;
+    padding:24px 16px 56px;
+  }
+
+  .page{width:210mm;min-height:297mm;margin:0 auto;background:#fff;box-shadow:0 30px 70px -28px rgba(6,43,36,.55);overflow:hidden;display:flex;flex-direction:column;position:relative}
+
+  /* ================= MASTHEAD — deep green, gold diagonal ================= */
+  .masthead{position:relative;overflow:hidden;color:#fff;background:
+    radial-gradient(90mm 60mm at 96% -20%,rgba(224,165,46,.28),transparent 60%),
+    radial-gradient(70mm 50mm at 0% 115%,rgba(30,125,104,.5),transparent 65%),
+    linear-gradient(120deg,var(--green-950) 0%,var(--green-900) 45%,var(--green-800) 100%)}
+  /* diagonal gold sweep bottom-right */
+  .masthead::after{content:'';position:absolute;right:0;bottom:0;width:72mm;height:100%;background:linear-gradient(115deg,transparent 52%,rgba(224,165,46,.20) 52.3%,rgba(224,165,46,.20) 54%,transparent 54.4%),linear-gradient(115deg,transparent 62%,rgba(242,196,99,.14) 62.3%,rgba(242,196,99,.14) 64%,transparent 64.4%);pointer-events:none}
+  /* decorative rings top-right */
+  .masthead::before{content:'';position:absolute;top:-26mm;right:-18mm;width:62mm;height:62mm;border-radius:50%;border:.5mm solid rgba(242,196,99,.35);box-shadow:0 0 0 5mm rgba(242,196,99,.06),0 0 0 11mm rgba(242,196,99,.04);pointer-events:none}
+  .masthead-main{position:relative;z-index:1;display:flex;align-items:center;gap:7mm;padding:10mm 16mm 7mm}
+  .mh-logo{width:29mm;height:29mm;flex:0 0 29mm;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 .6mm #fff,0 0 0 1.4mm var(--gold-500),0 3mm 8mm rgba(0,0,0,.35)}
+  .mh-logo img{width:23.5mm;height:23.5mm;object-fit:contain;border-radius:50%}
+  .mh-content{flex:1;min-width:0}
+  .mh-eyebrow{font-size:6.5pt;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-400)}
+  .mh-name{font-family:'Playfair Display',serif;font-weight:800;font-size:22pt;line-height:1.05;letter-spacing:.01em;text-transform:uppercase;color:#fff;margin-top:1.8mm;white-space:nowrap}
+  .mh-name em{font-family:'Playfair Display',serif;font-style:italic;font-weight:700;text-transform:none;color:var(--gold-400)}
+  .mh-tag{font-family:'Playfair Display',serif;font-style:italic;font-weight:600;font-size:12.5pt;color:var(--gold-300);margin-top:1.4mm}
+  .mh-side{position:relative;z-index:1;flex:0 0 auto;text-align:right;border-left:.35mm solid rgba(255,255,255,.22);padding-left:7mm}
+  .mh-side-label{font-size:6pt;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-400)}
+  .mh-side-line{margin-top:2.2mm;line-height:1.3}
+  .mh-side-line small{display:block;font-size:5.8pt;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+  .mh-side-line b{font-size:9.5pt;font-weight:800;color:#fff;letter-spacing:.01em}
+  .mh-side-line span{font-size:8.5pt;font-weight:600;color:rgba(255,255,255,.92)}
+  /* gold rule + info strip inside header */
+  .masthead-info{position:relative;z-index:1;margin:0 16mm;padding:3mm 0 4.5mm;border-top:.3mm solid rgba(242,196,99,.35);display:flex;justify-content:space-between;align-items:flex-start;gap:8mm}
+  .mh-reg{font-size:6.8pt;font-weight:700;line-height:1.6;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+  .mh-reg b{color:var(--gold-400);font-weight:800}
+  .mh-addr{font-size:7.3pt;font-weight:500;line-height:1.55;color:rgba(255,255,255,.8);text-align:right;max-width:82mm}
+  .mh-addr b{display:block;font-size:5.8pt;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-400);margin-bottom:1mm}
+  /* gold gradient ribbon under header */
+  .ribbon{height:1.6mm;background:linear-gradient(90deg,var(--gold-700),var(--gold-500) 35%,var(--gold-400) 55%,var(--gold-600) 80%,var(--gold-500))}
+
+  /* ================= BODY — empty, framed, whisper watermark ================= */
+  .body{flex:1 1 auto;min-height:0;position:relative;overflow:hidden;background:radial-gradient(80mm 60mm at 50% 0%,rgba(16,80,68,.045),transparent 70%),#fff}
+  .body::after{content:'';position:absolute;inset:5mm;border:.28mm solid rgba(16,80,68,.16);pointer-events:none}
+  .body-watermark{position:absolute;left:50%;top:50%;width:135mm;max-width:64%;transform:translate(-50%,-50%);opacity:.07;pointer-events:none;user-select:none}
+
+  /* ================= FOOTER — dark band bookend ================= */
+  .foot{position:relative;margin-top:auto;overflow:hidden;color:rgba(255,255,255,.85);background:radial-gradient(70mm 40mm at 100% 0%,rgba(224,165,46,.18),transparent 60%),linear-gradient(120deg,var(--green-950),var(--green-900) 60%,var(--green-800));padding:4.5mm 16mm 5mm}
+  .foot::before{content:'';position:absolute;left:0;right:0;top:0;height:.9mm;background:linear-gradient(90deg,var(--gold-600),var(--gold-400) 50%,var(--gold-600))}
+  .foot-grid{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:7mm;align-items:center}
+  .foot-left{display:flex;gap:3mm;align-items:center;min-width:0}
+  .foot-mark{width:11mm;height:11mm;flex-shrink:0;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 .35mm var(--gold-500)}
+  .foot-mark img{width:8.5mm;height:8.5mm;object-fit:contain;border-radius:50%}
+  .foot-name{font-family:'Playfair Display',serif;font-weight:800;font-size:11pt;color:#fff;line-height:1.1;text-transform:uppercase;white-space:nowrap}
+  .foot-name em{font-family:'Playfair Display',serif;font-style:italic;font-weight:700;text-transform:none;color:var(--gold-400)}
+  .foot-tag{font-family:'Playfair Display',serif;font-style:italic;font-weight:600;font-size:9.5pt;color:var(--gold-300);margin-top:.6mm;white-space:nowrap}
+  .foot-meta{font-size:6.7pt;font-weight:600;line-height:1.6;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.65);text-align:right;white-space:nowrap}
+  .foot-meta b{color:var(--gold-400)}
+  .foot-right{display:flex;align-items:center;gap:4mm}
+  .foot-contact{font-size:7.2pt;font-weight:600;line-height:1.6;color:rgba(255,255,255,.9);text-align:right;white-space:nowrap}
+  .foot-contact strong{color:#fff;font-weight:800}
+  .website-box{display:flex;align-items:center;gap:2.2mm;flex-shrink:0;background:#fff;border-radius:2mm;padding:1.6mm 2.4mm 1.6mm 1.6mm}
+  .website-box img{width:10mm;height:10mm;display:block}
+  .website-box > span{font-size:5.8pt;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--green-900);line-height:1.4}
+  .website-box small{display:block;font-size:5.4pt;font-weight:700;letter-spacing:.02em;text-transform:none;color:var(--gold-700)}
+
+  /* ---------- authorization letter content ---------- */
+  .letter{position:relative;z-index:1;padding:8mm 17mm 4mm;font-size:9.5pt;line-height:1.52;color:var(--ink-soft)}
+  .letter-meta{display:flex;justify-content:space-between;font-size:8.8pt;font-weight:600;color:var(--muted)}
+  .letter-meta b{color:var(--green-900)}
+  .letter h1{font-family:'Manrope',sans-serif;font-size:16pt;font-weight:800;color:var(--green-950);text-align:center;letter-spacing:.16em;text-transform:uppercase;margin-top:4mm}
+  .letter h1 small{display:block;font-size:7pt;font-weight:800;letter-spacing:.32em;color:var(--gold-600);margin-bottom:1.5mm}
+  .letter .rule{width:28mm;height:.7mm;background:linear-gradient(90deg,var(--gold-600),var(--gold-400));margin:2.5mm auto 4mm}
+  .letter p{margin-bottom:2.4mm;text-align:left}
+  .letter .to{margin-bottom:3.2mm;line-height:1.5}
+  .letter .to b{color:var(--green-950)}
+  .letter .subject{font-weight:800;color:var(--green-950);margin-bottom:2.8mm}
+  .letter strong{color:var(--green-950)}
+  table.org{width:100%;border-collapse:collapse;font-size:8.5pt;line-height:1.4;margin:1.5mm 0 3.2mm}
+  table.org th{background:var(--green-900);color:#fff;text-align:left;font-size:7pt;font-weight:800;letter-spacing:.16em;text-transform:uppercase;padding:1.6mm 2.6mm}
+  table.org td{border:.25mm solid #ddd5bd;padding:1.4mm 2.6mm;vertical-align:top;background:#fff}
+  table.org td.k{width:32%;font-weight:800;color:var(--green-900);background:#f7f4ec}
+  .letter ul{margin:0 0 2.4mm 6mm}
+  .letter li{margin-bottom:.9mm;text-align:left}
+  .letter .note{background:#f7f4ec;border-left:1.1mm solid var(--gold-500);padding:2.2mm 3.6mm;font-size:8.8pt;line-height:1.5;margin:2.4mm 0 3.2mm}
+  .sig{margin-top:5mm}
+  .sig .for{font-family:'Playfair Display',serif;font-style:italic;font-weight:600;font-size:11pt;color:var(--green-900)}
+  .sig .line{width:58mm;border-bottom:.35mm solid var(--green-900);margin:9mm 0 1.8mm}
+  .sig p{margin:0;text-align:left;font-size:8.8pt;line-height:1.5}
+  .sig b{color:var(--green-950)}
+
+  @page{size:210mm 297mm;margin:0}
+  @media print{
+    html,body{background:#fff}
+    body{padding:0}
+    .page{width:210mm;height:297mm;min-height:0;margin:0;box-shadow:none;overflow:hidden;page-break-after:always;break-after:page}
+    .page:last-child{page-break-after:auto;break-after:auto}
+    .body-watermark{display:none!important}
+    .sign-grid .line{display:none!important}
+  }
+  @media screen and (max-width:820px){
+    body{padding:14px 8px 40px;overflow-x:auto}
+    .page{width:210mm;min-height:297mm;margin:0 auto}
+  }
+
+  /* ---------- working arrangement pages ---------- */
+  .collab .letter{font-size:9pt;line-height:1.45}
+  .collab h1{font-size:15pt}
+  .collab .to{font-size:9pt}
+  .collab .subject{font-size:9pt}
+  .points{margin:1mm 0 2mm}
+  .point{display:grid;grid-template-columns:13mm 1fr;gap:4mm;margin:0 0 3.2mm;padding:0;break-inside:avoid;page-break-inside:avoid}
+  .point+.point{border-top:.25mm solid #e7dfcb}
+  .point-num{width:13mm;height:13mm;border-radius:50%;background:linear-gradient(135deg,var(--green-900),var(--green-700));color:#fff;font-family:'Playfair Display',serif;font-size:15pt;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 .5mm rgba(224,165,46,.55)}
+  .point h3{font-family:'Playfair Display',serif;font-size:13pt;font-weight:800;color:var(--green-950);line-height:1.15;margin-bottom:1mm}
+  .point h3 span{display:block;font-family:'Manrope',sans-serif;font-size:6.8pt;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-700);margin-top:1.2mm}
+  .point p{margin:0 0 1mm}
+  .point ul{margin:0 0 0 4mm;font-size:8.4pt;line-height:1.42}
+  .point li{margin-bottom:.6mm}
+  .point li::marker{color:var(--gold-600)}
+  .point .keyline{background:#f7f4ec;border-left:1.1mm solid var(--gold-500);padding:1.8mm 2.8mm;font-size:8.4pt;line-height:1.45;margin:1.2mm 0 0}
+  .sign-grid{display:grid;grid-template-columns:1fr 1fr;gap:12mm;margin-top:6mm;break-inside:avoid;page-break-inside:avoid}
+  .sign-grid .sig{margin-top:0}
+  .sign-grid .line{width:100%}
+  .end{margin-top:4mm;text-align:center;font-size:8.5pt;color:var(--muted)}
+
+  /* page 1 compaction */
+  .page:first-of-type .letter{font-size:9pt;line-height:1.4}
+  .page:first-of-type .letter p{margin-bottom:1.8mm}
+  .page:first-of-type table.org{font-size:8pt;line-height:1.35;margin:1mm 0 2.4mm}
+  .page:first-of-type table.org td{padding:1.1mm 2.2mm}
+  .page:first-of-type .letter .to{line-height:1.4;margin-bottom:2.4mm}
+  .page:first-of-type .letter ul{margin-bottom:1.8mm}
+  .page:first-of-type .letter li{margin-bottom:.5mm}
+  .page:first-of-type .letter .subject{margin-bottom:2.2mm}
+
+  /* page 3 signature fit */
+  .page:last-of-type .sign-grid{margin-top:2mm}
+  .page:last-of-type .sig{padding-bottom:6mm}
+  .page:last-of-type .sig .line{margin:4mm 0 1.5mm}
+  .page:last-of-type .sign-grid .line{margin:4mm 0 1.5mm}
+  .page:last-of-type .sig p{font-size:8.2pt;line-height:1.35}
+  .page:last-of-type .end{margin-top:1mm}
+
+  /* more bottom breathing room on collaboration pages */
+  .page:nth-of-type(2) .letter{padding-bottom:8mm}
+  .page:last-of-type .letter{padding-bottom:6mm}
+  .page:first-of-type .letter{padding-bottom:8mm}
+  .page:first-of-type .letter p.welcome-one{font-size:8.5pt;line-height:1.4;white-space:nowrap;margin-top:1.2mm}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <header>
+    <div class="masthead">
+      <div class="masthead-main">
+        <div class="mh-logo"><img src="assets/logo.png" alt="Humanity Foundation"></div>
+        <div class="mh-content">
+          <div class="mh-eyebrow">Registered Non-Government Organization</div>
+          <div class="mh-name">Humanity <em>Foundation</em></div>
+          <div class="mh-tag">Bringing Smile To Mankind</div>
+        </div>
+        <div class="mh-side">
+          <div class="mh-side-label">Get in touch</div>
+          <div class="mh-side-line"><small>Call</small><b>+91 97355 63157</b></div>
+          <div class="mh-side-line"><small>E-mail</small><span>info@hforg.in</span></div>
+          <div class="mh-side-line"><small>Website</small><span>www.hforg.in</span></div>
+        </div>
+      </div>
+      <div class="masthead-info">
+        <div class="mh-reg">Reg. No. <b>IV-190100489</b><br>NGO Darpan <b>WB/2024/0469545</b> | Registered 24 Sep 2024</div>
+        <div class="mh-addr"><b>Head Office</b>A2, 1st Floor, Shima Apartment, 1 K.N. Sen Road, Nagerbazar, Dumdum, Kolkata — 700028, West Bengal</div>
+      </div>
+    </div>
+    <div class="ribbon"></div>
+  </header>
+
+  <main class="body">
+    <img class="body-watermark" src="assets/logo-gold.png" alt="">
+    <div class="letter">
+      <div class="letter-meta"><span>Ref. No.: <b>HF/AUTH/2026-27/001</b></span><span>Date: <b>30 December 2026</b></span></div>
+
+      <h1><small>Authorization Letter</small>Working Arrangement Authorization</h1>
+      <div class="rule"></div>
+
+      <div class="to">
+        <b>To,</b><br>
+        <b>Helpwind Welfare Foundation</b><br>
+        Village &amp; P.O. Basudevpur, East Midnapore,<br>
+        West Bengal — 721452<br>
+        <b>Attn:</b> Mr. Gopal Chandra Bera, President
+      </div>
+
+      <div class="subject">Subject: Authorization for a working arrangement and joint welfare work with Humanity Foundation.</div>
+
+      <p>We are pleased to inform you that <strong>Humanity Foundation</strong>, a Registered Non-Government Organization, hereby authorizes and recognizes <strong>Helpwind Welfare Foundation</strong> as a working organization for joint social welfare activities. Both organizations share a common commitment towards community welfare and wish to work together in the interest of society.</p>
+
+      <table class="org">
+        <tr><th colspan="2">Organization Details</th></tr>
+        <tr><td class="k">Organization Name</td><td>Helpwind Welfare Foundation</td></tr>
+        <tr><td class="k">Legal Status</td><td>Section 8 Company, registered under the Companies Act, 2013 (Registration No. 255893, dated 25 July 2022)</td></tr>
+        <tr><td class="k">PAN</td><td>AAGCH4180F</td></tr>
+        <tr><td class="k">NGO Darpan ID</td><td>WB/2022/0323274 (registered on 24 August 2022)</td></tr>
+        <tr><td class="k">Office Bearers</td><td>Mr. Gopal Chandra Bera — President &nbsp;|&nbsp; Mr. Deben Kumar Chakraborty — Secretary &nbsp;|&nbsp; Mr. Debasish Maji — Treasurer</td></tr>
+        <tr><td class="k">E-mail</td><td>helpwindw26@gmail.com</td></tr>
+      </table>
+
+      <p><strong>Mr. Gopal Chandra Bera, President</strong>, is authorized to represent Helpwind Welfare Foundation in coordinating the working arrangement with us. Within this authorization, Helpwind Welfare Foundation may:</p>
+      <ul>
+        <li>Explore, plan and implement joint social welfare, education, health, relief and community development programs;</li>
+        <li>Coordinate meetings, events and field-level activities with us, in mutual discussion and coordination;</li>
+        <li>Interact with communities and stakeholders regarding the jointly undertaken activities; and</li>
+        <li>Extend cooperation to our team during such joint programs and activities.</li>
+      </ul>
+
+      <p>This authorization shall remain valid from the date of issue until it is withdrawn or revoked in writing by Humanity Foundation. We request all concerned authorities, organizations and individuals to kindly extend their cooperation to Helpwind Welfare Foundation in carrying out the above-mentioned work.</p>
+
+      <p class="welcome-one">We welcome Helpwind Welfare Foundation as our collaborating organization and look forward to a long-term association.</p>
+
+
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-grid">
+      <div class="foot-left">
+        <div class="foot-mark"><img src="assets/logo.png" alt=""></div>
+        <div>
+          <div class="foot-name">Humanity <em>Foundation</em></div>
+          <div class="foot-tag">Bringing Smile To Mankind</div>
+        </div>
+      </div>
+      <div class="foot-meta">Reg. No. <b>IV-190100489</b><br>NGO Darpan <b>WB/2024/0469545</b></div>
+      <div class="foot-right">
+        <div class="foot-contact"><strong>+91 97355 63157</strong> | 033 4640 6586<br>info@hforg.in | www.hforg.in</div>
+        <div class="website-box">
+          <img src="assets/qr-web.png" alt="Humanity Foundation website QR code">
+          <span>Visit us<small>hforg.in</small></span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+
+  <div class="page">
+    <header>
+      <div class="masthead">
+        <div class="masthead-main">
+          <div class="mh-logo"><img src="assets/logo.png" alt="Humanity Foundation"></div>
+          <div class="mh-content">
+            <div class="mh-eyebrow">Registered Non-Government Organization</div>
+            <div class="mh-name">Humanity <em>Foundation</em></div>
+            <div class="mh-tag">Bringing Smile To Mankind</div>
+          </div>
+          <div class="mh-side">
+            <div class="mh-side-label">Get in touch</div>
+            <div class="mh-side-line"><small>Call</small><b>+91 97355 63157</b></div>
+            <div class="mh-side-line"><small>E-mail</small><span>info@hforg.in</span></div>
+            <div class="mh-side-line"><small>Website</small><span>www.hforg.in</span></div>
+          </div>
+        </div>
+        <div class="masthead-info">
+          <div class="mh-reg">Reg. No. <b>IV-190100489</b><br>NGO Darpan <b>WB/2024/0469545</b> | Registered 24 Sep 2024</div>
+          <div class="mh-addr"><b>Head Office</b>A2, 1st Floor, Shima Apartment, 1 K.N. Sen Road, Nagerbazar, Dumdum, Kolkata — 700028, West Bengal</div>
+        </div>
+      </div>
+      <div class="ribbon"></div>
+    </header>
+
+    <main class="body">
+      <img class="body-watermark" src="assets/logo-gold.png" alt="">
+      <div class="letter collab">
+        <div class="letter-meta"><span>Ref. No.: <b>HF/AUTH/2026-27/001</b></span><span>Page 2 of 3</span></div>
+
+        <h1><small>Working Arrangement Framework</small>Key Terms (1–2)</h1>
+        <div class="rule"></div>
+
+        <div class="to">
+          <b>To:</b> Helpwind Welfare Foundation<br>
+          Village &amp; P.O. Basudevpur, East Midnapore,<br>
+          West Bengal — 721452<br>
+          <b>Attn:</b> Mr. Gopal Chandra Bera, President
+        </div>
+
+        <div class="subject">Subject: Key terms of the working arrangement (1–2) with Humanity Foundation.</div>
+
+        <p>The following key terms set out the conditions and understandings for the working arrangement. They form an integral part of this authorization and are to be read together with the letter on page 1.</p>
+
+        <div class="points">
+          <section class="point">
+            <div class="point-num">1</div>
+            <div class="point-body">
+              <h3>Mission Healthy Society <span>Joint Support</span></h3>
+              <p>Humanity Foundation's Mission Healthy Society is the shared mission under which this working arrangement will operate. Helpwind Welfare Foundation will extend its support, coordination and field-level cooperation to help implement the mission's activities.</p>
+              <ul>
+                <li>Joint planning and execution of health, awareness, relief and community welfare activities under Mission Healthy Society.</li>
+                <li>Mutual consultation before launch; clear division of roles and responsibilities.</li>
+                <li>Helpwind's support will be within the agreed scope and mutually approved plans.</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="point">
+            <div class="point-num">2</div>
+            <div class="point-body">
+              <h3>Teamwork, Supply and Honoraria <span>Operational Support</span></h3>
+              <p>The parties will work as a team. Helpwind will arrange and provide the required supply for DM, BM and RO. Humanity Foundation will pay honoraria from its own account only for BM and RO. For DM, Humanity Foundation will estimate the honorarium and credit it to Helpwind's account; Helpwind will then pay the DM honorarium from its own account. Supply and honorarium are separate; Helpwind's supply arrangement does not include honorarium.</p>
+              <ul>
+                <li><strong>Helpwind:</strong> supply for DM, BM and RO.</li>
+                <li><strong>Humanity Foundation:</strong> honorarium for BM and RO from its own account.</li>
+                <li><strong>DM:</strong> Humanity Foundation estimates and credits the honorarium to Helpwind's account; Helpwind pays the DM from its account.</li>
+                <li>All amounts to be documented and reconciled; no direct payment from Humanity Foundation to DM for the DM honorarium.</li>
+              </ul>
+            </div>
+          </section>
+        </div>
+
+      </div>
+    </main>
+
+    <footer class="foot">
+      <div class="foot-grid">
+        <div class="foot-left">
+          <div class="foot-mark"><img src="assets/logo.png" alt=""></div>
+          <div>
+            <div class="foot-name">Humanity <em>Foundation</em></div>
+            <div class="foot-tag">Bringing Smile To Mankind</div>
+          </div>
+        </div>
+        <div class="foot-meta">Reg. No. <b>IV-190100489</b><br>NGO Darpan <b>WB/2024/0469545</b></div>
+        <div class="foot-right">
+          <div class="foot-contact"><strong>+91 97355 63157</strong> | 033 4640 6586<br>info@hforg.in | www.hforg.in</div>
+          <div class="website-box">
+            <img src="assets/qr-web.png" alt="Humanity Foundation website QR code">
+            <span>Visit us<small>hforg.in</small></span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="page">
+    <header>
+      <div class="masthead">
+        <div class="masthead-main">
+          <div class="mh-logo"><img src="assets/logo.png" alt="Humanity Foundation"></div>
+          <div class="mh-content">
+            <div class="mh-eyebrow">Registered Non-Government Organization</div>
+            <div class="mh-name">Humanity <em>Foundation</em></div>
+            <div class="mh-tag">Bringing Smile To Mankind</div>
+          </div>
+          <div class="mh-side">
+            <div class="mh-side-label">Get in touch</div>
+            <div class="mh-side-line"><small>Call</small><b>+91 97355 63157</b></div>
+            <div class="mh-side-line"><small>E-mail</small><span>info@hforg.in</span></div>
+            <div class="mh-side-line"><small>Website</small><span>www.hforg.in</span></div>
+          </div>
+        </div>
+        <div class="masthead-info">
+          <div class="mh-reg">Reg. No. <b>IV-190100489</b><br>NGO Darpan <b>WB/2024/0469545</b> | Registered 24 Sep 2024</div>
+          <div class="mh-addr"><b>Head Office</b>A2, 1st Floor, Shima Apartment, 1 K.N. Sen Road, Nagerbazar, Dumdum, Kolkata — 700028, West Bengal</div>
+        </div>
+      </div>
+      <div class="ribbon"></div>
+    </header>
+
+    <main class="body">
+      <img class="body-watermark" src="assets/logo-gold.png" alt="">
+      <div class="letter collab">
+        <div class="letter-meta"><span>Ref. No.: <b>HF/AUTH/2026-27/001</b></span><span>Page 3 of 3</span></div>
+
+        <h1><small>Working Arrangement Framework</small>Key Terms (3–4) &amp; Acceptance</h1>
+        <div class="rule"></div>
+
+        <div class="subject">Subject: Key terms of the working arrangement (3–4) and acceptance with Humanity Foundation.</div>
+
+        <p>Points 1 and 2 are on page 2. The following key terms complete the working arrangement framework and are followed by acceptance.</p>
+
+        <div class="points">
+          <section class="point">
+            <div class="point-num">3</div>
+            <div class="point-body">
+              <h3>Offer Letters <span>No Counter-Document</span></h3>
+              <p>Humanity Foundation will issue offer letters to DM for BM and RO roles. Helpwind is not required to provide any offer letter or counter-document in return. The parties understand this; Humanity Foundation will not demand such a document from Helpwind as a condition of the working arrangement.</p>
+              <ul>
+                <li><strong>Humanity Foundation:</strong> issue offer letters to DM for BM/RO.</li>
+                <li><strong>Helpwind:</strong> no offer letter or counter-document to be provided in return.</li>
+                <li>Both sides to follow the agreed appointment/coordination process; no exchange of documents beyond this understanding.</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="point">
+            <div class="point-num">4</div>
+            <div class="point-body">
+              <h3>Geographic Scope <span>Current Phase</span></h3>
+              <p>For the current phase, this working arrangement will be limited to Purba Medinipur and Paschim Medinipur districts. No activities, supply, honoraria or commitments will be extended to other districts without prior written approval of Humanity Foundation.</p>
+              <ul>
+                <li><strong>In scope:</strong> Purba Medinipur and Paschim Medinipur.</li>
+                <li><strong>Other districts:</strong> not in scope; no exchange of any resources, documents or commitments.</li>
+                <li>Any expansion requires prior written approval and a revised letter or agreement.</li>
+              </ul>
+            </div>
+          </section>
+        </div>
+
+        <div class="note"><strong>General understanding:</strong> This authorization does not confer authority to make financial commitments, enter into contracts, or make representations on behalf of Humanity Foundation beyond the scope mutually agreed in writing. Any such commitment requires prior written approval. This authorization remains valid until withdrawn or revoked in writing by Humanity Foundation.</div>
+
+        <div class="sign-grid">
+          <div class="sig">
+            <p class="for">For Humanity Foundation</p>
+            <div class="line"></div>
+            <p><b>(Authorized Signatory)</b><br>Name: _______________________________<br>Designation: _________________________<br>Signature and Seal: ____________________</p>
+          </div>
+          <div class="sig">
+            <p class="for">Accepted for Helpwind Welfare Foundation</p>
+            <div class="line"></div>
+            <p><b>(Authorized Representative)</b><br>Name: _______________________________<br>Designation: _________________________<br>Signature and Seal: ____________________</p>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <footer class="foot">
+      <div class="foot-grid">
+        <div class="foot-left">
+          <div class="foot-mark"><img src="assets/logo.png" alt=""></div>
+          <div>
+            <div class="foot-name">Humanity <em>Foundation</em></div>
+            <div class="foot-tag">Bringing Smile To Mankind</div>
+          </div>
+        </div>
+        <div class="foot-meta">Reg. No. <b>IV-190100489</b><br>NGO Darpan <b>WB/2024/0469545</b></div>
+        <div class="foot-right">
+          <div class="foot-contact"><strong>+91 97355 63157</strong> | 033 4640 6586<br>info@hforg.in | www.hforg.in</div>
+          <div class="website-box">
+            <img src="assets/qr-web.png" alt="Humanity Foundation website QR code">
+            <span>Visit us<small>hforg.in</small></span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+</body>
+</html>

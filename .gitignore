@@ -1,0 +1,11 @@
+# archives / backups / temp
+website.tar.gz
+*.bak
+letterhead/nul
+letterhead/output/~$*
+letterhead/output/test-build.pdf
+letterhead/assets/fonts/
+
+# python
+__pycache__/
+*.pyc
