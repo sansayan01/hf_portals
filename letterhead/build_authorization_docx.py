@@ -401,9 +401,9 @@ def build():
     para(doc, "Points 1 and 2 are on page 2. The following key terms complete the working arrangement framework and are followed by acceptance.", size=9, space_after=2)
 
     point(doc, 3, "Offer Letters", "No Counter-Document",
-          "Humanity Foundation will issue offer letters to DM for BM and RO roles. Helpwind is not required to provide any offer letter or counter-document in return. The parties understand this; Humanity Foundation will not demand such a document from Helpwind as a condition of the working arrangement.",
+          "Humanity Foundation will issue offer letters to DM for BM and RO roles directly from its official email ID. Candidates may be sourced through Helpwind or another NGO, but this does not change Humanity Foundation's role as the issuing authority. Helpwind is not required to provide any offer letter or counter-document in return. The parties understand this; Humanity Foundation will not demand such a document from Helpwind as a condition of the working arrangement.",
           [
-            "Humanity Foundation: issue offer letters to DM for BM/RO.",
+            "Humanity Foundation: issue offer letters to DM for BM/RO directly from its official email ID.",
             "Helpwind: no offer letter or counter-document to be provided in return.",
             "Both sides to follow the agreed appointment/coordination process; no exchange of documents beyond this understanding.",
           ])
