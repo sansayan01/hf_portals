@@ -401,11 +401,11 @@ def build():
     para(doc, "Points 1 and 2 are on page 2. The following key terms complete the working arrangement framework and are followed by acceptance.", size=9, space_after=2)
 
     point(doc, 3, "Offer Letters", "No Counter-Document",
-          "Humanity Foundation will issue offer letters to DM, BM and RO for their respective roles directly from its official email ID. Each person will receive the offer letter directly from Humanity Foundation; DM will not issue or forward an offer letter to BM or RO. Candidates may be sourced through Helpwind or another NGO, but this does not change Humanity Foundation's role as the issuing authority. If DM/BM/RO come through Helpwind Welfare Foundation, they will carry out the work and follow Humanity Foundation's instructions within the agreed scope. Helpwind is not required to provide any offer letter or counter-document in return. The parties understand this; Humanity Foundation will not demand such a document from Helpwind as a condition of the working arrangement.",
+          "Humanity Foundation will issue offer letters to DM, BM and RO for their respective roles directly from its official email ID. Each person will receive the offer letter directly from Humanity Foundation; DM will not issue or forward an offer letter to BM or RO. Candidates may be sourced through Helpwind, but this does not change Humanity Foundation's role as the issuing authority. If DM/BM/RO come through Helpwind Welfare Foundation, they will carry out the work and follow Humanity Foundation's instructions within the agreed scope. Helpwind is not required to provide any offer letter or counter-document in return. The parties understand this; Humanity Foundation will not demand such a document from Helpwind as a condition of the working arrangement.",
           [
             "Humanity Foundation: issue offer letters to DM, BM and RO for their respective roles directly from its official email ID; each receives the offer directly, and DM does not forward offers to BM/RO.",
             "Helpwind: no offer letter or counter-document to be provided in return.",
-            "All DM/BM/RO, whether sourced through Helpwind Welfare Foundation or another NGO, will carry out the work and follow Humanity Foundation's instructions within the agreed scope.",
+            "All DM/BM/RO, whether sourced through Helpwind Welfare Foundation, will carry out the work and follow Humanity Foundation's instructions within the agreed scope.",
             "Both sides to follow the agreed appointment/coordination process; no exchange of documents beyond this understanding.",
           ])
     point(doc, 4, "Geographic Scope", "Current Phase",
