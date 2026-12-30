@@ -150,17 +150,29 @@
   .page:first-of-type .letter li{margin-bottom:.5mm}
   .page:first-of-type .letter .subject{margin-bottom:2.2mm}
 
-  /* page 3 signature fit */
-  .page:last-of-type .sign-grid{margin-top:2mm}
-  .page:last-of-type .sig{padding-bottom:6mm}
-  .page:last-of-type .sig .line{margin:4mm 0 1.5mm}
-  .page:last-of-type .sign-grid .line{margin:4mm 0 1.5mm}
-  .page:last-of-type .sig p{font-size:8.2pt;line-height:1.35}
+  /* page 3 signature fit — compress page 3 only so signatures stay inside the frame */
+  .page:last-of-type .letter{padding:5mm 17mm 5mm}
+  .page:last-of-type .letter h1{font-size:14pt;margin-top:2.5mm}
+  .page:last-of-type .letter h1 small{margin-bottom:1mm}
+  .page:last-of-type .letter .rule{margin:2mm auto 3mm}
+  .page:last-of-type .letter p{margin-bottom:1.8mm}
+  .page:last-of-type .letter .subject{margin-bottom:2mm}
+  .page:last-of-type .point{margin-bottom:2mm}
+  .page:last-of-type .point h3{font-size:12pt;margin-bottom:.8mm}
+  .page:last-of-type .point p{margin-bottom:.8mm}
+  .page:last-of-type .point ul{font-size:8.1pt;line-height:1.36}
+  .page:last-of-type .point li{margin-bottom:.4mm}
+  .page:last-of-type .letter .note{padding:1.8mm 3mm;font-size:8.4pt;line-height:1.42;margin:1.8mm 0 2.4mm}
+  .page:last-of-type .sign-grid{margin-top:2.4mm}
+  .page:last-of-type .sig{padding-bottom:0}
+  .page:last-of-type .sig .for{font-size:10pt}
+  .page:last-of-type .sig .line{margin:5mm 0 1.2mm}
+  .page:last-of-type .sign-grid .line{margin:5mm 0 1.2mm}
+  .page:last-of-type .sig p{font-size:8pt;line-height:1.38}
   .page:last-of-type .end{margin-top:1mm}
 
   /* more bottom breathing room on collaboration pages */
   .page:nth-of-type(2) .letter{padding-bottom:8mm}
-  .page:last-of-type .letter{padding-bottom:6mm}
   .page:first-of-type .letter{padding-bottom:8mm}
   .page:first-of-type .letter p.welcome-one{font-size:8.5pt;line-height:1.4;white-space:nowrap;margin-top:1.2mm}
 

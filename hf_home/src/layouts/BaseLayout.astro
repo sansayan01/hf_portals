@@ -12,9 +12,10 @@ interface Props {
   description?: string;
   image?: string;
   noSuffix?: boolean;
+  noIndex?: boolean;
 }
 
-const { title, description = site.description, image = '/images/hero-main.webp', noSuffix = false } = Astro.props;
+const { title, description = site.description, image = '/images/hero-main.webp', noSuffix = false, noIndex = false } = Astro.props;
 const isApplyPage = Astro.url.pathname.startsWith('/membership/apply');
 
 const fullTitle = noSuffix ? title : `${title} | ${site.name}`;
@@ -25,8 +26,13 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'NGO',
   name: site.name,
-  alternateName: 'HF',
+  alternateName: ['HF', 'Humanity Foundation NGO'],
   slogan: site.tagline,
+  nonprofitStatus: 'Registered Non-Government Organization (NGO) in India',
+  identifier: [
+    { '@type': 'PropertyValue', name: 'Registration Number', value: site.regNo },
+    { '@type': 'PropertyValue', name: 'NGO Darpan ID', value: site.darpanId },
+  ],
   url: 'https://hforg.in',
   logo: 'https://hforg.in/images/logo-badge.webp',
   email: site.email,
@@ -66,7 +72,7 @@ const jsonLd = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="robots" content={noIndex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -80,6 +86,8 @@ const jsonLd = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={`${site.name} — ${site.tagline}`} />
+    <meta name="twitter:image:alt" content={`${site.name} — ${site.tagline}`} />
     <meta property="og:locale" content="en_IN" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
