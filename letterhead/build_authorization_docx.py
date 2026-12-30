@@ -401,11 +401,11 @@ def build():
     para(doc, "Points 1 and 2 are on page 2. The following key terms complete the working arrangement framework and are followed by acceptance.", size=9, space_after=2)
 
     point(doc, 3, "Offer Letters", "No Counter-Document",
-          "Humanity Foundation will issue offer letters to DM, BM and RO for their respective roles directly from its official email ID. Each person receives the offer directly from Humanity Foundation, and DM does not issue or forward an offer to BM or RO. Candidates are sourced through Helpwind. If DM/BM/RO come through Helpwind Welfare Foundation, they will carry out the work and follow Humanity Foundation's instructions within the agreed scope.",
+          "Humanity Foundation will issue offer letters to DM, BM and RO for their respective roles directly from its official email ID. Each person receives the offer directly from Humanity Foundation, and DM does not issue or forward an offer to BM or RO. Helpwind sources candidates, and any DM/BM/RO coming through Helpwind Welfare Foundation will carry out the work and follow Humanity Foundation's instructions within the agreed scope.",
           [
             "Humanity Foundation: issuing authority for all offer letters.",
             "Helpwind: provide candidates only; no offer letter or counter-document in return, and Humanity Foundation will not demand one as a condition.",
-            "All DM/BM/RO, whether sourced through Helpwind Welfare Foundation, will carry out the work and follow Humanity Foundation's instructions within the agreed scope. Both sides will follow the agreed appointment/coordination process; no exchange of documents beyond this understanding.",
+            "All DM/BM/RO follow Humanity Foundation's instructions within scope; both sides follow the agreed appointment/coordination process with no exchange of documents beyond this understanding.",
           ])
     point(doc, 4, "Geographic Scope", "Current Phase",
           "For the current phase, this working arrangement will be limited to Purba Medinipur and Paschim Medinipur districts. No activities, deployment, honorarium or commitments will be extended to other districts without prior written approval of Humanity Foundation.",
