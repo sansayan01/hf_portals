@@ -1,0 +1,213 @@
+---
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'What is Humanity Foundation (HF)?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Humanity Foundation (HF) is a registered non-government organisation based in Dumdum, Kolkata, West Bengal (Registration No. IV-190100489; NGO Darpan ID WB/2024/0469545). It works across West Bengal in healthcare, health awareness, financial inclusion, legal services and community welfare.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Where is the Humanity Foundation head office?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'The Humanity Foundation head office is at A2, 1st Floor, Shima Apartment, 1 K.N. Sen Road, Nagerbazar, Dumdum, Kolkata 700028, West Bengal, India. The organisation was registered on 24 September 2024 in Purba Bardhaman, West Bengal.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Are donations to Humanity Foundation tax-exempt under 80G?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Yes. Humanity Foundation is 80G and 12A registered, so eligible donations made to the foundation receive tax exemption under Section 80G of the Income Tax Act. Registration documents are available on the certifications page.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'How can I become a Humanity Foundation health member?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'You can become a Premium Health Member online for ₹200 per year. The membership card is issued instantly as a PDF on email and offers discounts on medicines and pathology, free doctor service and 24x7 patient care support for one year.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'In which districts does Humanity Foundation work?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Humanity Foundation works across West Bengal, including Bankura, Birbhum, Burdwan (Purba Bardhaman), Hooghly, Malda, Murshidabad, Nadia, North 24 Parganas and South 24 Parganas districts.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'How can I contact Humanity Foundation?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'You can call Humanity Foundation on +91 97355 63157 or 033 4640 6586, email info@hforg.in, or visit the head office at Dumdum, Kolkata 700028, West Bengal.',
+      },
+    },
+  ],
+};
+---
+
+<section class="home-faq" id="faq">
+  <div class="container">
+    <span class="eyebrow eyebrow--center">Common Questions</span>
+    <h2 data-split>Questions, <em>answered.</em></h2>
+    <p class="faq-intro">
+      Everything people usually ask about Humanity Foundation (HF) — who we are, where we work, and how to join or support our work across West Bengal.
+    </p>
+
+    <div class="faq-grid">
+      <details class="faq-item">
+        <summary>What is Humanity Foundation (HF)?</summary>
+        <p>
+          Humanity Foundation (HF) is a registered non-government organisation based in Dumdum, Kolkata, West Bengal (Registration No. IV-190100489; NGO Darpan ID WB/2024/0469545). It works across West Bengal in healthcare, health awareness, financial inclusion, legal services and community welfare. See our <a href="/certifications">registrations and certificates</a>.
+        </p>
+      </details>
+
+      <details class="faq-item">
+        <summary>Where is the Humanity Foundation head office?</summary>
+        <p>
+          Our head office is at A2, 1st Floor, Shima Apartment, 1 K.N. Sen Road, Nagerbazar, Dumdum, Kolkata 700028, West Bengal, India. The organisation was registered on 24 September 2024 in Purba Bardhaman, West Bengal.
+        </p>
+      </details>
+
+      <details class="faq-item">
+        <summary>Are donations to Humanity Foundation tax-exempt under 80G?</summary>
+        <p>
+          Yes. Humanity Foundation is 80G and 12A registered, so eligible donations made to the foundation receive tax exemption under Section 80G of the Income Tax Act. Registration documents are available on our <a href="/certifications">certifications page</a>, and you can <a href="/donate">donate here</a>.
+        </p>
+      </details>
+
+      <details class="faq-item">
+        <summary>How can I become a Humanity Foundation health member?</summary>
+        <p>
+          You can become a Premium Health Member online for ₹200 per year. The membership card is issued instantly as a PDF on email and offers discounts on medicines and pathology, free doctor service and 24x7 patient care support for one year. <a href="/membership/apply">Apply for membership</a>.
+        </p>
+      </details>
+
+      <details class="faq-item">
+        <summary>In which districts does Humanity Foundation work?</summary>
+        <p>
+          We work across West Bengal, including Bankura, Birbhum, Burdwan (Purba Bardhaman), Hooghly, Malda, Murshidabad, Nadia, North 24 Parganas and South 24 Parganas districts. See <a href="/district-info">district-wise work</a>.
+        </p>
+      </details>
+
+      <details class="faq-item">
+        <summary>How can I contact Humanity Foundation?</summary>
+        <p>
+          Call us on <a href="tel:+919735563157">+91 97355 63157</a> or 033 4640 6586, email <a href="mailto:info@hforg.in">info@hforg.in</a>, or visit the head office at Dumdum, Kolkata 700028, West Bengal. More options are on our <a href="/contact">contact page</a>.
+        </p>
+      </details>
+    </div>
+  </div>
+
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} is:inline />
+</section>
+
+<style>
+  .home-faq {
+    padding-block: clamp(72px, 9vw, 128px);
+    background: var(--cream);
+    color: var(--ink);
+  }
+
+  .home-faq h2 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4.4vw, 3.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    text-align: center;
+    margin: 16px auto 0;
+  }
+
+  .home-faq h2 em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--gold-700, #8f6410);
+  }
+
+  .faq-intro {
+    max-width: 640px;
+    margin: 18px auto 0;
+    text-align: center;
+    color: rgba(11, 14, 26, 0.68);
+    line-height: 1.7;
+  }
+
+  .faq-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 44px;
+  }
+
+  .faq-item {
+    background: var(--paper);
+    border: 1px solid rgba(11, 14, 26, 0.09);
+    border-radius: 14px;
+    padding: 20px 22px;
+    height: fit-content;
+  }
+
+  .faq-item summary {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.02rem;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item summary::after {
+    content: '+';
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--navy-950);
+    color: var(--gold-400);
+    font-weight: 700;
+    transition: transform 0.25s ease;
+  }
+
+  .faq-item[open] summary::after {
+    transform: rotate(45deg);
+  }
+
+  .faq-item p {
+    margin-top: 12px;
+    color: rgba(11, 14, 26, 0.72);
+    line-height: 1.7;
+    font-size: 0.95rem;
+  }
+
+  .faq-item a {
+    color: var(--green-800, #105044);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 820px) {
+    .faq-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
