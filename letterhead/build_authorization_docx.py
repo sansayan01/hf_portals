@@ -382,13 +382,13 @@ def build():
             "Mutual consultation before launch; clear division of roles and responsibilities.",
             "Helpwind's support will be within the agreed scope and mutually approved plans.",
           ])
-    point(doc, 2, "Teamwork, Supply and Honorarium", "Operational Support",
-          "The parties will work as a team. Helpwind will arrange and provide the required supply for DM, BM and RO. Humanity Foundation will pay honorarium from its own account only for BM and RO. For DM, Humanity Foundation will estimate the honorarium and credit it to Helpwind's account; Helpwind will then pay the DM honorarium from its own account. Supply and honorarium are separate; Helpwind's supply arrangement does not include honorarium.",
+    point(doc, 2, "Teamwork, Deployment and Honorarium", "Operational Support",
+          "The parties will work as a team. Helpwind will deploy the required candidates for DM, BM and RO. Humanity Foundation will provide honorarium from its own account only for BM and RO. For DM, Humanity Foundation will estimate the honorarium and credit it to Helpwind's account; Helpwind will then provide the DM honorarium from its own account. Deployment and honorarium are separate; Helpwind's deployment arrangement does not include honorarium.",
           [
-            "Helpwind: supply for DM, BM and RO.",
+            "Helpwind: deployment of candidates for DM, BM and RO.",
             "Humanity Foundation: honorarium for BM and RO from its own account.",
-            "DM: Humanity Foundation estimates and credits the honorarium to Helpwind's account; Helpwind pays the DM from its account.",
-            "All amounts to be documented and reconciled; no direct payment from Humanity Foundation to DM for the DM honorarium.",
+            "DM: Humanity Foundation estimates and credits the honorarium to Helpwind's account; Helpwind provides the DM honorarium from its account.",
+            "All amounts to be documented and reconciled; no direct transfer of honorarium from Humanity Foundation to DM for the DM honorarium.",
           ])
 
     doc.add_page_break()
@@ -408,7 +408,7 @@ def build():
             "Both sides to follow the agreed appointment/coordination process; no exchange of documents beyond this understanding.",
           ])
     point(doc, 4, "Geographic Scope", "Current Phase",
-          "For the current phase, this working arrangement will be limited to Purba Medinipur and Paschim Medinipur districts. No activities, supply, honorarium or commitments will be extended to other districts without prior written approval of Humanity Foundation.",
+          "For the current phase, this working arrangement will be limited to Purba Medinipur and Paschim Medinipur districts. No activities, deployment, honorarium or commitments will be extended to other districts without prior written approval of Humanity Foundation.",
           [
             "In scope: Purba Medinipur and Paschim Medinipur.",
             "Other districts: not in scope; no exchange of any resources, documents or commitments.",
