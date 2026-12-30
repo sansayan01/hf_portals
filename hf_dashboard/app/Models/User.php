@@ -95,6 +95,9 @@ class User extends Authenticatable
         'upline_designation',
         'can_create_users',
         'can_edit_user_details',
+        'is_account_active',
+        'deactivated_at',
+        'deactivated_by',
         'joining_donation',
         'payment_status',
         'payment_reference',
@@ -132,6 +135,8 @@ class User extends Authenticatable
             'is_office_in_charge' => 'boolean',
             'can_create_users' => 'boolean',
             'can_edit_user_details' => 'boolean',
+            'is_account_active' => 'boolean',
+            'deactivated_at' => 'datetime',
             'joining_donation' => 'decimal:2',
             'permissions' => 'array',
         ];
@@ -304,6 +309,20 @@ class User extends Authenticatable
     public function scopeActive($query)
     {
         return $query->where('status', 'active');
+    }
+
+    // Accounts not deactivated by an admin (login allowed, subject to status approval)
+    public function scopeAccountActive($query)
+    {
+        return $query->where(function ($q) {
+            $q->whereNull('is_account_active')->orWhere('is_account_active', true);
+        });
+    }
+
+    public function isAccountActive(): bool
+    {
+        // Defaults to true so pre-migration rows / missing attribute never lock anyone out.
+        return $this->is_account_active === null ? true : (bool) $this->is_account_active;
     }
 
     // Pending approval
@@ -640,7 +659,7 @@ class User extends Authenticatable
         }
 
         // For RM/BM/DM, check if they have approval permission
-        if (\App\Models\RolePermission::check($this->designation, 'can_approve_users')) {
+        if ($this->hasPermission('team.approve_users')) {
             $downlineIds = $this->getAllDownlineIds();
             if (empty($downlineIds))
                 return 0;
@@ -736,7 +755,7 @@ class User extends Authenticatable
         $viewAsId = session('view_as_user_id');
         if ($viewAsId && $viewAsId != $currentUser->id) {
             $targetUser = self::find($viewAsId);
-            if ($targetUser && $currentUser->canAccess($targetUser)) {
+            if ($targetUser && $currentUser->hasPermission('dashboard.view_as') && $currentUser->canAccess($targetUser)) {
                 return $targetUser;
             } else {
                 // Invalid or unauthorized context, clear it
@@ -752,6 +771,12 @@ class User extends Authenticatable
     {
         // Super admin can access everyone
         if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        // Granted "view any profile" access may reach outside the downline,
+        // but never a Super Admin account.
+        if (!$targetUser->isSuperAdmin() && $this->hasPermission('team.view_any_profile')) {
             return true;
         }
 
@@ -836,8 +861,15 @@ class User extends Authenticatable
             return true;
         }
 
-        // Strict Check: Must have 'can_edit_user_details' permission enabled
-        if (!$this->canEditUserDetails()) {
+        // Staff/OIC targets can be edited with staffs.edit OR team.edit_users;
+        // regular team members require team.edit_users.
+        $isStaffTarget = in_array($targetUser->designation, ['staff', 'office_in_charge', 'camp_organizer'], true)
+            || $targetUser->is_office_in_charge;
+        $canEditDetails = $isStaffTarget
+            ? ($this->canEditUserDetails() || $this->hasPermission('staffs.edit'))
+            : $this->canEditUserDetails();
+
+        if (!$canEditDetails) {
             return false;
         }
 
@@ -980,7 +1012,6 @@ class User extends Authenticatable
         'inventory.manage_medicines' => false,
         'inventory.manage_warehouses' => false,
         'inventory.manage_sponsors' => false,
-        'inventory.billing' => true,
 
         // My Team
         'team.view' => true,
@@ -996,6 +1027,7 @@ class User extends Authenticatable
         'team.generate_offer_letter' => true,
         'team.toggle_oic' => false,
         'team.toggle_salary_mode' => false,
+        'team.toggle_account_status' => false,
         'team.bulk_actions' => false,
         'team.export' => false,
 
@@ -1024,18 +1056,19 @@ class User extends Authenticatable
         'finances.create_expense' => false,
         'finances.edit_expense' => false,
         'finances.export_expense' => false,
+        'finances.clear_due' => false,
 
         // Admin Controls
         'admin.view' => false,
         'admin.manage_roles' => false,
         'admin.manage_incentives' => false,
         'admin.manage_coupons' => false,
-        'admin.system_settings' => false,
         'admin.manage_permissions' => false,
 
         // Pathology
         'pathology.view' => true,
         'pathology.create' => true,
+        'pathology.delete' => false,
 
         // Additional Inventory
         'inventory.adjust' => false,
@@ -1103,7 +1136,12 @@ class User extends Authenticatable
         $roleOverrides = RolePermission::getForRole($this->designation);
         $userOverrides = $this->permissions ?? [];
 
-        return array_merge($basePermissions, $roleOverrides, $userOverrides);
+        // Only known permission keys count; stale keys left in stored JSON
+        // (removed/renamed permissions) must not resurrect in totals.
+        return array_intersect_key(
+            array_merge($basePermissions, $roleOverrides, $userOverrides),
+            $basePermissions
+        );
     }
 
 

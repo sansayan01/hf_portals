@@ -97,7 +97,12 @@
             @endif
         </td>
         <td class="px-6 py-4">
-            @if($u->status === 'active')
+            @if(!$u->isAccountActive())
+                <span class="inline-flex items-center space-x-1.5 text-danger">
+                    <span class="w-1.5 h-1.5 rounded-full bg-danger"></span>
+                    <span class="text-[10px] font-black uppercase tracking-widest">Deactivated</span>
+                </span>
+            @elseif($u->status === 'active')
                 <span class="inline-flex items-center space-x-1.5 text-success">
                     <span class="w-1.5 h-1.5 rounded-full bg-success animate-pulse"></span>
                     <span class="text-[10px] font-black uppercase tracking-widest">Active</span>
@@ -152,6 +157,17 @@
                                 d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
                         </svg>
                     </a>
+                @endif
+                @if(($effectiveUser->isSuperAdmin() || ($effectiveUser->hasPermission('team.toggle_account_status') && $effectiveUser->canAccess($u))) && $effectiveUser->id !== $u->id && $u->employee_id !== 'HFSA000001')
+                    <form action="{{ route('users.toggle-account-status', $u->id) }}" method="POST" class="inline"
+                        onsubmit="return confirm('{{ $u->isAccountActive() ? 'Deactivate this account? The user will be logged out immediately and cannot log in.' : 'Reactivate this account?' }}')">
+                        @csrf
+                        <button type="submit"
+                            class="px-3 py-1.5 rounded-lg transition-all text-[10px] font-black uppercase tracking-widest flex items-center space-x-1 {{ $u->isAccountActive() ? 'bg-red-100 text-red-700 hover:bg-red-200' : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' }}"
+                            title="{{ $u->isAccountActive() ? 'Deactivate Account' : 'Activate Account' }}">
+                            <span>{{ $u->isAccountActive() ? 'Deactivate' : 'Activate' }}</span>
+                        </button>
+                    </form>
                 @endif
                 @if($effectiveUser->hasPermission('team.delete_users') && $u->employee_id !== 'HFSA000001')
                     <form action="{{ route('users.destroy', $u->id) }}" method="POST" onsubmit="return confirm('Move to BIN?')">

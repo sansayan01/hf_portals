@@ -227,6 +227,30 @@
                             </div>
                         @endif
 
+                        @if(session('error'))
+                            <div
+                                class="p-4 bg-rose-50 border border-rose-100 text-rose-600 rounded-2xl text-xs font-bold animate-in fade-in slide-in-from-top-2 duration-500">
+                                <p class="flex items-center"><svg class="w-4 h-4 mr-2 shrink-0" fill="currentColor"
+                                        viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd"
+                                            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                                            clip-rule="evenodd"></path>
+                                    </svg> {{ session('error') }}</p>
+                            </div>
+                        @endif
+
+                        @if(session('success'))
+                            <div
+                                class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-2xl text-xs font-bold animate-in fade-in slide-in-from-top-2 duration-500">
+                                <p class="flex items-center"><svg class="w-4 h-4 mr-2 shrink-0" fill="currentColor"
+                                        viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd"
+                                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                            clip-rule="evenodd"></path>
+                                    </svg> {{ session('success') }}</p>
+                            </div>
+                        @endif
+
                         <!-- Username Field -->
                         <div class="relative group">
                             <div
@@ -241,8 +265,8 @@
                                         </path>
                                     </svg>
                                 </span>
-                                <input type="text" name="login" required id="login_id"
-                                    class="peer w-full pl-12 pr-4 py-5 bg-slate-50/50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-0 focus:bg-white focus:border-accent transition-all duration-300 placeholder-transparent"
+                                <input type="text" name="login" required id="login_id" value="{{ old('login') }}"
+                                    class="peer w-full pl-12 pr-4 py-5 bg-slate-50/50 border {{ $errors->has('login') ? 'border-rose-400 bg-rose-50/70' : 'border-slate-200' }} rounded-2xl focus:outline-none focus:ring-0 focus:bg-white focus:border-accent transition-all duration-300 placeholder-transparent"
                                     placeholder="Credential ID">
                                 <label for="login_id"
                                     class="absolute left-12 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm pointer-events-none transition-all duration-300 
@@ -251,6 +275,15 @@
                                     Credential ID
                                 </label>
                             </div>
+                            @error('login')
+                                <p class="text-rose-500 text-xs font-bold mt-2 flex items-center">
+                                    <svg class="w-3.5 h-3.5 mr-1.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd"
+                                            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                                            clip-rule="evenodd"></path>
+                                    </svg> {{ $message }}
+                                </p>
+                            @enderror
                         </div>
 
                         <!-- Password Field -->
@@ -268,7 +301,7 @@
                                     </svg>
                                 </span>
                                 <input type="password" name="password" id="password" required
-                                    class="peer w-full pl-12 pr-12 py-5 bg-slate-50/50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-0 focus:bg-white focus:border-accent transition-all duration-300 placeholder-transparent"
+                                    class="peer w-full pl-12 pr-12 py-5 bg-slate-50/50 border {{ $errors->has('password') ? 'border-rose-400 bg-rose-50/70' : 'border-slate-200' }} rounded-2xl focus:outline-none focus:ring-0 focus:bg-white focus:border-accent transition-all duration-300 placeholder-transparent"
                                     placeholder="Secure Password">
                                 <label for="password"
                                     class="absolute left-12 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm pointer-events-none transition-all duration-300 
@@ -293,6 +326,15 @@
                                     </svg>
                                 </button>
                             </div>
+                            @error('password')
+                                <p class="text-rose-500 text-xs font-bold mt-2 flex items-center">
+                                    <svg class="w-3.5 h-3.5 mr-1.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd"
+                                            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                                            clip-rule="evenodd"></path>
+                                    </svg> {{ $message }}
+                                </p>
+                            @enderror
                         </div>
 
                         <!-- Actions -->

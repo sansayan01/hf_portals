@@ -21,10 +21,12 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             \App\Http\Middleware\ContextMiddleware::class,
+            \App\Http\Middleware\EnsureAccountActive::class,
         ]);
 
         $middleware->alias([
             'hierarchy.access' => \App\Http\Middleware\CheckHierarchyAccess::class,
+            'account.active' => \App\Http\Middleware\EnsureAccountActive::class,
         ]);
     })
     ->withSchedule(function ($schedule) {

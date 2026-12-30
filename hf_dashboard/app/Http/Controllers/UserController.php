@@ -82,6 +82,14 @@ class UserController extends Controller
             $query->where('status', $request->status);
         }
 
+        if ($request->filled('account')) {
+            if ($request->account === 'deactivated') {
+                $query->where('is_account_active', false);
+            } elseif ($request->account === 'active') {
+                $query->accountActive();
+            }
+        }
+
         if ($request->filled('upline_id')) {
             $uplineId = $request->upline_id;
             $query->where(function ($q) use ($uplineId) {
@@ -184,6 +192,14 @@ class UserController extends Controller
             });
         }
 
+        if ($request->filled('account')) {
+            if ($request->account === 'deactivated') {
+                $query->where('is_account_active', false);
+            } elseif ($request->account === 'active') {
+                $query->accountActive();
+            }
+        }
+
         $users = $query->latest()->paginate(20)->withQueryString();
 
         if ($request->ajax()) {
@@ -242,6 +258,14 @@ class UserController extends Controller
         }
         if ($request->filled('status')) {
             $query->where('status', $request->status);
+        }
+
+        if ($request->filled('account')) {
+            if ($request->account === 'deactivated') {
+                $query->where('is_account_active', false);
+            } elseif ($request->account === 'active') {
+                $query->accountActive();
+            }
         }
 
         if ($request->filled('upline_id')) {
@@ -1774,6 +1798,95 @@ class UserController extends Controller
             'salary_mode' => $newMode,
             'message' => 'Salary mode changed to ' . strtoupper($newMode),
         ]);
+    }
+
+    /**
+     * Activate / Deactivate a user's portal account (Super Admins, or holders
+     * of the team.toggle_account_status permission within their access scope).
+     * Deactivating kills all of the user's sessions immediately; the
+     * EnsureAccountActive middleware also guards every later request.
+     */
+    public function toggleAccountStatus(User $user)
+    {
+        $actor = auth()->user();
+
+        if (!$actor || !($actor->isSuperAdmin() || $actor->hasPermission('team.toggle_account_status'))) {
+            abort(403, 'Unauthorized access.');
+        }
+
+        if ($user->employee_id === 'HFSA000001' && $actor->employee_id !== 'HFSA000001') {
+            abort(403, 'Unauthorized to edit HFSA000001');
+        }
+
+        if ($actor->id === $user->id) {
+            return back()->with('error', 'You cannot deactivate your own account.');
+        }
+
+        if (!$actor->isSuperAdmin() && !$actor->canAccess($user)) {
+            abort(403, 'Unauthorized access.');
+        }
+
+        $wasActive = $user->isAccountActive();
+
+        // Lockout guard: never deactivate the last active Super Admin
+        // (the primary administrator HFSA000001 can never be deactivated at all).
+        if ($wasActive && $user->isSuperAdmin()) {
+            $otherActiveSuperAdmins = User::query()
+                ->where('designation', 'super_admin')
+                ->whereKeyNot($user->id)
+                ->accountActive()
+                ->where('status', 'active')
+                ->count();
+
+            if ($user->employee_id === 'HFSA000001' || $otherActiveSuperAdmins === 0) {
+                return back()->with('error', 'This is the last active Super Admin account and cannot be deactivated.');
+            }
+        }
+
+        $name = $user->profile?->full_name ?? $user->employee_id;
+
+        if ($wasActive) {
+            $user->is_account_active = false;
+            $user->deactivated_at = now();
+            $user->deactivated_by = $actor->id;
+            // Invalidate remember-me recaller cookies for this user.
+            $user->remember_token = Str::random(60);
+            $user->save();
+
+            // Kill every live session right now (database session driver).
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+
+            ActivityLog::logActivity(
+                'account_deactivated',
+                $user->id,
+                $actor->id,
+                "Account deactivated for {$name} ({$user->employee_id}) by {$actor->employee_id}.",
+                'User',
+                $user->id,
+                ['is_account_active' => true],
+                ['is_account_active' => false, 'deactivated_at' => (string) $user->deactivated_at, 'deactivated_by' => $actor->id]
+            );
+
+            return back()->with('success', "Account deactivated for {$name}. They can no longer log in and have been logged out.");
+        }
+
+        $user->is_account_active = true;
+        $user->deactivated_at = null;
+        $user->deactivated_by = null;
+        $user->save();
+
+        ActivityLog::logActivity(
+            'account_activated',
+            $user->id,
+            $actor->id,
+            "Account reactivated for {$name} ({$user->employee_id}) by {$actor->employee_id}.",
+            'User',
+            $user->id,
+            ['is_account_active' => false],
+            ['is_account_active' => true]
+        );
+
+        return back()->with('success', "Account activated for {$name}. They can log in again (subject to their approval status).");
     }
 
     /**

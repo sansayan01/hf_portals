@@ -32,7 +32,12 @@
             <p class="text-xs text-slate-500 font-medium">{{ $u->created_at->format('d M, Y') }}</p>
         </td>
         <td class="px-6 py-4">
-            @if($u->status === 'active')
+            @if(!$u->isAccountActive())
+                <span class="inline-flex items-center space-x-1.5 text-danger">
+                    <span class="w-1.5 h-1.5 rounded-full bg-danger"></span>
+                    <span class="text-[10px] font-black uppercase tracking-widest">Deactivated</span>
+                </span>
+            @elseif($u->status === 'active')
                 <span class="inline-flex items-center space-x-1.5 text-success">
                     <span class="w-1.5 h-1.5 rounded-full bg-success animate-pulse"></span>
                     <span class="text-[10px] font-black uppercase tracking-widest">Active</span>
@@ -56,6 +61,17 @@
                     </form>
                 @endif
                 <div class="flex items-center justify-end space-x-2 transition-opacity">
+                    @if((auth()->user()->isSuperAdmin() || (auth()->user()->hasPermission('team.toggle_account_status') && auth()->user()->canAccess($u))) && auth()->user()->id !== $u->id && $u->employee_id !== 'HFSA000001')
+                        <form action="{{ route('users.toggle-account-status', $u->id) }}" method="POST" class="inline"
+                            onsubmit="return confirm('{{ $u->isAccountActive() ? 'Deactivate this account? The user will be logged out immediately and cannot log in.' : 'Reactivate this account?' }}')">
+                            @csrf
+                            <button type="submit"
+                                class="px-3 py-1.5 rounded-lg transition-all text-[10px] font-black uppercase tracking-widest {{ $u->isAccountActive() ? 'bg-red-100 text-red-700 hover:bg-red-200' : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' }}"
+                                title="{{ $u->isAccountActive() ? 'Deactivate Account' : 'Activate Account' }}">
+                                <span>{{ $u->isAccountActive() ? 'Deactivate' : 'Activate' }}</span>
+                            </button>
+                        </form>
+                    @endif
                     <a href="{{ route('users.show', $u->id) }}" class="p-2 text-slate-400 hover:text-accent transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                     </a>

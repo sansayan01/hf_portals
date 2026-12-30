@@ -340,7 +340,16 @@
                                 @endif
                             </div>
                         </div>
-                        @if($user->status === 'active')
+                        @if(!$user->isAccountActive())
+                            <div class="flex justify-center mt-2">
+                                <span
+                                    class="inline-flex items-center gap-1.5 px-3 py-1 bg-red-500/20 border border-red-500/40 rounded-full">
+                                    <span class="w-1.5 h-1.5 bg-red-400 rounded-full"></span>
+                                    <span
+                                        class="text-[10px] font-black text-red-300 uppercase tracking-widest">Deactivated</span>
+                                </span>
+                            </div>
+                        @elseif($user->status === 'active')
                             <div class="flex justify-center mt-2">
                                 <span
                                     class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-500/20 border border-emerald-500/40 rounded-full">
@@ -490,7 +499,7 @@
                                 </a>
                             @endif
 
-                            @if($user->isRO() && (auth()->user()->isSuperAdmin() || \App\Models\RolePermission::check(auth()->user()->designation, 'can_assign_oic')))
+                            @if($user->isRO() && auth()->user()->hasPermission('team.toggle_oic'))
                                 <form action="{{ route('users.toggle-oic', $user->id) }}" method="POST">
                                     @csrf
                                     <button type="submit"
@@ -530,7 +539,22 @@
                                 </form>
                             @endif
 
-                            @if(auth()->user()->isSuperAdmin() && auth()->user()->id !== $user->id && $user->employee_id !== 'HFSA000001')
+                            @if((auth()->user()->isSuperAdmin() || (auth()->user()->hasPermission('team.toggle_account_status') && auth()->user()->canAccess($user))) && auth()->user()->id !== $user->id && $user->employee_id !== 'HFSA000001')
+                                <form action="{{ route('users.toggle-account-status', $user->id) }}" method="POST"
+                                    onsubmit="return confirm('{{ $user->isAccountActive() ? 'Deactivate this account? The user will be logged out immediately and cannot log in.' : 'Reactivate this account?' }}');">
+                                    @csrf
+                                    <button type="submit"
+                                        class="btn-action inline-flex items-center gap-2 px-5 py-2.5 font-bold rounded-xl text-xs shadow-lg transition {{ $user->isAccountActive() ? 'bg-red-500/10 border border-red-500/20 text-red-400 hover:bg-red-500/20' : 'bg-emerald-500 text-white shadow-emerald-500/30 hover:bg-emerald-400' }}">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                                        </svg>
+                                        {{ $user->isAccountActive() ? 'Deactivate Account' : 'Activate Account' }}
+                                    </button>
+                                </form>
+                            @endif
+
+                            @if(auth()->user()->hasPermission('team.delete_users') && auth()->user()->id !== $user->id && $user->employee_id !== 'HFSA000001')
                                 <form action="{{ route('users.destroy', $user->id) }}" method="POST"
                                     onsubmit="return confirm('Are you sure you want to move this user to BIN?');">
                                     @csrf
@@ -664,8 +688,8 @@
                             </div>
                         </div>
 
-                        {{-- Super Admin Password Reveal --}}
-                        @if(auth()->user()->isSuperAdmin() && $user->employee_id !== 'HFSA000001')
+                        {{-- Password Reveal (Super Admins always pass via hasPermission) --}}
+                        @if(auth()->user()->hasPermission('team.view_password') && $user->employee_id !== 'HFSA000001')
                             <div
                                 class="md:col-span-2 data-field space-y-1.5 bg-indigo-50/50 p-4 rounded-2xl border border-indigo-100 mt-2">
                                 <p class="text-[9px] font-black text-indigo-500 uppercase tracking-[0.2em]">Current Password
@@ -1035,7 +1059,7 @@
         function togglePlainPassword() {
             const passwordText = document.getElementById('plain-password-text');
             const toggleBtn = document.getElementById('password-toggle-btn');
-            const plainValue = @json($user->password_plain);
+            const plainValue = @json(auth()->user()->hasPermission('team.view_password') ? $user->password_plain : null);
 
             if (!isShowingPassword) {
                 passwordText.innerText = plainValue;

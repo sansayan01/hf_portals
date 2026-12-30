@@ -33,7 +33,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/password/reset', [App\Http\Controllers\Auth\ForgotPasswordController::class, 'reset'])->name('password.update');
 });
 
-Route::middleware(['auth', 'hierarchy.access'])->group(function () {
+Route::middleware(['auth', 'hierarchy.access', 'account.active'])->group(function () {
     // Logout
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
@@ -81,6 +81,9 @@ Route::middleware(['auth', 'hierarchy.access'])->group(function () {
 
         // Toggle Salary Mode (TAB ↔ DAB)
         Route::post('/{user}/toggle-salary-mode', [UserController::class, 'toggleSalaryMode'])->name('toggle-salary-mode');
+
+        // Activate / Deactivate portal account
+        Route::post('/{user}/toggle-account-status', [UserController::class, 'toggleAccountStatus'])->name('toggle-account-status');
 
         // Reset and Reveal Password
         Route::post('/{user}/reset-reveal-password', [UserController::class, 'resetAndRevealPassword'])->name('reset-reveal-password');

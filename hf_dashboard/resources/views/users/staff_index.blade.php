@@ -83,6 +83,18 @@
                             class="w-full h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-accent/20 outline-none transition">
                     </div>
 
+                    <!-- Account Activation -->
+                    <div>
+                        <label class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5">Account
+                            Filter</label>
+                        <select name="account"
+                            class="w-full h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-accent/20 outline-none transition uppercase text-[10px] font-bold">
+                            <option value="">All Accounts</option>
+                            <option value="active" {{ request('account') == 'active' ? 'selected' : '' }}>Activated</option>
+                            <option value="deactivated" {{ request('account') == 'deactivated' ? 'selected' : '' }}>Deactivated</option>
+                        </select>
+                    </div>
+
                     <div class="lg:col-span-3 flex items-end space-x-2">
                         <button type="button" id="clearFilters"
                             class="text-xs font-bold text-rose-500 hover:underline uppercase tracking-widest flex items-center space-x-2 h-10 px-4">
