@@ -1,0 +1,428 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { careUnits, careDistricts, CARE_NETWORK_API_URL } from '../data/careNetwork';
+
+const totalUnits = careUnits.length;
+const totalDistricts = careDistricts.length;
+---
+
+<BaseLayout
+  title="HF Care Network — Empanelled Hospitals & Nursing Homes"
+  description="Find empanelled hospitals and nursing homes in the HF Care Network. HF Premium Members receive priority admission, OT assistance and special care at every care-network unit across West Bengal."
+>
+  <PageHero
+    eyebrow="HF Care Network"
+    title="Care near you,"
+    accent="priority always."
+    lead="Empanelled hospitals & nursing homes where your HF Premium Card opens doors faster — priority admission, OT assistance and special member care."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'HF Care Network' }]}
+  />
+
+  <section class="section cn-page">
+    <div class="container">
+      <div class="cn-toolbar" data-reveal>
+        <div class="cn-search">
+          <Icon name="search" size={18} />
+          <input id="cnSearch" type="search" placeholder="Search hospital, area or district…" aria-label="Search care units" autocomplete="off" />
+        </div>
+        <div class="cn-filters" id="cnFilters" role="tablist" aria-label="Filter by district">
+          <button class="cn-chip is-active" data-filter="all" type="button">All Districts</button>
+          {careDistricts.map((d) => (
+            <button class="cn-chip" data-filter={d} type="button">{d}</button>
+          ))}
+        </div>
+      </div>
+
+      <p class="cn-count" id="cnCount" aria-live="polite">
+        Showing <strong>{totalUnits}</strong> care units across <strong>{totalDistricts}</strong> districts
+      </p>
+
+      <div class="cn-grid-page" id="cnGrid">
+        {careUnits.map((u, i) => (
+          <article
+            class="cn-unit"
+            data-reveal
+            style={`--d:${(i % 6) * 80}ms`}
+            data-name={`${u.name} ${u.area ?? ''} ${u.district ?? ''}`.toLowerCase()}
+            data-district={(u.district ?? '').toLowerCase()}
+            data-unit={JSON.stringify(u)}
+          >
+            <span class="cn-glow" aria-hidden="true"></span>
+            {u.image ? (
+              <div class="cn-unit-photo"><img src={u.image} alt={`${u.name} photo`} width="800" height="400" loading="lazy" /></div>
+            ) : (
+              <div class="cn-unit-photo cn-unit-photo--empty" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7a2 2 0 012-2h6a2 2 0 012 2v14M5 10h10M15 9h4a2 2 0 012 2v10M9 9h2m-2 4h2m-2 4h2"/></svg>
+              </div>
+            )}
+            <div class="cn-unit-body">
+              <div class="cn-unit-meta">
+                <span class="cn-unit-type">{u.typeLabel}</span>
+                {u.featured && <span class="cn-unit-featured"><Icon name="badge" size={12} /> Featured</span>}
+              </div>
+              <h3>{u.name}</h3>
+              {u.benefits && <p class="cn-unit-benefits">{u.benefits}</p>}
+              {u.description && <p class="cn-unit-desc">{u.description}</p>}
+              <ul class="cn-unit-info">
+                {(u.area || u.district) && (
+                  <li><Icon name="pin" size={15} /> <span>{[u.area, u.district].filter(Boolean).join(', ')}</span></li>
+                )}
+                {u.address && <li><Icon name="landmark" size={15} /> <span>{u.address}</span></li>}
+              </ul>
+              {u.address && <a class="cn-dir-btn" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(u.name + ' ' + (u.address ?? u.district ?? ''))}`} target="_blank" rel="noopener">Directions</a>}
+              {u.showPhone && u.phone && (
+                <div class="cn-unit-actions">
+                  <a class="cn-call" href={`tel:${u.phone.replace(/[^+\d]/g, '')}`}><Icon name="phone" size={15} /> Call {u.phone}</a>
+                  {u.phoneAlt && <a class="cn-call cn-call--alt" href={`tel:${u.phoneAlt.replace(/[^+\d]/g, '')}`}>{u.phoneAlt}</a>}
+                </div>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div class="cn-empty" id="cnEmpty" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <h3>No care unit found</h3>
+        <p>Try a different area or district — new hospitals join the network every month.</p>
+        <button class="cn-reset" id="cnReset" type="button">Show all units</button>
+      </div>
+
+      <div class="cn-how" data-reveal>
+        <span class="eyebrow">How to avail your benefit</span>
+        <h2>Three simple steps to <em>priority care.</em></h2>
+        <div class="cn-steps">
+          <div class="cn-step">
+            <span class="cn-step-num">01</span>
+            <h3>Show your HF card</h3>
+            <p>At admission or OPD registration, present your HF Premium Membership card.</p>
+          </div>
+          <div class="cn-step">
+            <span class="cn-step-num">02</span>
+            <h3>Verify in seconds</h3>
+            <p>The hospital desk verifies your membership — priority queue, smoother paperwork.</p>
+          </div>
+          <div class="cn-step">
+            <span class="cn-step-num">03</span>
+            <h3>Get assisted care</h3>
+            <p>OT assistance, attendant support and member concession as applicable at the unit.</p>
+          </div>
+        </div>
+        <div class="cn-partner-cta">
+          <div>
+            <h3>Run a hospital or nursing home?</h3>
+            <p>Join the HF Care Network and serve thousands of HF members in your district. Talk to our team to get empanelled.</p>
+          </div>
+          <a href="/contact" class="cn-partner-btn">Become a Care Partner <Icon name="arrow-right" size={16} /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<script is:inline define:vars={{ apiUrl: CARE_NETWORK_API_URL }}>
+  (function () {
+    var search = document.getElementById('cnSearch');
+    var grid = document.getElementById('cnGrid');
+    var empty = document.getElementById('cnEmpty');
+    var count = document.getElementById('cnCount');
+    var chips = Array.prototype.slice.call(document.querySelectorAll('.cn-chip'));
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.cn-unit'));
+    var resetBtn = document.getElementById('cnReset');
+    var activeDistrict = 'all';
+
+    function apply() {
+      var q = (search.value || '').trim().toLowerCase();
+      var shown = 0;
+      cards.forEach(function (card) {
+        var name = card.getAttribute('data-name') || '';
+        var dist = card.getAttribute('data-district') || '';
+        var okQ = !q || name.indexOf(q) !== -1;
+        var okD = activeDistrict === 'all' || dist === activeDistrict.toLowerCase();
+        var show = okQ && okD;
+        card.style.display = show ? '' : 'none';
+        if (show) shown++;
+      });
+      empty.hidden = shown !== 0;
+      count.innerHTML = 'Showing <strong>' + shown + '</strong> of <strong>' + cards.length + '</strong> care units';
+    }
+
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        chips.forEach(function (c) { c.classList.remove('is-active'); });
+        chip.classList.add('is-active');
+        activeDistrict = chip.getAttribute('data-filter') || 'all';
+        apply();
+      });
+    });
+
+    search.addEventListener('input', apply);
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        search.value = '';
+        activeDistrict = 'all';
+        chips.forEach(function (c) { c.classList.toggle('is-active', c.getAttribute('data-filter') === 'all'); });
+        apply();
+      });
+    }
+
+    apply();
+
+    /* ---- Live refresh from dashboard API (progressive enhancement) ---- */
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function telHref(p) { return 'tel:' + String(p || '').replace(/[^+\d]/g, ''); }
+    
+    function unitCard(u, i) {
+      var searchText = (u.name + ' ' + (u.area || '') + ' ' + (u.district || '')).toLowerCase();
+      var photo = u.image
+        ? '<div class="cn-unit-photo"><img src="' + esc(u.image) + '" alt="' + esc(u.name) + ' photo" width="800" height="400" loading="lazy" /></div>'
+        : '<div class="cn-unit-photo cn-unit-photo--empty" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7a2 2 0 012-2h6a2 2 0 012 2v14M5 10h10M15 9h4a2 2 0 012 2v10M9 9h2m-2 4h2m-2 4h2"/></svg></div>';
+      var loc = [u.area, u.district].filter(Boolean).join(', ');
+      var info = '';
+      if (loc) info += '<li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span>' + esc(loc) + '</span></li>';
+      if (u.address) info += '<li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7a2 2 0 012-2h6a2 2 0 012 2v14M5 10h10M15 9h4a2 2 0 012 2v10"/></svg><span>' + esc(u.address) + '</span></li>';
+      var actions = '';
+      if (u.address) actions += '<a class="cn-dir-btn" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(u.name + ' ' + (u.address || u.district || '')) + '" target="_blank" rel="noopener">Directions</a>';
+      if (u.showPhone && u.phone) {
+        actions += '<a class="cn-call" href="' + telHref(u.phone) + '">Call ' + esc(u.phone) + '</a>';
+        if (u.phoneAlt) actions += '<a class="cn-call cn-call--alt" href="' + telHref(u.phoneAlt) + '">' + esc(u.phoneAlt) + '</a>';
+      }
+      return '<article class="cn-unit" data-name="' + esc(searchText) + '" data-district="' + esc((u.district || '').toLowerCase()) + '">' +
+        '<span class="cn-glow" aria-hidden="true"></span>' + photo +
+        '<div class="cn-unit-body"><div class="cn-unit-meta"><span class="cn-unit-type">' + esc(u.typeLabel || 'Care Unit') + '</span>' +
+        (u.featured ? '<span class="cn-unit-featured">Featured</span>' : '') + '</div>' +
+        '<h3>' + esc(u.name) + '</h3>' +
+        (u.benefits ? '<p class="cn-unit-benefits">' + esc(u.benefits) + '</p>' : '') +
+        (u.description ? '<p class="cn-unit-desc">' + esc(u.description) + '</p>' : '') +
+        (info ? '<ul class="cn-unit-info">' + info + '</ul>' : '') +
+        (actions ? '<div class="cn-unit-actions">' + actions + '</div>' : '') +
+        '</div></article>';
+    }
+    function rebuildChips(districts) {
+      var wrap = document.getElementById('cnFilters');
+      if (!wrap) return;
+      wrap.innerHTML = '<button class="cn-chip' + (activeDistrict === 'all' ? ' is-active' : '') + '" data-filter="all" type="button">All Districts</button>' +
+        districts.map(function (d) {
+          return '<button class="cn-chip' + (d.toLowerCase() === activeDistrict.toLowerCase() ? ' is-active' : '') + '" data-filter="' + esc(d) + '" type="button">' + esc(d) + '</button>';
+        }).join('');
+      wrap.querySelectorAll('.cn-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          wrap.querySelectorAll('.cn-chip').forEach(function (c) { c.classList.remove('is-active'); });
+          chip.classList.add('is-active');
+          activeDistrict = chip.getAttribute('data-filter') || 'all';
+          apply();
+        });
+      });
+    }
+    fetch(apiUrl, { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !Array.isArray(data.units) || !data.units.length) return;
+        grid.innerHTML = data.units.map(unitCard).join('');
+        cards = Array.prototype.slice.call(grid.querySelectorAll('.cn-unit'));
+        if (Array.isArray(data.districts) && data.districts.length) rebuildChips(data.districts);
+        apply();
+      })
+      .catch(function () { /* keep build-time snapshot */ });
+  })();
+</script>
+
+<style>
+  .cn-page { background: linear-gradient(180deg, #fffdf7 0%, #fbfaf6 100%); }
+
+  .cn-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+    padding: clamp(16px, 2vw, 22px);
+    border: 1px solid var(--line); border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 14px 34px -20px rgba(11, 14, 26, 0.18);
+    margin-bottom: 18px;
+  }
+  .cn-search {
+    display: flex; align-items: center; gap: 10px;
+    flex: 1 1 280px; min-height: 48px;
+    padding: 0 16px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--paper);
+    color: var(--muted);
+  }
+  .cn-search:focus-within { border-color: var(--emerald-500); box-shadow: 0 0 0 3px rgba(23, 160, 116, 0.15); }
+  .cn-search input {
+    flex: 1; border: none; outline: none; background: transparent;
+    font: inherit; font-size: 0.95rem; color: var(--ink);
+  }
+  .cn-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cn-chip {
+    padding: 9px 16px; border-radius: 999px;
+    border: 1px solid var(--line); background: #fff;
+    font: inherit; font-size: 0.82rem; font-weight: 800; color: var(--ink-soft);
+    cursor: pointer; transition: all 0.25s ease;
+  }
+  .cn-chip:hover { border-color: var(--emerald-500); color: var(--emerald-700); }
+  .cn-chip.is-active {
+    background: linear-gradient(120deg, var(--emerald-600), var(--emerald-800));
+    color: #fff; border-color: transparent;
+    box-shadow: 0 8px 18px -8px rgba(15, 123, 92, 0.55);
+  }
+
+  .cn-count { font-size: 0.9rem; color: var(--muted); margin-bottom: 22px; }
+  .cn-count strong { color: var(--ink); }
+
+  .cn-grid-page {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(14px, 1.8vw, 24px);
+  }
+  .cn-unit {
+    position: relative;
+    display: flex; flex-direction: column;
+    border-radius: 24px;
+    background: #fff;
+    border: 1px solid var(--line);
+    overflow: hidden; isolation: isolate;
+    transition: box-shadow 0.35s ease, transform 0.35s ease, border-color 0.35s ease;
+  }
+  .cn-unit:hover {
+    transform: translateY(-4px);
+    border-color: rgba(15, 123, 92, 0.35);
+    box-shadow: 0 30px 54px -24px rgba(11, 14, 26, 0.28);
+  }
+  .cn-glow {
+    position: absolute; inset: 0; z-index: -1;
+    background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), rgba(240, 190, 88, 0.18), transparent 62%);
+    opacity: 0; transition: opacity 0.4s ease; pointer-events: none;
+  }
+  .cn-unit:hover .cn-glow { opacity: 1; }
+
+  .cn-unit-photo { height: 168px; flex-shrink: 0; overflow: hidden; }
+  .cn-unit-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s ease; }
+  .cn-unit:hover .cn-unit-photo img { transform: scale(1.05); }
+  .cn-unit-photo--empty {
+    display: grid; place-items: center;
+    background: linear-gradient(150deg, #eef6f1, #e2efe7);
+    color: rgba(15, 123, 92, 0.5);
+  }
+  .cn-unit-photo--empty svg { width: 56px; height: 56px; }
+
+  .cn-unit-body { padding: clamp(18px, 2vw, 24px); display: flex; flex-direction: column; flex: 1; }
+  .cn-unit-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .cn-unit-type {
+    font-size: 0.66rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--emerald-800); background: var(--emerald-100);
+    padding: 4px 10px; border-radius: 999px;
+  }
+  .cn-unit-featured {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+    color: #7a5a12; background: var(--gold-100);
+    padding: 4px 10px; border-radius: 999px;
+  }
+  .cn-unit-body h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 1.7vw, 1.35rem);
+    font-weight: 800; letter-spacing: -0.02em; line-height: 1.25;
+    color: var(--ink);
+  }
+  .cn-unit-benefits { margin-top: 7px; font-size: 0.87rem; font-weight: 800; color: var(--gold-600); line-height: 1.5; }
+  .cn-unit-desc {
+    margin-top: 8px; font-size: 0.9rem; line-height: 1.65; color: var(--muted);
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .cn-unit-info { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+  .cn-unit-info li {
+    display: flex; align-items: flex-start; gap: 9px;
+    font-size: 0.88rem; color: var(--ink-soft); line-height: 1.5;
+  }
+  .cn-unit-info li svg { flex-shrink: 0; margin-top: 2px; color: var(--emerald-600); }
+
+  .cn-unit-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .cn-call {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 10px 16px; border-radius: 999px;
+    background: linear-gradient(120deg, var(--emerald-600), var(--emerald-800));
+    color: #fff; font-weight: 800; font-size: 0.85rem; text-decoration: none;
+    box-shadow: 0 10px 20px -10px rgba(15, 123, 92, 0.6);
+  }
+  .cn-dir-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 10px 16px; border-radius: 999px;
+    background: #fff; color: var(--emerald-800);
+    border: 1px solid var(--line-strong);
+    font-weight: 800; font-size: 0.85rem; text-decoration: none;
+  }
+  .cn-dir-btn:hover { border-color: var(--emerald-500); color: var(--emerald-700); }
+  .cn-call--alt {
+    background: #fff; color: var(--emerald-800);
+    border: 1px solid var(--line-strong); box-shadow: none;
+  }
+
+  .cn-empty { text-align: center; padding: 56px 20px; }
+  .cn-empty svg { width: 52px; height: 52px; margin: 0 auto 14px; color: var(--muted); opacity: 0.7; }
+  .cn-empty h3 { font-size: 1.2rem; font-weight: 800; color: var(--ink); }
+  .cn-empty p { margin-top: 6px; color: var(--muted); font-size: 0.92rem; }
+  .cn-reset {
+    margin-top: 16px; padding: 11px 20px; border-radius: 999px;
+    border: 1px solid var(--line-strong); background: #fff;
+    font: inherit; font-weight: 800; font-size: 0.88rem; color: var(--emerald-800);
+    cursor: pointer;
+  }
+
+  .cn-how { margin-top: clamp(48px, 7vw, 80px); }
+  .cn-how h2 {
+    margin-top: 14px;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    line-height: 1; letter-spacing: -0.04em;
+    color: var(--ink);
+  }
+  .cn-how h2 em {
+    font-family: var(--font-serif); font-style: italic; font-weight: 400;
+    color: var(--gold-600); font-size: 1.07em; line-height: 0.9;
+  }
+  .cn-steps {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: clamp(14px, 1.8vw, 24px);
+    margin-top: clamp(24px, 3vw, 36px);
+  }
+  .cn-step {
+    padding: clamp(20px, 2.4vw, 28px);
+    border-radius: 22px; background: #fff;
+    border: 1px solid var(--line);
+  }
+  .cn-step-num {
+    font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700;
+    color: var(--gold-600); letter-spacing: 0.1em;
+  }
+  .cn-step h3 { margin-top: 10px; font-size: 1.05rem; font-weight: 800; color: var(--ink); }
+  .cn-step p { margin-top: 7px; font-size: 0.9rem; line-height: 1.65; color: var(--muted); }
+
+  .cn-partner-cta {
+    margin-top: clamp(24px, 3vw, 36px);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px;
+    padding: clamp(22px, 3vw, 32px);
+    border-radius: 24px;
+    background: linear-gradient(135deg, #0a0f24, #111a44 60%, #07493a 130%);
+    color: #f4f0e7;
+  }
+  .cn-partner-cta h3 { font-family: var(--font-display); font-size: clamp(1.2rem, 2vw, 1.5rem); font-weight: 800; color: #fbfaf6; }
+  .cn-partner-cta p { margin-top: 6px; font-size: 0.92rem; line-height: 1.65; color: rgba(244, 240, 231, 0.72); max-width: 520px; }
+  .cn-partner-btn {
+    display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+    padding: 13px 22px; border-radius: 999px;
+    background: linear-gradient(120deg, var(--gold-400), var(--gold-500));
+    color: #0a0f24; font-weight: 800; font-size: 0.9rem; text-decoration: none;
+    box-shadow: 0 12px 26px -10px rgba(240, 190, 88, 0.6);
+  }
+
+  @media (max-width: 1024px) {
+    .cn-grid-page { grid-template-columns: repeat(2, 1fr); }
+    .cn-steps { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .cn-grid-page { grid-template-columns: 1fr; }
+  }
+</style>

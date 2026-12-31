@@ -1065,6 +1065,10 @@ class User extends Authenticatable
         'admin.manage_coupons' => false,
         'admin.manage_permissions' => false,
 
+        // Care Network (hforg.in partner hospitals directory)
+        'care_network.view' => false,
+        'care_network.manage' => false,
+
         // Pathology
         'pathology.view' => true,
         'pathology.create' => true,

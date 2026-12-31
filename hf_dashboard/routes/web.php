@@ -333,6 +333,17 @@ Route::middleware(['auth', 'hierarchy.access', 'account.active'])->group(functio
         Route::delete('/{coupon}', [App\Http\Controllers\CouponCodeController::class, 'destroy'])->name('destroy');
         Route::get('/export', [App\Http\Controllers\CouponCodeController::class, 'export'])->name('export');
     });
+
+    // Care Network Management (hforg.in partner hospitals directory)
+    Route::prefix('care-network')->name('care-network.')->group(function () {
+        Route::get('/', [App\Http\Controllers\CareNetworkController::class, 'index'])->name('index');
+        Route::get('/create', [App\Http\Controllers\CareNetworkController::class, 'create'])->name('create');
+        Route::post('/', [App\Http\Controllers\CareNetworkController::class, 'store'])->name('store');
+        Route::get('/{careNetwork}/edit', [App\Http\Controllers\CareNetworkController::class, 'edit'])->name('edit');
+        Route::put('/{careNetwork}', [App\Http\Controllers\CareNetworkController::class, 'update'])->name('update');
+        Route::post('/{careNetwork}/toggle', [App\Http\Controllers\CareNetworkController::class, 'toggle'])->name('toggle');
+        Route::delete('/{careNetwork}', [App\Http\Controllers\CareNetworkController::class, 'destroy'])->name('destroy');
+    });
 });
 
 // AJAX Coupon Validation (accessible during registration)

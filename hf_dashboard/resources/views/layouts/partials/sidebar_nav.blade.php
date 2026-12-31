@@ -142,6 +142,27 @@ $effectiveUser = \App\Models\User::getEffectiveUser();
         @endif
     @endif
 
+    @if($effectiveUser->hasPermission('care_network.view'))
+        <li>
+            <a href="{{ route('care-network.index') }}"
+                class="side-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold text-slate-300/75 hover:text-white hover:bg-white/[0.07] transition-all {{ request()->routeIs('care-network.*') ? 'bg-accent text-white shadow-lg' : '' }}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z">
+                    </path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 8v4m-2-2h4">
+                    </path>
+                </svg>
+                <span>Care Network</span>
+                @php($activeCareCount = \App\Models\CareNetworkUnit::where('is_active', true)->count())
+                @if ($activeCareCount > 0)
+                    <span class="ml-auto bg-emerald-500/20 text-emerald-300 text-[10px] font-black px-2 py-0.5 rounded-full">{{ $activeCareCount }}</span>
+                @endif
+            </a>
+        </li>
+    @endif
+
     @if($effectiveUser->hasPermission('finances.view'))
         <li>
             <a href="{{ route('finances.index') }}"

@@ -1,0 +1,222 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\CareNetworkUnit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+
+class CareNetworkController extends Controller
+{
+    private function authorizeView()
+    {
+        if (!auth()->user() || !auth()->user()->hasPermission('care_network.view')) {
+            abort(403, 'You do not have permission to view the Care Network.');
+        }
+    }
+
+    private function authorizeManage()
+    {
+        if (!auth()->user() || !auth()->user()->hasPermission('care_network.manage')) {
+            abort(403, 'You do not have permission to manage the Care Network.');
+        }
+    }
+
+    /**
+     * Admin list — search, district/type/status filters, sortable.
+     */
+    public function index(Request $request)
+    {
+        $this->authorizeView();
+
+        $query = CareNetworkUnit::with(['creator:id,name', 'updater:id,name']);
+
+        $search = trim((string) $request->input('search', ''));
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('area', 'like', "%{$search}%")
+                    ->orWhere('district', 'like', "%{$search}%")
+                    ->orWhere('address', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('district')) {
+            $query->where('district', $request->input('district'));
+        }
+        if ($request->filled('type')) {
+            $query->where('type', $request->input('type'));
+        }
+        if ($request->filled('status')) {
+            $query->where('is_active', $request->input('status') === 'active');
+        }
+        if ($request->filled('featured')) {
+            $query->where('is_featured', true);
+        }
+
+        $units = $query->orderBy('sort_order')->orderBy('name')
+            ->paginate(20)->withQueryString();
+
+        $districts = CareNetworkUnit::select('district')
+            ->whereNotNull('district')->where('district', '!=', '')
+            ->distinct()->orderBy('district')->pluck('district');
+
+        $stats = [
+            'total' => CareNetworkUnit::count(),
+            'active' => CareNetworkUnit::where('is_active', true)->count(),
+            'featured' => CareNetworkUnit::where('is_featured', true)->count(),
+            'districts' => $districts->count(),
+        ];
+
+        return view('care_network.index', compact('units', 'districts', 'stats'));
+    }
+
+    public function create()
+    {
+        $this->authorizeManage();
+        $districts = $this->knownDistricts();
+        return view('care_network.create', compact('districts'));
+    }
+
+    public function store(Request $request)
+    {
+        $this->authorizeManage();
+        $validated = $this->validatedData($request);
+        $validated['created_by'] = auth()->id();
+        $validated['updated_by'] = auth()->id();
+        $validated['image_path'] = $this->storeImage($request);
+
+        $unit = CareNetworkUnit::create($validated);
+
+        // Keep the website cache fresh so the new hospital appears instantly.
+        $this->bustPublicCache();
+
+        return redirect()->route('care-network.index')
+            ->with('success', '"' . $unit->name . '" added to the Care Network.');
+    }
+
+    public function edit(CareNetworkUnit $careNetwork)
+    {
+        $this->authorizeManage();
+        $districts = $this->knownDistricts();
+        return view('care_network.edit', ['unit' => $careNetwork, 'districts' => $districts]);
+    }
+
+    public function update(Request $request, CareNetworkUnit $careNetwork)
+    {
+        $this->authorizeManage();
+        $validated = $this->validatedData($request);
+        $validated['updated_by'] = auth()->id();
+
+        $newImage = $this->storeImage($request);
+        if ($newImage) {
+            if ($request->boolean('remove_image') || $careNetwork->image_path) {
+                if ($careNetwork->image_path) {
+                    Storage::disk('public')->delete($careNetwork->image_path);
+                }
+            }
+            $validated['image_path'] = $newImage;
+        } elseif ($request->boolean('remove_image')) {
+            if ($careNetwork->image_path) {
+                Storage::disk('public')->delete($careNetwork->image_path);
+            }
+            $validated['image_path'] = null;
+        }
+
+        $careNetwork->update($validated);
+        $this->bustPublicCache();
+
+        return redirect()->route('care-network.index')
+            ->with('success', '"' . $careNetwork->name . '" updated.');
+    }
+
+    /**
+     * Quick active/inactive toggle (also used for featured from the list).
+     */
+    public function toggle(Request $request, CareNetworkUnit $careNetwork)
+    {
+        $this->authorizeManage();
+
+        $field = in_array($request->input('field'), ['is_active', 'is_featured'], true)
+            ? $request->input('field')
+            : 'is_active';
+
+        $careNetwork->update([
+            $field => !$careNetwork->{$field},
+            'updated_by' => auth()->id(),
+        ]);
+        $this->bustPublicCache();
+
+        $label = $field === 'is_active' ? 'visibility' : 'featured status';
+        return back()->with('success', '"' . $careNetwork->name . '" ' . $label . ' updated.');
+    }
+
+    public function destroy(CareNetworkUnit $careNetwork)
+    {
+        $this->authorizeManage();
+
+        if ($careNetwork->image_path) {
+            Storage::disk('public')->delete($careNetwork->image_path);
+        }
+        $name = $careNetwork->name;
+        $careNetwork->delete();
+        $this->bustPublicCache();
+
+        return redirect()->route('care-network.index')
+            ->with('success', '"' . $name . '" removed from the Care Network.');
+    }
+
+    // ------------------------------------------------------------------
+
+    private function validatedData(Request $request): array
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:150',
+            'type' => 'required|in:hospital,nursing_home,diagnostic,pharmacy',
+            'district' => 'nullable|string|max:80',
+            'area' => 'nullable|string|max:120',
+            'address' => 'nullable|string|max:500',
+            'phone' => 'nullable|string|max:30',
+            'phone_alt' => 'nullable|string|max:30',
+            'description' => 'nullable|string|max:1000',
+            'benefits' => 'nullable|string|max:255',
+            'sort_order' => 'nullable|integer|min:0|max:9999',
+            'image' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:4096',
+        ]);
+
+        $data['show_phone'] = $request->boolean('show_phone');
+        $data['is_featured'] = $request->boolean('is_featured');
+        $data['is_active'] = $request->boolean('is_active');
+        $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
+
+        return $data;
+    }
+
+    private function storeImage(Request $request): ?string
+    {
+        if (!$request->hasFile('image')) {
+            return null;
+        }
+        return $request->file('image')->store('care_network', 'public');
+    }
+
+    private function knownDistricts()
+    {
+        return CareNetworkUnit::select('district')
+            ->whereNotNull('district')->where('district', '!=', '')
+            ->distinct()->orderBy('district')->pluck('district');
+    }
+
+    /**
+     * The public website fetches the Care Network API with a short cache.
+     * Bust it here if a cache key exists so edits go live immediately.
+     */
+    private function bustPublicCache(): void
+    {
+        try {
+            cache()->forget('care_network_public_v1');
+        } catch (\Throwable $e) {
+            // Cache driver unavailable — safe to ignore.
+        }
+    }
+}

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PublicCareNetworkController;
 use App\Http\Controllers\PublicDistrictController;
 use App\Http\Controllers\PublicDonationController;
 use App\Http\Controllers\PublicMembershipController;
@@ -35,3 +36,14 @@ Route::post('/membership/verify', [PublicMembershipController::class, 'verify'])
 */
 
 Route::get('/public/districts', [PublicDistrictController::class, 'index'])->middleware('throttle:30,1');
+
+/*
+|--------------------------------------------------------------------------
+| API Routes — Public Care Network (hforg.in "HF Care Network")
+|--------------------------------------------------------------------------
+| Read-only directory of empanelled hospitals/nursing homes, managed
+| from the dashboard admin panel. Only active units are exposed and
+| phone numbers only when the unit opted in.
+*/
+
+Route::get('/public/care-network', [PublicCareNetworkController::class, 'index'])->middleware('throttle:30,1');
