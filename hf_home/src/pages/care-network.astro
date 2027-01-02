@@ -2,32 +2,111 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
+import CareUnitModal from '../components/CareUnitModal.astro';
 import Icon from '../components/Icon.astro';
 import { site } from '../data/site';
-import { careUnits, careDistricts, CARE_NETWORK_API_URL, CARE_NETWORK_LEAD_API_URL } from '../data/careNetwork';
+import {
+  careUnits,
+  careDistricts,
+  careNetworkIsLive,
+  careUnitSlug,
+  CARE_NETWORK_API_URL,
+  CARE_NETWORK_LEAD_API_URL,
+  type CareUnit,
+} from '../data/careNetwork';
 
 const totalUnits = careUnits.length;
 const totalDistricts = careDistricts.length;
+const seoSlugs = new Set(careUnits.map((u) => careUnitSlug(u)));
+const cardHref = (u: CareUnit) =>
+  seoSlugs.has(careUnitSlug(u)) ? `/care-network/${careUnitSlug(u)}/` : `/care-network/#unit/${careUnitSlug(u)}`;
+const waHref = (text: string) =>
+  `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(text)}`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      name: 'HF Care Network — Empanelled Hospitals & Nursing Homes in West Bengal',
+      description:
+        'Find empanelled hospitals and nursing homes in the Humanity Foundation Care Network. HF Premium Card holders get priority admission, OT assistance and member concessions.',
+      url: 'https://hforg.in/care-network/',
+      isPartOf: { '@type': 'WebSite', name: site.name, url: 'https://hforg.in' },
+      ...(careNetworkIsLive
+        ? {
+            mainEntity: {
+              '@type': 'ItemList',
+              numberOfItems: totalUnits,
+              itemListElement: careUnits.map((u, i) => ({
+                '@type': 'ListItem',
+                position: i + 1,
+                item: {
+                  '@type': u.type === 'nursing_home' ? 'NursingHome' : 'MedicalOrganization',
+                  name: u.name,
+                  url: `https://hforg.in${cardHref(u)}`,
+                  ...(u.image ? { image: u.image } : {}),
+                  address: {
+                    '@type': 'PostalAddress',
+                    streetAddress: u.address || undefined,
+                    addressLocality: u.area || undefined,
+                    addressRegion: u.district || 'West Bengal',
+                    addressCountry: 'IN',
+                  },
+                  telephone: u.showPhone ? u.phone || undefined : undefined,
+                },
+              })),
+            },
+          }
+        : {}),
+    },
+    {
+      '@type': 'ContactPoint',
+      contactType: 'HF Care Network desk — priority admission assistance',
+      telephone: site.officePhone,
+      email: site.email,
+      areaServed: 'West Bengal, India',
+      availableLanguage: ['en', 'bn'],
+      hoursAvailable: {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+        opens: '10:00',
+        closes: '18:00',
+      },
+    },
+  ],
+};
 ---
 
 <BaseLayout
   title="HF Care Network — Empanelled Hospitals & Nursing Homes"
-  description="Find empanelled hospitals and nursing homes in the HF Care Network. HF Premium Members receive priority admission, OT assistance and special care at every care-network unit across West Bengal."
+  description="Find empanelled hospitals and nursing homes in the HF Care Network across West Bengal. HF Premium Card holders get priority admission, OT assistance and member concessions. Call our office at 033 4640 6586 (Mon–Sat, 10 AM – 6 PM)."
 >
   <PageHero
     eyebrow="HF Care Network"
     title="Care near you,"
     accent="priority always."
-    lead="Empanelled hospitals & nursing homes where your HF Premium Card opens doors faster — priority admission, OT assistance and special member care."
+    lead="Empanelled hospitals & nursing homes where your HF Premium Card opens doors faster — priority admission, OT assistance and special member care across West Bengal."
     crumbs={[{ label: 'Home', href: '/' }, { label: 'HF Care Network' }]}
   />
 
   <section class="section cn-page">
     <div class="container">
+      <!-- Office desk bar -->
+      <div class="cn-officebar" data-reveal>
+        <div class="cn-officebar-left">
+          <span class="cn-live-dot" aria-hidden="true"></span>
+          <span class="cn-officebar-kicker">PRIORITY ADMISSION DESK</span>
+          <a href={`tel:${site.officePhoneLink}`} class="cn-officebar-phone"><Icon name="phone" size={17} /> {site.officePhone}</a>
+        </div>
+        <span class="cn-hours-pill"><Icon name="check" size={13} /> {site.officeHours}</span>
+      </div>
+
+      <!-- Search & district chips -->
       <div class="cn-toolbar" data-reveal>
         <div class="cn-search">
           <Icon name="search" size={18} />
-          <input id="cnSearch" type="search" placeholder="Search hospital, area or district…" aria-label="Search care units" autocomplete="off" />
+          <input id="cnSearch" type="search" placeholder="Search hospital, specialty, area or district…" aria-label="Search care units" autocomplete="off" />
         </div>
         <div class="cn-filters" id="cnFilters" role="tablist" aria-label="Filter by district">
           <button class="cn-chip is-active" data-filter="all" type="button">All Districts</button>
@@ -38,53 +117,52 @@ const totalDistricts = careDistricts.length;
       </div>
 
       <p class="cn-count" id="cnCount" aria-live="polite">
-        Showing <strong>{totalUnits}</strong> care units across <strong>{totalDistricts}</strong> districts
+        Showing <strong>{totalUnits}</strong> care units across <strong>{totalDistricts}</strong> districts · Tap any card for full details
       </p>
 
       <div class="cn-grid-page" id="cnGrid">
         {careUnits.map((u, i) => (
-          <article
+          <a
+            href={cardHref(u)}
             class="cn-unit"
             data-reveal
-            style={`--d:${(i % 6) * 80}ms`}
-            data-name={`${u.name} ${u.area ?? ''} ${u.district ?? ''}`.toLowerCase()}
+            style={`--d:${(i % 6) * 70}ms`}
+            data-name={`${u.name} ${u.area ?? ''} ${u.district ?? ''} ${(u.specialties ?? []).join(' ')}`.toLowerCase()}
             data-district={(u.district ?? '').toLowerCase()}
-            data-unit={JSON.stringify(u)}
+            data-care-unit={JSON.stringify(u)}
+            data-care-unit-trigger
           >
             <span class="cn-glow" aria-hidden="true"></span>
-            {u.image ? (
-              <div class="cn-unit-photo"><img src={u.image} alt={`${u.name} photo`} width="800" height="400" loading="lazy" /></div>
-            ) : (
-              <div class="cn-unit-photo cn-unit-photo--empty" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7a2 2 0 012-2h6a2 2 0 012 2v14M5 10h10M15 9h4a2 2 0 012 2v10M9 9h2m-2 4h2m-2 4h2"/></svg>
-              </div>
-            )}
+            <div class="cn-unit-photo">
+              {u.image ? (
+                <img src={u.image} alt={`${u.name} photo`} width="800" height="400" loading="lazy" />
+              ) : (
+                <span class="cn-monogram">{(u.name || 'HF').split(/\s+/).slice(0, 2).map((w) => w.charAt(0)).join('').toUpperCase()}</span>
+              )}
+              <div class="cn-unit-shade"></div>
+              <span class="cn-unit-type">{u.typeLabel}</span>
+              <span class="cn-unit-seal"><Icon name="badge" size={11} /> Empanelled</span>
+              {u.logo && <img class="cn-unit-logo" src={u.logo} alt="" loading="lazy" />}
+            </div>
             <div class="cn-unit-body">
-              <div class="cn-unit-meta">
-                <span class="cn-unit-type">{u.typeLabel}</span>
-                {u.featured && <span class="cn-unit-featured"><Icon name="badge" size={12} /> Featured</span>}
-              </div>
+              <span class="cn-unit-loc"><Icon name="pin" size={13} /> {[u.area, u.district].filter(Boolean).join(', ') || 'West Bengal'}</span>
               <h3>{u.name}</h3>
               {u.benefits && <p class="cn-unit-benefits">{u.benefits}</p>}
-              {u.description && <p class="cn-unit-desc">{u.description}</p>}
-              <ul class="cn-unit-info">
-                {(u.area || u.district) && (
-                  <li><Icon name="pin" size={15} /> <span>{[u.area, u.district].filter(Boolean).join(', ')}</span></li>
-                )}
-                {u.address && <li><Icon name="landmark" size={15} /> <span>{u.address}</span></li>}
-              </ul>
-              {u.address && <a class="cn-dir-btn" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(u.name + ' ' + (u.address ?? u.district ?? ''))}`} target="_blank" rel="noopener">Directions</a>}
-              <div class="cn-unit-actions">
-                {u.showPhone && u.phone && (
-                  <>
-                    <a class="cn-call" href={`tel:${u.phone.replace(/[^+\d]/g, '')}`}><Icon name="phone" size={15} /> Call {u.phone}</a>
-                    {u.phoneAlt && <a class="cn-call cn-call--alt" href={`tel:${u.phoneAlt.replace(/[^+\d]/g, '')}`}>{u.phoneAlt}</a>}
-                  </>
-                )}
-                <a class="cn-wa-btn-sm" href={`https://wa.me/${site.phoneLinks[0].replace(/[^0-9]/g, '')}?text=${encodeURIComponent('Hello Humanity Foundation, I need priority admission at ' + u.name + '.')}`} target="_blank" rel="noopener">Priority request</a>
+              {(u.specialties?.length ? u.specialties.slice(0, 3) : u.isEmergency24x7 ? ['24×7 Emergency'] : []).map((tag) => (
+                <span class="cn-unit-tag">{tag}</span>
+              ))}
+              {(u.address || u.timings) && (
+                <ul class="cn-unit-info">
+                  {u.address && <li><Icon name="landmark" size={14} /> <span>{u.address}</span></li>}
+                  {u.timings && <li><Icon name="check" size={14} /> <span>{u.timings}</span></li>}
+                </ul>
+              )}
+              <div class="cn-unit-foot">
+                <span class="cn-unit-details">View full details <Icon name="arrow-right" size={14} /></span>
+                {u.showPhone && u.phone && <span class="cn-unit-call" role="img" aria-label={`Call ${u.phone}`}><Icon name="phone" size={14} /></span>}
               </div>
             </div>
-          </article>
+          </a>
         ))}
       </div>
 
@@ -106,7 +184,7 @@ const totalDistricts = careDistricts.length;
           </div>
           <div class="cn-step">
             <span class="cn-step-num">02</span>
-            <h3>Verify in seconds</h3>
+            <h3>Verified in seconds</h3>
             <p>The hospital desk verifies your membership — priority queue, smoother paperwork.</p>
           </div>
           <div class="cn-step">
@@ -115,14 +193,16 @@ const totalDistricts = careDistricts.length;
             <p>OT assistance, attendant support and member concession as applicable at the unit.</p>
           </div>
         </div>
+
         <div class="cn-help-banner" data-reveal>
           <div>
             <strong>Can't find your hospital in the list?</strong>
-            <p>Our team arranges priority admission at an empanelled care unit near you — just reach out.</p>
+            <p>Call our office — we coordinate priority admission at an empanelled care unit near you.</p>
           </div>
           <div class="cn-help-actions">
-            <a href={`tel:${site.phoneLinks[0]}`} class="cn-call"><Icon name="phone" size={15} /> Call {site.phones[0]}</a>
-            <a href={`https://wa.me/${site.phoneLinks[0].replace(/[^0-9]/g, '')}?text=${encodeURIComponent('Hello Humanity Foundation, I need priority admission assistance at an HF Care Network hospital.')}`} target="_blank" rel="noopener" class="cn-dir-btn">WhatsApp HF</a>
+            <a href={`tel:${site.officePhoneLink}`} class="cn-call"><Icon name="phone" size={15} /> {site.officePhone}</a>
+            <span class="cn-office-time">{site.officeHoursShort}</span>
+            <a href={waHref('Hello Humanity Foundation, I need priority admission assistance at an HF Care Network hospital.')} target="_blank" rel="noopener" class="cn-dir-btn">WhatsApp us</a>
           </div>
         </div>
 
@@ -134,8 +214,13 @@ const totalDistricts = careDistricts.length;
             <ul>
               <li><Icon name="check" size={15} /> Verified "HF Care Network" listing on hforg.in</li>
               <li><Icon name="check" size={15} /> Featured placement on the homepage stage</li>
-              <li><Icon name="check" size={15} /> Direct tap-to-call &amp; directions for members</li>
+              <li><Icon name="check" size={15} /> SEO-optimised full profile with directions &amp; tap-to-call</li>
             </ul>
+            <div class="cn-partner-office">
+              <span>Prefer to talk? Call our office</span>
+              <a href={`tel:${site.officePhoneLink}`}><Icon name="phone" size={15} /> {site.officePhone}</a>
+              <small>{site.officeHours}</small>
+            </div>
           </div>
           <form class="cn-partner-form" id="cnPartnerForm" novalidate>
             <h4>Empanelment Request</h4>
@@ -186,10 +271,12 @@ const totalDistricts = careDistricts.length;
   </section>
 
   <CtaBand />
-</BaseLayout>
+  <CareUnitModal />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
-<script is:inline define:vars={{ apiUrl: CARE_NETWORK_API_URL, leadApiUrl: CARE_NETWORK_LEAD_API_URL, helpline: site.phones[0], waNumber: site.phoneLinks[0].replace(/[^0-9]/g, '') }}>
+<script is:inline define:vars={{ apiUrl: CARE_NETWORK_API_URL, leadApiUrl: CARE_NETWORK_LEAD_API_URL, officePhone: site.officePhone, whatsappNumber: site.whatsappNumber }}>
   (function () {
+    /* ── Partner form ── */
     var form = document.getElementById('cnPartnerForm');
     var statusEl = document.getElementById('cnFormStatus');
     var submitBtn = document.getElementById('cnPartnerSubmit');
@@ -225,7 +312,7 @@ const totalDistricts = careDistricts.length;
             form.reset();
           })
           .catch(function (err) {
-            statusEl.textContent = err.message || ('Network error. Please try again or call ' + helpline + '.');
+            statusEl.textContent = err.message || ('Network error. Please try again or call ' + officePhone + '.');
             statusEl.className = 'cn-form-status is-error';
           })
           .finally(function () {
@@ -235,31 +322,30 @@ const totalDistricts = careDistricts.length;
       });
     }
 
+    /* ── Directory search + filter + live refresh ── */
     var search = document.getElementById('cnSearch');
     var grid = document.getElementById('cnGrid');
     var empty = document.getElementById('cnEmpty');
     var count = document.getElementById('cnCount');
     var chips = Array.prototype.slice.call(document.querySelectorAll('.cn-chip'));
-    var cards = Array.prototype.slice.call(document.querySelectorAll('.cn-unit'));
+    var cards = Array.prototype.slice.call(grid.querySelectorAll('.cn-unit'));
     var resetBtn = document.getElementById('cnReset');
     var activeDistrict = 'all';
-
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function slugOf(u) { return u.slug || (String(u.name || 'care-unit').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') + '-' + (u.id || 0)); }
     function apply() {
       var q = (search.value || '').trim().toLowerCase();
       var shown = 0;
       cards.forEach(function (card) {
         var name = card.getAttribute('data-name') || '';
         var dist = card.getAttribute('data-district') || '';
-        var okQ = !q || name.indexOf(q) !== -1;
-        var okD = activeDistrict === 'all' || dist === activeDistrict.toLowerCase();
-        var show = okQ && okD;
+        var show = (!q || name.indexOf(q) !== -1) && (activeDistrict === 'all' || dist === activeDistrict.toLowerCase());
         card.style.display = show ? '' : 'none';
         if (show) shown++;
       });
       empty.hidden = shown !== 0;
-      count.innerHTML = 'Showing <strong>' + shown + '</strong> of <strong>' + cards.length + '</strong> care units';
+      count.innerHTML = 'Showing <strong>' + shown + '</strong> of <strong>' + cards.length + '</strong> care units · Tap any card for full details';
     }
-
     chips.forEach(function (chip) {
       chip.addEventListener('click', function () {
         chips.forEach(function (c) { c.classList.remove('is-active'); });
@@ -268,54 +354,46 @@ const totalDistricts = careDistricts.length;
         apply();
       });
     });
-
     search.addEventListener('input', apply);
+    if (resetBtn) resetBtn.addEventListener('click', function () {
+      search.value = ''; activeDistrict = 'all';
+      chips.forEach(function (c) { c.classList.toggle('is-active', c.getAttribute('data-filter') === 'all'); });
+      apply();
+    });
+    grid.addEventListener('pointermove', function (e) {
+      var card = e.target.closest('.cn-unit');
+      if (!card) return;
+      var r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
 
-    if (resetBtn) {
-      resetBtn.addEventListener('click', function () {
-        search.value = '';
-        activeDistrict = 'all';
-        chips.forEach(function (c) { c.classList.toggle('is-active', c.getAttribute('data-filter') === 'all'); });
-        apply();
-      });
-    }
-
-    apply();
-
-    /* ---- Live refresh from dashboard API (progressive enhancement) ---- */
-    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-    function telHref(p) { return 'tel:' + String(p || '').replace(/[^+\d]/g, ''); }
-    
-    function unitCard(u, i) {
-      var searchText = (u.name + ' ' + (u.area || '') + ' ' + (u.district || '')).toLowerCase();
+    var staticSlugs = cards.map(function (c) { try { return JSON.parse(c.getAttribute('data-care-unit')).slug; } catch (e) { return null; } });
+    function unitCard(u) {
+      var slug = slugOf(u);
+      var href = staticSlugs.indexOf(slug) !== -1 ? '/care-network/' + encodeURIComponent(slug) + '/' : '/care-network/#unit/' + encodeURIComponent(slug);
       var photo = u.image
-        ? '<div class="cn-unit-photo"><img src="' + esc(u.image) + '" alt="' + esc(u.name) + ' photo" width="800" height="400" loading="lazy" /></div>'
-        : '<div class="cn-unit-photo cn-unit-photo--empty" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7a2 2 0 012-2h6a2 2 0 012 2v14M5 10h10M15 9h4a2 2 0 012 2v10M9 9h2m-2 4h2m-2 4h2"/></svg></div>';
-      var loc = [u.area, u.district].filter(Boolean).join(', ');
-      var info = '';
-      if (loc) info += '<li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span>' + esc(loc) + '</span></li>';
-      if (u.address) info += '<li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7a2 2 0 012-2h6a2 2 0 012 2v14M5 10h10M15 9h4a2 2 0 012 2v10"/></svg><span>' + esc(u.address) + '</span></li>';
-      var actions = '';
-      if (u.address) actions += '<a class="cn-dir-btn" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(u.name + ' ' + (u.address || u.district || '')) + '" target="_blank" rel="noopener">Directions</a>';
-      if (u.showPhone && u.phone) {
-        actions += '<a class="cn-call" href="' + telHref(u.phone) + '">Call ' + esc(u.phone) + '</a>';
-        if (u.phoneAlt) actions += '<a class="cn-call cn-call--alt" href="' + telHref(u.phoneAlt) + '">' + esc(u.phoneAlt) + '</a>';
-      }
-      actions += '<a class="cn-wa-btn-sm" href="https://wa.me/' + waNumber + '?text=' + encodeURIComponent('Hello Humanity Foundation, I need priority admission at ' + u.name + '.') + '" target="_blank" rel="noopener">Priority request</a>';
-      return '<article class="cn-unit" data-name="' + esc(searchText) + '" data-district="' + esc((u.district || '').toLowerCase()) + '">' +
-        '<span class="cn-glow" aria-hidden="true"></span>' + photo +
-        '<div class="cn-unit-body"><div class="cn-unit-meta"><span class="cn-unit-type">' + esc(u.typeLabel || 'Care Unit') + '</span>' +
-        (u.featured ? '<span class="cn-unit-featured">Featured</span>' : '') + '</div>' +
-        '<h3>' + esc(u.name) + '</h3>' +
-        (u.benefits ? '<p class="cn-unit-benefits">' + esc(u.benefits) + '</p>' : '') +
-        (u.description ? '<p class="cn-unit-desc">' + esc(u.description) + '</p>' : '') +
+        ? '<img src="' + esc(u.image) + '" alt="' + esc(u.name) + ' photo" width="800" height="400" loading="lazy" />'
+        : '<span class="cn-monogram">' + esc((u.name || 'HF').split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase()) + '</span>';
+      var tags = (u.specialties && u.specialties.length ? u.specialties.slice(0, 3) : (u.isEmergency24x7 ? ['24×7 Emergency'] : []))
+        .map(function (t) { return '<span class="cn-unit-tag">' + esc(t) + '</span>'; }).join('');
+      var info = (u.address ? '<li><span>' + esc(u.address) + '</span></li>' : '') +
+        (u.timings ? '<li><span>' + esc(u.timings) + '</span></li>' : '');
+      return '<a href="' + esc(href) + '" class="cn-unit" data-name="' + esc((u.name + ' ' + (u.area || '') + ' ' + (u.district || '') + ' ' + (u.specialties || []).join(' ')).toLowerCase()) +
+        '" data-district="' + esc((u.district || '').toLowerCase()) + '" data-care-unit="' + esc(JSON.stringify(u)) + '" data-care-unit-trigger>' +
+        '<span class="cn-glow" aria-hidden="true"></span>' +
+        '<div class="cn-unit-photo">' + photo + '<div class="cn-unit-shade"></div>' +
+        '<span class="cn-unit-type">' + esc(u.typeLabel || 'Care Unit') + '</span><span class="cn-unit-seal">✓ Empanelled</span>' +
+        (u.logo ? '<img class="cn-unit-logo" src="' + esc(u.logo) + '" alt="" loading="lazy" />' : '') + '</div>' +
+        '<div class="cn-unit-body"><span class="cn-unit-loc">' + esc([u.area, u.district].filter(Boolean).join(', ') || 'West Bengal') + '</span>' +
+        '<h3>' + esc(u.name) + '</h3>' + (u.benefits ? '<p class="cn-unit-benefits">' + esc(u.benefits) + '</p>' : '') + tags +
         (info ? '<ul class="cn-unit-info">' + info + '</ul>' : '') +
-        (actions ? '<div class="cn-unit-actions">' + actions + '</div>' : '') +
-        '</div></article>';
+        '<div class="cn-unit-foot"><span class="cn-unit-details">View full details →</span>' +
+        (u.showPhone && u.phone ? '<span class="cn-unit-call" role="img" aria-label="Call ' + esc(u.phone) + '">☎</span>' : '') +
+        '</div></div></a>';
     }
     function rebuildChips(districts) {
       var wrap = document.getElementById('cnFilters');
-      if (!wrap) return;
       wrap.innerHTML = '<button class="cn-chip' + (activeDistrict === 'all' ? ' is-active' : '') + '" data-filter="all" type="button">All Districts</button>' +
         districts.map(function (d) {
           return '<button class="cn-chip' + (d.toLowerCase() === activeDistrict.toLowerCase() ? ' is-active' : '') + '" data-filter="' + esc(d) + '" type="button">' + esc(d) + '</button>';
@@ -329,6 +407,7 @@ const totalDistricts = careDistricts.length;
         });
       });
     }
+    apply();
     fetch(apiUrl, { headers: { 'Accept': 'application/json' } })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
@@ -344,200 +423,95 @@ const totalDistricts = careDistricts.length;
 
 <style>
   .cn-page { background: linear-gradient(180deg, #fffdf7 0%, #fbfaf6 100%); }
+  .cn-officebar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px;
+    padding: 12px 20px; border-radius: 999px; margin-bottom: 22px;
+    background: linear-gradient(120deg, #0a0f24, #111a44 60%, #07493a 130%);
+    color: #f4f0e7; border: 1px solid rgba(240, 190, 88, 0.35);
+  }
+  .cn-officebar-left { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+  .cn-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 4px rgba(74,222,128,0.18); }
+  .cn-officebar-kicker { font-family: var(--font-mono); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.15em; color: rgba(244, 240, 231, 0.72); }
+  .cn-officebar-phone { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; color: var(--gold-400); text-decoration: none; }
+  .cn-hours-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 800; color: #b7f5d8; background: rgba(23,160,116,0.24); border: 1px solid rgba(167,243,208,0.35); padding: 6px 13px; border-radius: 999px; }
 
   .cn-toolbar {
     display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
-    padding: clamp(16px, 2vw, 22px);
-    border: 1px solid var(--line); border-radius: 20px;
-    background: #fff;
-    box-shadow: 0 14px 34px -20px rgba(11, 14, 26, 0.18);
-    margin-bottom: 18px;
+    padding: clamp(16px, 2vw, 22px); border: 1px solid var(--line); border-radius: 20px;
+    background: #fff; box-shadow: 0 14px 34px -20px rgba(11, 14, 26, 0.18); margin-bottom: 18px;
   }
-  .cn-search {
-    display: flex; align-items: center; gap: 10px;
-    flex: 1 1 280px; min-height: 48px;
-    padding: 0 16px; border-radius: 999px;
-    border: 1px solid var(--line); background: var(--paper);
-    color: var(--muted);
-  }
+  .cn-search { display: flex; align-items: center; gap: 10px; flex: 1 1 280px; min-height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--muted); }
   .cn-search:focus-within { border-color: var(--emerald-500); box-shadow: 0 0 0 3px rgba(23, 160, 116, 0.15); }
-  .cn-search input {
-    flex: 1; border: none; outline: none; background: transparent;
-    font: inherit; font-size: 0.95rem; color: var(--ink);
-  }
+  .cn-search input { flex: 1; border: none; outline: none; background: transparent; font: inherit; font-size: 0.95rem; color: var(--ink); }
   .cn-filters { display: flex; flex-wrap: wrap; gap: 8px; }
-  .cn-chip {
-    padding: 9px 16px; border-radius: 999px;
-    border: 1px solid var(--line); background: #fff;
-    font: inherit; font-size: 0.82rem; font-weight: 800; color: var(--ink-soft);
-    cursor: pointer; transition: all 0.25s ease;
-  }
+  .cn-chip { padding: 9px 16px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font: inherit; font-size: 0.82rem; font-weight: 800; color: var(--ink-soft); cursor: pointer; transition: all 0.25s ease; }
   .cn-chip:hover { border-color: var(--emerald-500); color: var(--emerald-700); }
-  .cn-chip.is-active {
-    background: linear-gradient(120deg, var(--emerald-600), var(--emerald-800));
-    color: #fff; border-color: transparent;
-    box-shadow: 0 8px 18px -8px rgba(15, 123, 92, 0.55);
-  }
-
+  .cn-chip.is-active { background: linear-gradient(120deg, var(--emerald-600), var(--emerald-800)); color: #fff; border-color: transparent; box-shadow: 0 8px 18px -8px rgba(15, 123, 92, 0.55); }
   .cn-count { font-size: 0.9rem; color: var(--muted); margin-bottom: 22px; }
   .cn-count strong { color: var(--ink); }
 
-  .cn-grid-page {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: clamp(14px, 1.8vw, 24px);
-  }
+  .cn-grid-page { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 1.8vw, 24px); }
   .cn-unit {
-    position: relative;
-    display: flex; flex-direction: column;
-    border-radius: 24px;
-    background: #fff;
-    border: 1px solid var(--line);
+    position: relative; display: flex; flex-direction: column; text-decoration: none; color: inherit;
+    border-radius: 24px; background: #fff; border: 1px solid var(--line);
     overflow: hidden; isolation: isolate;
     transition: box-shadow 0.35s ease, transform 0.35s ease, border-color 0.35s ease;
   }
-  .cn-unit:hover {
-    transform: translateY(-4px);
-    border-color: rgba(15, 123, 92, 0.35);
-    box-shadow: 0 30px 54px -24px rgba(11, 14, 26, 0.28);
-  }
-  .cn-glow {
-    position: absolute; inset: 0; z-index: -1;
-    background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), rgba(240, 190, 88, 0.18), transparent 62%);
-    opacity: 0; transition: opacity 0.4s ease; pointer-events: none;
-  }
+  .cn-unit:hover, .cn-unit:focus-visible { transform: translateY(-4px); border-color: rgba(15, 123, 92, 0.4); box-shadow: 0 30px 54px -24px rgba(11, 14, 26, 0.28); }
+  .cn-glow { position: absolute; inset: 0; z-index: -1; background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), rgba(240, 190, 88, 0.2), transparent 62%); opacity: 0; transition: opacity 0.4s ease; pointer-events: none; }
   .cn-unit:hover .cn-glow { opacity: 1; }
-
-  .cn-unit-photo { height: 168px; flex-shrink: 0; overflow: hidden; }
-  .cn-unit-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s ease; }
-  .cn-unit:hover .cn-unit-photo img { transform: scale(1.05); }
-  .cn-unit-photo--empty {
-    display: grid; place-items: center;
-    background: linear-gradient(150deg, #eef6f1, #e2efe7);
-    color: rgba(15, 123, 92, 0.5);
-  }
-  .cn-unit-photo--empty svg { width: 56px; height: 56px; }
-
+  .cn-unit-photo { position: relative; height: 172px; flex-shrink: 0; overflow: hidden; background: linear-gradient(135deg, #0e1838, #07493a); display: grid; place-items: center; }
+  .cn-unit-photo > img:not(.cn-unit-logo) { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s ease; }
+  .cn-unit:hover .cn-unit-photo > img:not(.cn-unit-logo) { transform: scale(1.05); }
+  .cn-monogram { font-family: var(--font-display); font-size: 3.5rem; font-weight: 800; color: rgba(240, 190, 88, 0.28); letter-spacing: -0.06em; }
+  .cn-unit-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,13,33,0.3), transparent 55%, rgba(8,13,33,0.25)); pointer-events: none; }
+  .cn-unit-type, .cn-unit-seal { position: absolute; top: 12px; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; }
+  .cn-unit-type { left: 12px; color: #0a0f24; background: linear-gradient(120deg, var(--gold-400), var(--gold-500)); }
+  .cn-unit-seal { right: 12px; display: inline-flex; align-items: center; gap: 4px; color: #b7f5d8; background: rgba(15,123,92,0.75); border: 1px solid rgba(167,243,208,0.4); }
+  .cn-unit-logo { position: absolute; bottom: -16px; left: 16px; width: 46px; height: 46px; border-radius: 12px; object-fit: contain; background: #fff; border: 2px solid #fff; box-shadow: 0 6px 16px -6px rgba(0,0,0,0.3); z-index: 2; }
   .cn-unit-body { padding: clamp(18px, 2vw, 24px); display: flex; flex-direction: column; flex: 1; }
-  .cn-unit-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
-  .cn-unit-type {
-    font-size: 0.66rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--emerald-800); background: var(--emerald-100);
-    padding: 4px 10px; border-radius: 999px;
-  }
-  .cn-unit-featured {
-    display: inline-flex; align-items: center; gap: 4px;
-    font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
-    color: #7a5a12; background: var(--gold-100);
-    padding: 4px 10px; border-radius: 999px;
-  }
-  .cn-unit-body h3 {
-    font-family: var(--font-display);
-    font-size: clamp(1.1rem, 1.7vw, 1.35rem);
-    font-weight: 800; letter-spacing: -0.02em; line-height: 1.25;
-    color: var(--ink);
-  }
-  .cn-unit-benefits { margin-top: 7px; font-size: 0.87rem; font-weight: 800; color: var(--gold-600); line-height: 1.5; }
-  .cn-unit-desc {
-    margin-top: 8px; font-size: 0.9rem; line-height: 1.65; color: var(--muted);
-    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-  }
-  .cn-unit-info { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
-  .cn-unit-info li {
-    display: flex; align-items: flex-start; gap: 9px;
-    font-size: 0.88rem; color: var(--ink-soft); line-height: 1.5;
-  }
-  .cn-unit-info li svg { flex-shrink: 0; margin-top: 2px; color: var(--emerald-600); }
-
-  .cn-unit-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-  .cn-call {
-    display: inline-flex; align-items: center; gap: 7px;
-    padding: 10px 16px; border-radius: 999px;
-    background: linear-gradient(120deg, var(--emerald-600), var(--emerald-800));
-    color: #fff; font-weight: 800; font-size: 0.85rem; text-decoration: none;
-    box-shadow: 0 10px 20px -10px rgba(15, 123, 92, 0.6);
-  }
-  .cn-dir-btn {
-    display: inline-flex; align-items: center; gap: 7px;
-    padding: 10px 16px; border-radius: 999px;
-    background: #fff; color: var(--emerald-800);
-    border: 1px solid var(--line-strong);
-    font-weight: 800; font-size: 0.85rem; text-decoration: none;
-  }
-  .cn-dir-btn:hover { border-color: var(--emerald-500); color: var(--emerald-700); }
-  .cn-call--alt {
-    background: #fff; color: var(--emerald-800);
-    border: 1px solid var(--line-strong); box-shadow: none;
-  }
-  .cn-wa-btn-sm {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 10px 15px; border-radius: 999px;
-    background: var(--emerald-100); color: var(--emerald-800);
-    border: 1px solid rgba(15, 123, 92, 0.28);
-    font-weight: 800; font-size: 0.82rem; text-decoration: none;
-  }
-  .cn-wa-btn-sm:hover { background: #cde9dc; }
+  .cn-unit-loc { display: inline-flex; align-items: center; gap: 5px; font-size: 0.77rem; font-weight: 700; color: var(--emerald-700); }
+  .cn-unit-body h3 { font-family: var(--font-display); font-size: clamp(1.1rem, 1.7vw, 1.35rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; color: var(--ink); margin-top: 6px; }
+  .cn-unit-benefits { margin-top: 7px; font-size: 0.86rem; font-weight: 800; color: var(--gold-600); line-height: 1.5; }
+  .cn-unit-tag { display: inline-block; margin-top: 8px; margin-right: 5px; font-size: 0.7rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--emerald-100); color: var(--emerald-800); }
+  .cn-unit-info { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 7px; }
+  .cn-unit-info li { display: flex; align-items: flex-start; gap: 8px; font-size: 0.85rem; color: var(--ink-soft); line-height: 1.5; }
+  .cn-unit-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); }
+  .cn-unit-details { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 800; color: var(--emerald-700); }
+  .cn-unit-call { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--emerald-100); color: var(--emerald-800); }
 
   .cn-empty { text-align: center; padding: 56px 20px; }
   .cn-empty svg { width: 52px; height: 52px; margin: 0 auto 14px; color: var(--muted); opacity: 0.7; }
   .cn-empty h3 { font-size: 1.2rem; font-weight: 800; color: var(--ink); }
   .cn-empty p { margin-top: 6px; color: var(--muted); font-size: 0.92rem; }
-  .cn-reset {
-    margin-top: 16px; padding: 11px 20px; border-radius: 999px;
-    border: 1px solid var(--line-strong); background: #fff;
-    font: inherit; font-weight: 800; font-size: 0.88rem; color: var(--emerald-800);
-    cursor: pointer;
-  }
+  .cn-reset { margin-top: 16px; padding: 11px 20px; border-radius: 999px; border: 1px solid var(--line-strong); background: #fff; font: inherit; font-weight: 800; font-size: 0.88rem; color: var(--emerald-800); cursor: pointer; }
 
   .cn-how { margin-top: clamp(48px, 7vw, 80px); }
-  .cn-how h2 {
-    margin-top: 14px;
-    font-size: clamp(1.8rem, 4vw, 3rem);
-    line-height: 1; letter-spacing: -0.04em;
-    color: var(--ink);
-  }
-  .cn-how h2 em {
-    font-family: var(--font-serif); font-style: italic; font-weight: 400;
-    color: var(--gold-600); font-size: 1.07em; line-height: 0.9;
-  }
-  .cn-steps {
-    display: grid; grid-template-columns: repeat(3, 1fr);
-    gap: clamp(14px, 1.8vw, 24px);
-    margin-top: clamp(24px, 3vw, 36px);
-  }
-  .cn-step {
-    padding: clamp(20px, 2.4vw, 28px);
-    border-radius: 22px; background: #fff;
-    border: 1px solid var(--line);
-  }
-  .cn-step-num {
-    font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700;
-    color: var(--gold-600); letter-spacing: 0.1em;
-  }
+  .cn-how h2 { margin-top: 14px; font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1; letter-spacing: -0.04em; color: var(--ink); }
+  .cn-how h2 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--gold-600); font-size: 1.07em; line-height: 0.9; }
+  .cn-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 1.8vw, 24px); margin-top: clamp(24px, 3vw, 36px); }
+  .cn-step { padding: clamp(20px, 2.4vw, 28px); border-radius: 22px; background: #fff; border: 1px solid var(--line); }
+  .cn-step-num { font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; color: var(--gold-600); letter-spacing: 0.1em; }
   .cn-step h3 { margin-top: 10px; font-size: 1.05rem; font-weight: 800; color: var(--ink); }
   .cn-step p { margin-top: 7px; font-size: 0.9rem; line-height: 1.65; color: var(--muted); }
 
   .cn-help-banner {
     margin-top: clamp(24px, 3vw, 36px);
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
-    padding: clamp(18px, 2.4vw, 26px) clamp(20px, 2.8vw, 30px);
-    border-radius: 20px;
-    background: linear-gradient(120deg, var(--emerald-100), #fff);
-    border: 1px solid rgba(15, 123, 92, 0.25);
+    padding: clamp(18px, 2.4vw, 26px) clamp(20px, 2.8vw, 30px); border-radius: 20px;
+    background: linear-gradient(120deg, var(--emerald-100), #fff); border: 1px solid rgba(15, 123, 92, 0.25);
   }
   .cn-help-banner strong { font-size: 1rem; font-weight: 800; color: var(--emerald-800); }
   .cn-help-banner p { margin-top: 4px; font-size: 0.88rem; color: var(--ink-soft); }
-  .cn-help-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cn-help-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .cn-office-time { font-size: 0.75rem; font-weight: 800; color: var(--emerald-800); background: #fff; border: 1px solid rgba(15,123,92,0.25); padding: 6px 11px; border-radius: 999px; }
 
   .cn-partner-cta {
     margin-top: clamp(24px, 3vw, 36px);
-    display: grid; grid-template-columns: 0.95fr 1.05fr;
-    gap: clamp(24px, 3.5vw, 48px);
-    padding: clamp(24px, 3.4vw, 44px);
-    border-radius: 28px;
+    display: grid; grid-template-columns: 0.95fr 1.05fr; gap: clamp(24px, 3.5vw, 48px);
+    padding: clamp(24px, 3.4vw, 44px); border-radius: 28px;
     background: linear-gradient(135deg, #080d21, #111a44 58%, #07493a 130%);
-    color: #f4f0e7;
-    scroll-margin-top: 110px;
+    color: #f4f0e7; scroll-margin-top: 110px;
   }
   .cn-partner-cta .eyebrow { color: var(--gold-400); }
   .cn-partner-cta h3 { font-family: var(--font-display); font-size: clamp(1.5rem, 2.6vw, 2.15rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; color: #fbfaf6; margin-top: 10px; }
@@ -546,39 +520,24 @@ const totalDistricts = careDistricts.length;
   .cn-partner-pitch ul { list-style: none; margin-top: 20px; padding: 0; display: grid; gap: 10px; }
   .cn-partner-pitch li { display: flex; align-items: center; gap: 9px; font-size: 0.88rem; font-weight: 700; color: rgba(244, 240, 231, 0.9); }
   .cn-partner-pitch li svg { color: var(--gold-400); flex-shrink: 0; }
+  .cn-partner-office { margin-top: 24px; padding: 16px 18px; border-radius: 16px; background: rgba(255,255,255,0.06); border: 1px solid rgba(240,190,88,0.28); display: flex; flex-direction: column; gap: 5px; }
+  .cn-partner-office span { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(244,240,231,0.65); }
+  .cn-partner-office a { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; color: var(--gold-400); text-decoration: none; }
+  .cn-partner-office small { font-size: 0.78rem; font-weight: 700; color: #b7f5d8; }
 
-  .cn-partner-form {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(240, 190, 88, 0.28);
-    border-radius: 20px;
-    padding: clamp(18px, 2.4vw, 26px);
-    display: grid; gap: 12px;
-    backdrop-filter: blur(6px);
-  }
+  .cn-partner-form { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(240, 190, 88, 0.28); border-radius: 20px; padding: clamp(18px, 2.4vw, 26px); display: grid; gap: 12px; backdrop-filter: blur(6px); }
   .cn-partner-form h4 { font-family: var(--font-display); font-size: 1.18rem; font-weight: 800; color: #fbfaf6; }
   .cn-form-sub { font-size: 0.8rem; color: rgba(244, 240, 231, 0.62); margin-top: -8px; }
   .cn-f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .cn-partner-form label {
-    display: flex; flex-direction: column; gap: 6px;
-    font-size: 0.78rem; font-weight: 800; letter-spacing: 0.02em;
-    color: rgba(244, 240, 231, 0.85);
-  }
+  .cn-partner-form label { display: flex; flex-direction: column; gap: 6px; font-size: 0.78rem; font-weight: 800; color: rgba(244, 240, 231, 0.85); }
   .cn-partner-form label span { color: var(--gold-400); }
-  .cn-partner-form input,
-  .cn-partner-form select,
-  .cn-partner-form textarea {
-    width: 100%; padding: 10px 12px; border-radius: 11px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background: rgba(8, 13, 33, 0.55);
-    color: #fbfaf6; font: inherit; font-size: 0.88rem; font-weight: 500;
-    outline: none; resize: vertical;
+  .cn-partner-form input, .cn-partner-form select, .cn-partner-form textarea {
+    width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(8, 13, 33, 0.55); color: #fbfaf6; font: inherit; font-size: 0.88rem; font-weight: 500; outline: none; resize: vertical;
   }
-  .cn-partner-form input::placeholder,
-  .cn-partner-form textarea::placeholder { color: rgba(244, 240, 231, 0.36); }
+  .cn-partner-form input::placeholder, .cn-partner-form textarea::placeholder { color: rgba(244, 240, 231, 0.36); }
   .cn-partner-form select option { color: #0b0e1a; background: #fff; }
-  .cn-partner-form input:focus,
-  .cn-partner-form select:focus,
-  .cn-partner-form textarea:focus { border-color: var(--gold-400); box-shadow: 0 0 0 3px rgba(240, 190, 88, 0.16); }
+  .cn-partner-form input:focus, .cn-partner-form select:focus, .cn-partner-form textarea:focus { border-color: var(--gold-400); box-shadow: 0 0 0 3px rgba(240, 190, 88, 0.16); }
   .cn-form-status { font-size: 0.83rem; font-weight: 700; min-height: 1em; margin: 0; }
   .cn-form-status.is-ok { color: #9ef0cc; }
   .cn-form-status.is-error { color: #fda4af; }
@@ -587,16 +546,23 @@ const totalDistricts = careDistricts.length;
     padding: 13px 20px; border: none; border-radius: 999px; cursor: pointer;
     background: linear-gradient(120deg, var(--gold-400), var(--gold-500));
     color: #0a0f24; font: inherit; font-weight: 800; font-size: 0.88rem; text-decoration: none;
-    box-shadow: 0 12px 26px -10px rgba(240, 190, 88, 0.6);
-    transition: transform 0.25s ease, opacity 0.2s ease;
+    box-shadow: 0 12px 26px -10px rgba(240, 190, 88, 0.6); transition: transform 0.25s ease, opacity 0.2s ease;
   }
   .cn-partner-btn:hover:not(:disabled) { transform: translateY(-2px); }
   .cn-partner-btn:disabled { opacity: 0.65; cursor: wait; }
+
+  .cn-call, .cn-dir-btn {
+    display: inline-flex; align-items: center; gap: 7px; padding: 10px 16px; border-radius: 999px;
+    font-weight: 800; font-size: 0.85rem; text-decoration: none;
+  }
+  .cn-call { background: linear-gradient(120deg, var(--emerald-600), var(--emerald-800)); color: #fff; }
+  .cn-dir-btn { background: #fff; color: var(--emerald-800); border: 1px solid var(--line-strong); }
 
   @media (max-width: 1024px) {
     .cn-grid-page { grid-template-columns: repeat(2, 1fr); }
     .cn-steps { grid-template-columns: 1fr; }
     .cn-partner-cta { grid-template-columns: 1fr; }
+    .cn-officebar { border-radius: 20px; }
   }
   @media (max-width: 640px) {
     .cn-grid-page { grid-template-columns: 1fr; }

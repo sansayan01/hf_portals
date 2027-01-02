@@ -1,0 +1,312 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { careUnits, careUnitSlug } from '../data/careNetwork';
+
+/** Slugs that also have a static SEO profile page at build time. */
+const seoSlugs = new Set(careUnits.map((u) => careUnitSlug(u)));
+---
+
+<div class="cu-overlay" id="cuModal" hidden>
+  <div class="cu-backdrop" data-cu-close></div>
+  <div class="cu-sheet" role="dialog" aria-modal="true" aria-labelledby="cuTitle" tabindex="-1">
+    <button type="button" class="cu-close" data-cu-close aria-label="Close details">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+
+    <div class="cu-banner" id="cuBanner">
+      <img id="cuBannerImg" src="" alt="" hidden />
+      <div class="cu-monogram" id="cuMonogram">HF</div>
+      <div class="cu-banner-shade"></div>
+      <div class="cu-banner-top">
+        <span class="cu-type" id="cuType">Hospital</span>
+        <span class="cu-seal"><Icon name="badge" size={12} /> Verified &amp; Empanelled</span>
+      </div>
+      <div class="cu-logo-wrap" id="cuLogoWrap" hidden><img id="cuLogo" src="" alt="" /></div>
+    </div>
+
+    <div class="cu-content" id="cuContent">
+      <p class="cu-loc" id="cuLoc"></p>
+      <h3 class="cu-title" id="cuTitle">Care Unit</h3>
+      <div class="cu-flags" id="cuFlags"></div>
+
+      <div class="cu-benefit" id="cuBenefit" hidden>
+        <span class="cu-benefit-label">HF MEMBER BENEFIT</span>
+        <strong id="cuBenefitText"></strong>
+        <p id="cuConcession"></p>
+      </div>
+
+      <div class="cu-chips" id="cuSpecialties" hidden>
+        <h4>Specialties &amp; Services</h4>
+        <div class="cu-chip-row" id="cuSpecialtiesRow"></div>
+      </div>
+
+      <div class="cu-chips" id="cuFacilities" hidden>
+        <h4>Facilities</h4>
+        <div class="cu-chip-row" id="cuFacilitiesRow"></div>
+      </div>
+
+      <div class="cu-meta-grid" id="cuMetaGrid"></div>
+      <p class="cu-desc" id="cuDesc" hidden></p>
+
+      <div class="cu-actions">
+        <a class="cu-btn-primary" id="cuCall" href="#" hidden><Icon name="phone" size={15} /> <span>Call care unit</span></a>
+        <a class="cu-btn-ghost" id="cuMaps" href="#" target="_blank" rel="noopener"><Icon name="pin" size={15} /> Directions</a>
+        <a class="cu-btn-wa" id="cuWhatsapp" href="#" target="_blank" rel="noopener">Priority request on WhatsApp</a>
+        <button type="button" class="cu-btn-ghost" id="cuShare"><Icon name="check" size={15} /> <span>Share</span></button>
+        <a class="cu-btn-link" id="cuFullPage" href="#" hidden>Full profile page →</a>
+      </div>
+
+      <div class="cu-office">
+        <span class="cu-office-label">HF CARE NETWORK DESK · OFFICE HOURS</span>
+        <div class="cu-office-row">
+          <a href={`tel:${site.officePhoneLink}`} class="cu-office-phone"><Icon name="phone" size={16} /> {site.officePhone}</a>
+          <span class="cu-office-hours">{site.officeHours}</span>
+        </div>
+        <p>Need priority admission? Call our office during working hours — we coordinate directly with the empanelled unit.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .cu-overlay { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: clamp(12px, 3vw, 32px); }
+  .cu-overlay[hidden] { display: none; }
+  .cu-backdrop { position: absolute; inset: 0; background: rgba(5, 10, 26, 0.78); backdrop-filter: blur(8px); animation: cuFade 0.25s ease; }
+  .cu-sheet {
+    position: relative; z-index: 1; width: min(720px, 100%); max-height: min(90vh, 940px);
+    overflow-y: auto; overscroll-behavior: contain;
+    background: #fff; color: var(--ink); border-radius: 26px;
+    box-shadow: 0 40px 100px -24px rgba(0, 0, 0, 0.55);
+    animation: cuUp 0.32s cubic-bezier(.2,.9,.2,1);
+  }
+  @keyframes cuFade { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes cuUp { from { opacity: 0; transform: translateY(24px) scale(0.98) } to { opacity: 1; transform: none } }
+
+  .cu-close {
+    position: absolute; top: 16px; right: 16px; z-index: 3;
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.28); background: rgba(8, 13, 33, 0.65);
+    color: #fff; display: grid; place-items: center; cursor: pointer;
+    backdrop-filter: blur(6px); transition: transform 0.2s, background 0.2s;
+  }
+  .cu-close:hover { transform: scale(1.07); background: rgba(8, 13, 33, 0.9); }
+
+  .cu-banner {
+    position: relative; height: clamp(170px, 26vw, 235px);
+    background: linear-gradient(135deg, #0a0f24, #111a44 55%, #07493a 130%);
+    overflow: hidden;
+  }
+  .cu-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cu-monogram {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-family: var(--font-display); font-size: 5.5rem; font-weight: 800;
+    color: rgba(240, 190, 88, 0.16); letter-spacing: -0.06em;
+  }
+  .cu-banner-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,13,33,0.45), transparent 45%, rgba(8,13,33,0.35)); pointer-events: none; }
+  .cu-banner-top { position: absolute; top: 16px; left: 20px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .cu-type {
+    font-size: 0.65rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+    color: #0a0f24; background: linear-gradient(120deg, var(--gold-400), var(--gold-500));
+    padding: 5px 12px; border-radius: 999px;
+  }
+  .cu-seal {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 0.65rem; font-weight: 800; letter-spacing: 0.04em;
+    color: #b7f5d8; background: rgba(15, 123, 92, 0.55);
+    border: 1px solid rgba(167, 243, 208, 0.4);
+    padding: 5px 11px; border-radius: 999px; backdrop-filter: blur(4px);
+  }
+  .cu-logo-wrap {
+    position: absolute; bottom: -26px; left: 24px; z-index: 2;
+    width: 64px; height: 64px; border-radius: 16px; background: #fff;
+    border: 2px solid #fff; box-shadow: 0 8px 22px -8px rgba(0,0,0,0.35);
+    overflow: hidden; display: grid; place-items: center;
+  }
+  .cu-logo-wrap img { width: 100%; height: 100%; object-fit: contain; }
+
+  .cu-content { padding: clamp(22px, 3.5vw, 34px); }
+  .cu-loc { font-size: 0.8rem; font-weight: 800; color: var(--emerald-700); letter-spacing: 0.03em; }
+  .cu-title { font-family: var(--font-display); font-size: clamp(1.5rem, 3.4vw, 2.15rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-top: 6px; }
+  .cu-flags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+  .cu-flag {
+    font-size: 0.72rem; font-weight: 800; padding: 5px 11px; border-radius: 999px;
+    background: var(--emerald-100); color: var(--emerald-800);
+  }
+  .cu-flag--gold { background: var(--gold-100); color: #7a5a12; }
+
+  .cu-benefit {
+    margin-top: 20px; padding: 16px 18px; border-radius: 16px;
+    background: linear-gradient(120deg, #fff8e8, #fdf4de);
+    border: 1px solid rgba(181, 126, 23, 0.28);
+  }
+  .cu-benefit-label { display: block; font-family: var(--font-mono); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.14em; color: var(--gold-600); }
+  .cu-benefit strong { display: block; margin-top: 5px; font-size: 0.98rem; color: var(--ink); }
+  .cu-benefit p { margin-top: 4px; font-size: 0.85rem; color: var(--ink-soft); }
+
+  .cu-chips { margin-top: 18px; }
+  .cu-chips h4 { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 9px; }
+  .cu-chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+  .cu-chip { font-size: 0.78rem; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: #f1f5f9; color: var(--ink-soft); border: 1px solid var(--line); }
+
+  .cu-meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 20px; }
+  .cu-meta-item { padding: 11px 13px; border-radius: 13px; background: #f8fafc; border: 1px solid var(--line); }
+  .cu-meta-item small { display: block; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .cu-meta-item strong { display: block; margin-top: 4px; font-size: 0.86rem; color: var(--ink); line-height: 1.4; }
+  .cu-desc { margin-top: 16px; font-size: 0.9rem; line-height: 1.7; color: var(--ink-soft); }
+
+  .cu-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
+  .cu-btn-primary, .cu-btn-ghost, .cu-btn-wa {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 11px 17px; border-radius: 999px;
+    font: inherit; font-size: 0.85rem; font-weight: 800; text-decoration: none; cursor: pointer;
+  }
+  .cu-btn-primary { background: linear-gradient(120deg, var(--emerald-600), var(--emerald-800)); color: #fff; border: none; }
+  .cu-btn-ghost { background: #fff; color: var(--emerald-800); border: 1px solid var(--line-strong); }
+  .cu-btn-wa { background: var(--emerald-100); color: var(--emerald-800); border: 1px solid rgba(15,123,92,0.28); }
+  .cu-btn-link { align-self: center; margin-left: auto; font-size: 0.84rem; font-weight: 800; color: var(--gold-600); text-decoration: none; }
+
+  .cu-office {
+    margin-top: 24px; padding: 18px 20px; border-radius: 18px;
+    background: linear-gradient(135deg, #0a0f24, #111a44 60%, #07493a 130%);
+    color: #f4f0e7;
+  }
+  .cu-office-label { font-family: var(--font-mono); font-size: 0.64rem; font-weight: 700; letter-spacing: 0.14em; color: var(--gold-400); }
+  .cu-office-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 8px; }
+  .cu-office-phone { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; color: var(--gold-400); text-decoration: none; }
+  .cu-office-hours { font-size: 0.8rem; font-weight: 800; color: #b7f5d8; background: rgba(23,160,116,0.22); border: 1px solid rgba(167,243,208,0.3); padding: 5px 11px; border-radius: 999px; }
+  .cu-office p { margin-top: 8px; font-size: 0.8rem; color: rgba(244,240,231,0.7); line-height: 1.55; }
+
+  @media (max-width: 640px) {
+    .cu-btn-link { margin-left: 0; }
+    .cu-sheet { border-radius: 20px; }
+  }
+</style>
+
+<script is:inline define:vars={{ officePhone: site.officePhone, officePhoneLink: site.officePhoneLink, officeHours: site.officeHours, whatsappNumber: site.whatsappNumber, seoSlugs: [...seoSlugs] }}>
+(function () {
+  var modal = document.getElementById('cuModal');
+  if (!modal) return;
+  var sheet = modal.querySelector('.cu-sheet');
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function telHref(p) { return 'tel:' + String(p || '').replace(/[^+\d]/g, ''); }
+  function slugOf(u) { return u.slug || (String(u.name || 'care-unit').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') + '-' + (u.id || 0)); }
+  var current = null;
+
+  function findUnitBySlug(slug) {
+    var els = document.querySelectorAll('[data-care-unit]');
+    for (var i = 0; i < els.length; i++) {
+      try {
+        var u = JSON.parse(els[i].getAttribute('data-care-unit'));
+        if (slugOf(u) === slug) return u;
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  function open(u, updateHash) {
+    current = u;
+    var slug = slugOf(u);
+    $('cuType').textContent = u.typeLabel || 'Care Unit';
+    $('cuLoc').textContent = [u.area, u.district].filter(Boolean).join(' · ') || 'West Bengal';
+    $('cuTitle').textContent = u.name || 'Care Unit';
+    $('cuMonogram').textContent = (u.name || 'HF').split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase();
+    var img = $('cuBannerImg');
+    if (u.image) { img.src = u.image; img.alt = u.name + ' photo'; img.hidden = false; $('cuMonogram').hidden = true; }
+    else { img.hidden = true; $('cuMonogram').hidden = false; }
+    var logoWrap = $('cuLogoWrap');
+    if (u.logo) { $('cuLogo').src = u.logo; $('cuLogo').alt = u.name + ' logo'; logoWrap.hidden = false; }
+    else logoWrap.hidden = true;
+
+    var flags = '';
+    if (u.isEmergency24x7) flags += '<span class="cu-flag">24×7 Emergency</span>';
+    if (u.empanelledSince) flags += '<span class="cu-flag cu-flag--gold">Empanelled since ' + esc(String(u.empanelledSince).slice(0, 4)) + '</span>';
+    $('cuFlags').innerHTML = flags;
+
+    var benefit = $('cuBenefit');
+    if (u.benefits || u.concession) {
+      benefit.hidden = false;
+      $('cuBenefitText').textContent = u.benefits || 'Special HF member benefit available';
+      $('cuConcession').textContent = u.concession || '';
+      $('cuConcession').hidden = !u.concession;
+    } else benefit.hidden = true;
+
+    function chips(el, list) {
+      if (list && list.length) { el.hidden = false; el.querySelector('.cu-chip-row').innerHTML = list.map(function (x) { return '<span class="cu-chip">' + esc(x) + '</span>'; }).join(''); }
+      else el.hidden = true;
+    }
+    chips($('cuSpecialties'), u.specialties);
+    chips($('cuFacilities'), u.facilities);
+
+    var meta = [];
+    if (u.address) meta.push(['Address', u.address]);
+    if (u.timings) meta.push(['Visiting Hours', u.timings]);
+    if (u.showPhone && u.phone) meta.push(['Reception', u.phone]);
+    if (u.website) meta.push(['Website', u.website]);
+    $('cuMetaGrid').innerHTML = meta.map(function (m) {
+      var val = esc(m[1]);
+      if (m[0] === 'Website') val = '<a href="' + esc(u.website) + '" target="_blank" rel="noopener" style="color:var(--emerald-700)">' + val + '</a>';
+      return '<div class="cu-meta-item"><small>' + esc(m[0]) + '</small><strong>' + val + '</strong></div>';
+    }).join('');
+    $('cuMetaGrid').hidden = !meta.length;
+
+    var desc = $('cuDesc');
+    if (u.description) { desc.textContent = u.description; desc.hidden = false; } else desc.hidden = true;
+
+    var call = $('cuCall');
+    if (u.showPhone && u.phone) { call.href = telHref(u.phone); call.querySelector('span').textContent = 'Call ' + u.phone; call.hidden = false; }
+    else call.hidden = true;
+    $('cuMaps').href = u.mapsUrl || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(u.name + ' ' + (u.address || u.district || '')));
+
+    var waTarget = (u.showPhone && u.whatsapp) ? String(u.whatsapp).replace(/[^0-9]/g, '') : whatsappNumber;
+    $('cuWhatsapp').href = 'https://wa.me/' + waTarget + '?text=' + encodeURIComponent('Hello Humanity Foundation, I need priority admission at ' + u.name + '.');
+
+    var full = $('cuFullPage');
+    if (seoSlugs.indexOf(slug) !== -1) { full.href = '/care-network/' + encodeURIComponent(slug) + '/'; full.hidden = false; }
+    else full.hidden = true;
+
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    sheet.scrollTop = 0;
+    sheet.focus();
+    if (updateHash !== false && location.hash !== '#unit/' + slug) history.replaceState(null, '', '#unit/' + slug);
+  }
+
+  function close() {
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    if (location.hash.indexOf('#unit/') === 0) history.replaceState(null, '', location.pathname + location.search);
+  }
+
+  document.addEventListener('click', function (e) {
+    var trigger = e.target.closest('[data-care-unit-trigger]');
+    if (trigger) {
+      var raw = trigger.getAttribute('data-care-unit') || (trigger.closest('[data-care-unit]') && trigger.closest('[data-care-unit]').getAttribute('data-care-unit'));
+      if (raw) {
+        e.preventDefault();
+        try { open(JSON.parse(raw), true); } catch (err) {}
+        return;
+      }
+    }
+    if (e.target.closest('[data-cu-close]')) { e.preventDefault(); close(); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) close(); });
+  $('cuShare').addEventListener('click', function () {
+    var link = location.origin + (seoSlugs.indexOf(slugOf(current)) !== -1 ? '/care-network/' + slugOf(current) + '/' : '/care-network/#unit/' + slugOf(current));
+    var btn = $('cuShare');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(function () { btn.querySelector('span').textContent = 'Copied!'; setTimeout(function () { btn.querySelector('span').textContent = 'Share'; }, 1800); });
+    } else { prompt('Copy this link:', link); }
+  });
+
+  function fromHash() {
+    if (location.hash.indexOf('#unit/') === 0) {
+      var u = findUnitBySlug(decodeURIComponent(location.hash.slice(6)));
+      if (u) open(u, false);
+    }
+  }
+  window.addEventListener('hashchange', fromHash);
+  setTimeout(fromHash, 600);
+})();
+</script>

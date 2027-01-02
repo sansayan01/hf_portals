@@ -97,7 +97,8 @@ class CareNetworkController extends Controller
         $this->assertFeaturedLimit($validated['is_featured']);
         $validated['created_by'] = auth()->id();
         $validated['updated_by'] = auth()->id();
-        $validated['image_path'] = $this->storeImage($request);
+        $validated['image_path'] = $this->storeImage($request, 'image');
+        $validated['logo_path'] = $this->storeImage($request, 'logo');
 
         $unit = CareNetworkUnit::create($validated);
 
@@ -124,19 +125,17 @@ class CareNetworkController extends Controller
         $this->assertFeaturedLimit($validated['is_featured'], $careNetwork->id);
         $validated['updated_by'] = auth()->id();
 
-        $newImage = $this->storeImage($request);
-        if ($newImage) {
-            if ($request->boolean('remove_image') || $careNetwork->image_path) {
-                if ($careNetwork->image_path) {
-                    Storage::disk('public')->delete($careNetwork->image_path);
+        foreach (['image' => 'image_path', 'logo' => 'logo_path'] as $field => $column) {
+            $newFile = $this->storeImage($request, $field);
+            if ($newFile) {
+                if ($careNetwork->{$column}) {
+                    Storage::disk('public')->delete($careNetwork->{$column});
                 }
+                $validated[$column] = $newFile;
+            } elseif ($request->boolean('remove_' . $field) && $careNetwork->{$column}) {
+                Storage::disk('public')->delete($careNetwork->{$column});
+                $validated[$column] = null;
             }
-            $validated['image_path'] = $newImage;
-        } elseif ($request->boolean('remove_image')) {
-            if ($careNetwork->image_path) {
-                Storage::disk('public')->delete($careNetwork->image_path);
-            }
-            $validated['image_path'] = null;
         }
 
         $careNetwork->update($validated);
@@ -237,13 +236,29 @@ class CareNetworkController extends Controller
             'address' => 'nullable|string|max:500',
             'phone' => 'nullable|string|max:30',
             'phone_alt' => 'nullable|string|max:30',
-            'description' => 'nullable|string|max:1000',
+            'whatsapp' => 'nullable|string|max:30',
+            'description' => 'nullable|string|max:1500',
             'benefits' => 'nullable|string|max:255',
+            'concession' => 'nullable|string|max:255',
+            'timings' => 'nullable|string|max:255',
+            'website' => 'nullable|string|max:255',
+            'maps_url' => 'nullable|string|max:500',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
+            'empanelled_since' => 'nullable|date',
+            'specialties' => 'nullable|array',
+            'specialties.*' => 'string|max:60',
+            'facilities' => 'nullable|array',
+            'facilities.*' => 'string|max:60',
             'sort_order' => 'nullable|integer|min:0|max:9999',
             'image' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:4096',
+            'logo' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:2048',
         ]);
 
+        $data['specialties'] = array_values(array_filter($data['specialties'] ?? []));
+        $data['facilities'] = array_values(array_filter($data['facilities'] ?? []));
         $data['show_phone'] = $request->boolean('show_phone');
+        $data['is_emergency_24x7'] = $request->boolean('is_emergency_24x7');
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_active'] = $request->boolean('is_active');
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
@@ -251,12 +266,12 @@ class CareNetworkController extends Controller
         return $data;
     }
 
-    private function storeImage(Request $request): ?string
+    private function storeImage(Request $request, string $field = 'image'): ?string
     {
-        if (!$request->hasFile('image')) {
+        if (!$request->hasFile($field)) {
             return null;
         }
-        return $request->file('image')->store('care_network', 'public');
+        return $request->file($field)->store('care_network', 'public');
     }
 
     private function knownDistricts()

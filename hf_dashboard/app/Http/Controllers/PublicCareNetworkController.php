@@ -31,6 +31,7 @@ class PublicCareNetworkController extends Controller
             $mapped = $units->map(function (CareNetworkUnit $u) {
                 return [
                     'id' => $u->id,
+                    'slug' => $u->slug,
                     'name' => $u->name,
                     'type' => $u->type,
                     'typeLabel' => $u->type_label,
@@ -39,10 +40,22 @@ class PublicCareNetworkController extends Controller
                     'address' => $u->address,
                     'phone' => $u->show_phone ? $u->phone : null,
                     'phoneAlt' => $u->show_phone ? $u->phone_alt : null,
+                    'whatsapp' => $u->show_phone ? $u->whatsapp : null,
                     'showPhone' => (bool) $u->show_phone,
                     'image' => $u->image_url,
+                    'logo' => $u->logo_url,
                     'description' => $u->description,
                     'benefits' => $u->benefits,
+                    'concession' => $u->concession,
+                    'specialties' => $u->specialties ?? [],
+                    'facilities' => $u->facilities ?? [],
+                    'timings' => $u->timings,
+                    'isEmergency24x7' => (bool) $u->is_emergency_24x7,
+                    'website' => $u->website,
+                    'mapsUrl' => $u->maps_url,
+                    'latitude' => $u->latitude,
+                    'longitude' => $u->longitude,
+                    'empanelledSince' => $u->empanelled_since?->format('Y-m-d'),
                     'featured' => (bool) $u->is_featured,
                 ];
             });

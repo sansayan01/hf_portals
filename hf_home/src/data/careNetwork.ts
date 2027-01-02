@@ -3,15 +3,16 @@
  * HF Care Network — empanelled hospitals, nursing homes & care units.
  *
  * Managed from the dashboard admin panel (CareNetworkController).
- * The website fetches the live directory at build time from the
- * dashboard public API and falls back to a small curated snapshot
- * when the API is unreachable, so the section never renders blank.
+ * The website fetches the live directory from the dashboard public API
+ * and falls back to a curated snapshot when the API is unreachable,
+ * so the section never renders blank.
  */
 
 export type CareUnitType = 'hospital' | 'nursing_home' | 'diagnostic' | 'pharmacy';
 
 export interface CareUnit {
   id?: number | string;
+  slug?: string;
   name: string;
   type: CareUnitType;
   typeLabel: string;
@@ -20,39 +21,66 @@ export interface CareUnit {
   address: string | null;
   phone: string | null;
   phoneAlt: string | null;
+  whatsapp?: string | null;
   showPhone: boolean;
   image: string | null;
+  logo?: string | null;
   description: string | null;
   benefits: string | null;
+  concession?: string | null;
+  specialties?: string[];
+  facilities?: string[];
+  timings?: string | null;
+  isEmergency24x7?: boolean;
+  website?: string | null;
+  mapsUrl?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  empanelledSince?: string | null;
   featured: boolean;
 }
 
-/* Fallback snapshot — shown only if the dashboard API is unreachable
-   at build time. Replace with the live feed once units are added in
-   the dashboard panel. */
+/** Deterministic slug for links & deep links — matches the dashboard API slug. */
+export function careUnitSlug(u: Pick<CareUnit, 'name' | 'id' | 'slug'>): string {
+  if (u.slug) return u.slug;
+  const base = (u.name || 'care-unit')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'care-unit';
+  return `${base}-${u.id ?? 0}`;
+}
+
 const FALLBACK_UNITS: CareUnit[] = [
   {
+    id: 0,
+    slug: 'hf-care-network-hospitals-0',
     name: 'HF Care Network Hospitals',
     type: 'hospital',
     typeLabel: 'Hospital',
     district: 'Kolkata',
     area: 'Dumdum',
     address: 'Nagerbazar, Dumdum, Kolkata 700028',
-    phone: '+91 97355 63157',
+    phone: '033 4640 6586',
     phoneAlt: null,
     showPhone: true,
     image: null,
     description:
-      'Our empanelled hospital & nursing-home network is being onboarded. HF Premium Members will receive priority admission, OT assistance and special care at every care-network unit.',
+      'Our empanelled hospital & nursing-home network is being onboarded. HF Premium Members receive priority admission, OT assistance and special care at every care-network unit.',
     benefits: 'Priority admission · OT assistance · Member concession',
+    concession: 'Special HF member concession as applicable at each unit',
+    specialties: ['General Medicine', 'Emergency & Trauma'],
+    facilities: ['24×7 Emergency', 'In-house Pharmacy'],
+    timings: 'Mon–Sat · 10:00 AM – 6:00 PM (HF Office)',
     featured: true,
   },
 ];
 
 export const CARE_NETWORK_API_URL = 'https://dashboard.hforg.in/api/public/care-network';
+export const CARE_NETWORK_LEAD_API_URL = 'https://dashboard.hforg.in/api/public/care-network/lead';
 
 interface ApiCareUnit {
   id: number;
+  slug?: string;
   name: string;
   type: CareUnitType;
   typeLabel: string;
@@ -61,16 +89,29 @@ interface ApiCareUnit {
   address: string | null;
   phone: string | null;
   phoneAlt: string | null;
+  whatsapp?: string | null;
   showPhone: boolean;
   image: string | null;
+  logo?: string | null;
   description: string | null;
   benefits: string | null;
+  concession?: string | null;
+  specialties?: string[];
+  facilities?: string[];
+  timings?: string | null;
+  isEmergency24x7?: boolean;
+  website?: string | null;
+  mapsUrl?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  empanelledSince?: string | null;
   featured: boolean;
 }
 
 function toCareUnit(u: ApiCareUnit): CareUnit {
   return {
     id: u.id,
+    slug: u.slug || careUnitSlug({ name: u.name, id: u.id }),
     name: String(u.name ?? '').trim(),
     type: u.type,
     typeLabel: u.typeLabel || 'Care Unit',
@@ -79,10 +120,22 @@ function toCareUnit(u: ApiCareUnit): CareUnit {
     address: u.address,
     phone: u.phone,
     phoneAlt: u.phoneAlt,
+    whatsapp: u.whatsapp,
     showPhone: !!u.showPhone,
     image: u.image,
+    logo: u.logo,
     description: u.description,
     benefits: u.benefits,
+    concession: u.concession,
+    specialties: Array.isArray(u.specialties) ? u.specialties : [],
+    facilities: Array.isArray(u.facilities) ? u.facilities : [],
+    timings: u.timings,
+    isEmergency24x7: !!u.isEmergency24x7,
+    website: u.website,
+    mapsUrl: u.mapsUrl,
+    latitude: u.latitude,
+    longitude: u.longitude,
+    empanelledSince: u.empanelledSince,
     featured: !!u.featured,
   };
 }
@@ -124,9 +177,6 @@ export const careDistricts: string[] = loaded.districts;
 
 /** True when data came from the live dashboard feed. */
 export const careNetworkIsLive: boolean = loaded.isLive;
-
-/** Public empanelment form endpoint (creates a lead in the dashboard inbox). */
-export const CARE_NETWORK_LEAD_API_URL = 'https://dashboard.hforg.in/api/public/care-network/lead';
 
 export interface CarePartnerLead {
   hospital_name: string;

@@ -10,6 +10,13 @@ export const site = {
   email: 'info@hforg.in',
   phones: ['+91 97355 63157', '033 4640 6586'],
   phoneLinks: ['+919735563157', '+913346406586'],
+  /** Official landline & office hours — prioritised across Care Network & SEO. */
+  officePhone: '033 4640 6586',
+  officePhoneLink: '+913346406586',
+  officeHours: 'Monday – Saturday · 10:00 AM – 6:00 PM · Sunday Off',
+  officeHoursShort: 'Mon–Sat · 10 AM – 6 PM · Sunday Off',
+  /** Used only for WhatsApp buttons (never displayed as visible text). */
+  whatsappNumber: '919735563157',
   address: {
     line1: 'A2, 1st Floor, Shima Apartment, 1 K.N. Sen Road',
     line2: 'Nagerbazar, Dumdum, Kolkata 700028, West Bengal, India',

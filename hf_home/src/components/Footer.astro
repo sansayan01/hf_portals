@@ -75,9 +75,8 @@ const workLinks = [
           <li>
             <span class="fi"><Icon name="phone" size={15} /></span>
             <span>
-              {site.phones.map((p, i) => (
-                <a href={`tel:${site.phoneLinks[i]}`}>{p}</a>
-              ))}
+              <a href={`tel:${site.officePhoneLink}`}><strong>{site.officePhone}</strong></a>
+              <a href={`tel:${site.phoneLinks[0]}`}>{site.phones[0]}</a>
             </span>
           </li>
           <li>

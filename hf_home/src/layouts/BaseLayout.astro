@@ -38,7 +38,7 @@ const jsonLd = {
   url: 'https://hforg.in',
   logo: 'https://hforg.in/images/logo-badge.webp',
   email: site.email,
-  telephone: site.phones[0],
+  telephone: site.officePhone,
   foundingDate: '2024-09-24',
   areaServed: [
     { '@type': 'City', name: 'Kolkata' },
@@ -54,8 +54,15 @@ const jsonLd = {
   contactPoint: {
     '@type': 'ContactPoint',
     contactType: 'customer service',
-    telephone: site.phones[0],
+    telephone: site.officePhone,
     email: site.email,
+    availableLanguage: ['en', 'bn'],
+    hoursAvailable: {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+      opens: '10:00',
+      closes: '18:00',
+    },
   },
   address: {
     '@type': 'PostalAddress',

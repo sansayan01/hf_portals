@@ -1,0 +1,265 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import CareUnitModal from '../../components/CareUnitModal.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../data/site';
+import { careUnits, careNetworkIsLive, careUnitSlug, type CareUnit } from '../../data/careNetwork';
+
+export function getStaticPaths() {
+  if (!careNetworkIsLive) return [];
+  return careUnits.map((unit) => ({
+    params: { slug: careUnitSlug(unit) },
+    props: { unit },
+  }));
+}
+
+interface Props {
+  unit: CareUnit;
+}
+const { unit } = Astro.props;
+const slug = careUnitSlug(unit);
+const waTarget = (unit.showPhone && unit.whatsapp) ? unit.whatsapp.replace(/[^0-9]/g, '') : site.whatsappNumber;
+const waHref = `https://wa.me/${waTarget}?text=${encodeURIComponent('Hello Humanity Foundation, I need priority admission at ' + unit.name + '.')}`;
+const mapsQuery = encodeURIComponent([unit.name, unit.address, unit.area, unit.district].filter(Boolean).join(', '));
+const related = careUnits.filter((u) => careUnitSlug(u) !== slug && (u.district === unit.district || u.featured)).slice(0, 3);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': unit.type === 'nursing_home' ? 'NursingHome' : 'MedicalOrganization',
+  name: unit.name,
+  url: `https://hforg.in/care-network/${slug}/`,
+  ...(unit.image ? { image: unit.image } : {}),
+  ...(unit.logo ? { logo: unit.logo } : {}),
+  ...(unit.description ? { description: unit.description } : {}),
+  ...(unit.website ? { sameAs: [unit.website] } : {}),
+  ...(unit.empanelledSince ? { foundingDate: unit.empanelledSince } : {}),
+  ...(unit.latitude && unit.longitude ? { geo: { '@type': 'GeoCoordinates', latitude: unit.latitude, longitude: unit.longitude } } : {}),
+  ...(unit.showPhone && unit.phone ? { telephone: unit.phone } : {}),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: unit.address || undefined,
+    addressLocality: unit.area || undefined,
+    addressRegion: unit.district || 'West Bengal',
+    addressCountry: 'IN',
+  },
+  isPartOf: {
+    '@type': 'ItemList',
+    name: 'HF Care Network — Empanelled Hospitals & Nursing Homes',
+    url: 'https://hforg.in/care-network/',
+  },
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'HF Care Network office desk — priority admission',
+    telephone: site.officePhone,
+    email: site.email,
+    hoursAvailable: {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+      opens: '10:00',
+      closes: '18:00',
+    },
+  },
+};
+---
+
+<BaseLayout
+  title={`${unit.name} — HF Care Network | ${unit.typeLabel} in ${unit.district ?? 'West Bengal'}`}
+  description={`${unit.name} is an empanelled ${unit.typeLabel.toLowerCase()} in the HF Care Network${unit.area ? ' at ' + unit.area : ''}${unit.district ? ', ' + unit.district : ''}. ${unit.benefits || 'HF Premium Card holders receive priority admission, OT assistance and member care.'} Call our office at ${site.officePhone} (Mon–Sat, 10 AM – 6 PM).`}
+  image={unit.image || undefined}
+>
+  <PageHero
+    eyebrow={`HF Care Network · ${unit.typeLabel}`}
+    title={unit.name}
+    accent=""
+    lead={unit.benefits || 'An empanelled care unit in the Humanity Foundation Care Network, serving HF Premium Card holders.'}
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'HF Care Network', href: '/care-network/' }, { label: unit.name }]}
+  />
+
+  <section class="section cu-page">
+    <div class="container">
+      <div class="cu-officebar">
+        <span><span class="cu-dot"></span> HF CARE NETWORK DESK</span>
+        <a href={`tel:${site.officePhoneLink}`}><Icon name="phone" size={16} /> {site.officePhone}</a>
+        <small>{site.officeHours}</small>
+      </div>
+
+      <div class="cu-layout">
+        <div class="cu-main">
+          <div class="cu-hero-photo">
+            {unit.image ? (
+              <img src={unit.image} alt={`${unit.name} photo`} width="1200" height="600" />
+            ) : (
+              <div class="cu-hero-mono">{(unit.name || 'HF').split(/\s+/).slice(0, 2).map((w) => w.charAt(0)).join('').toUpperCase()}</div>
+            )}
+            <span class="cu-badge-type">{unit.typeLabel}</span>
+            <span class="cu-badge-verified"><Icon name="badge" size={13} /> Verified &amp; Empanelled</span>
+            {unit.logo && <img class="cu-hero-logo" src={unit.logo} alt={`${unit.name} logo`} />}
+          </div>
+
+          <div class="cu-card-body">
+            <p class="cu-location"><Icon name="pin" size={15} /> {[unit.area, unit.district, 'West Bengal'].filter(Boolean).join(' · ')}</p>
+            <h2>{unit.name}</h2>
+            <div class="cu-flags">
+              {unit.isEmergency24x7 && <span class="cu-flag">24×7 Emergency &amp; Trauma</span>}
+              {unit.empanelledSince && <span class="cu-flag cu-flag--gold">Empanelled since {unit.empanelledSince}</span>}
+            </div>
+
+            {(unit.benefits || unit.concession) && (
+              <div class="cu-benefit-box">
+                <span>HF MEMBER BENEFIT</span>
+                <strong>{unit.benefits || 'Priority care & member concession for HF Premium Card holders'}</strong>
+                {unit.concession && <p>{unit.concession}</p>}
+              </div>
+            )}
+
+            {unit.description && <p class="cu-description">{unit.description}</p>}
+
+            {unit.specialties && unit.specialties.length > 0 && (
+              <div class="cu-group">
+                <h3>Specialties &amp; Services</h3>
+                <div class="cu-tags">{unit.specialties.map((s) => <span>{s}</span>)}</div>
+              </div>
+            )}
+            {unit.facilities && unit.facilities.length > 0 && (
+              <div class="cu-group">
+                <h3>Facilities</h3>
+                <div class="cu-tags cu-tags--fac">{unit.facilities.map((s) => <span><Icon name="check" size={13} /> {s}</span>)}</div>
+              </div>
+            )}
+
+            <div class="cu-info-grid">
+              {unit.address && <div><small>Address</small><strong>{unit.address}</strong></div>}
+              {unit.timings && <div><small>Visiting Hours</small><strong>{unit.timings}</strong></div>}
+              {unit.showPhone && unit.phone && <div><small>Reception</small><strong><a href={`tel:${unit.phone.replace(/[^+\d]/g, '')}`}>{unit.phone}</a></strong></div>}
+              {unit.website && <div><small>Website</small><strong><a href={unit.website} target="_blank" rel="noopener">{unit.website.replace(/^https?:\/\//, '')} ↗</a></strong></div>}
+            </div>
+
+            <div class="cu-cta-row">
+              {unit.showPhone && unit.phone && <a class="cu-btn-primary" href={`tel:${unit.phone.replace(/[^+\d]/g, '')}`}><Icon name="phone" size={16} /> Call {unit.phone}</a>}
+              <a class="cu-btn-emerald" href={waHref} target="_blank" rel="noopener">Priority request on WhatsApp</a>
+              <a class="cu-btn-ghost" href={unit.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`} target="_blank" rel="noopener"><Icon name="pin" size={16} /> Get Directions</a>
+            </div>
+
+            <div class="cu-map">
+              <iframe
+                title={`Map showing ${unit.name}`}
+                src={`https://maps.google.com/maps?q=${mapsQuery}&t=&z=14&ie=UTF8&iwloc=&output=embed`}
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              ></iframe>
+            </div>
+          </div>
+        </div>
+
+        <aside class="cu-side">
+          <div class="cu-side-card cu-side-card--office">
+            <span class="cu-side-kicker">PRIORITY ADMISSION DESK</span>
+            <h3>Need help with admission?</h3>
+            <p>Call our office during working hours — we coordinate directly with this empanelled care unit.</p>
+            <a href={`tel:${site.officePhoneLink}`} class="cu-side-phone"><Icon name="phone" size={17} /> {site.officePhone}</a>
+            <p class="cu-side-hours">{site.officeHours}</p>
+            <a href={waHref} target="_blank" rel="noopener" class="cu-side-btn">WhatsApp HF →</a>
+          </div>
+          <div class="cu-side-card">
+            <span class="cu-side-kicker">HOW TO AVAIL</span>
+            <ol>
+              <li><b>Show your HF Premium Card</b> at reception / OPD desk.</li>
+              <li><b>Verification in seconds</b> by the empanelled unit.</li>
+              <li><b>Priority care &amp; concession</b> as applicable at this unit.</li>
+            </ol>
+          </div>
+          {related.length > 0 && (
+            <div class="cu-side-card">
+              <span class="cu-side-kicker">MORE IN THE NETWORK</span>
+              <div class="cu-related">
+                {related.map((r) => (
+                  <a href={`/care-network/${careUnitSlug(r)}/`} data-care-unit={JSON.stringify(r)} data-care-unit-trigger>
+                    <strong>{r.name}</strong>
+                    <small>{[r.area, r.district].filter(Boolean).join(' · ') || r.typeLabel}</small>
+                  </a>
+                ))}
+              </div>
+              <a href="/care-network/" class="cu-side-btn">View all care units →</a>
+            </div>
+          )}
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <CareUnitModal />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</BaseLayout>
+
+<style>
+  .cu-page { background: linear-gradient(180deg, #fffdf7, #fbfaf6); }
+  .cu-officebar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px;
+    padding: 12px 20px; margin-bottom: 28px; border-radius: 999px;
+    background: linear-gradient(120deg, #0a0f24, #111a44 60%, #07493a 130%);
+    color: #f4f0e7; border: 1px solid rgba(240,190,88,0.35);
+  }
+  .cu-officebar > span { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; display: inline-flex; align-items: center; gap: 8px; }
+  .cu-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
+  .cu-officebar a { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; color: var(--gold-400); text-decoration: none; }
+  .cu-officebar small { font-size: 0.76rem; font-weight: 800; color: #b7f5d8; background: rgba(23,160,116,0.24); border: 1px solid rgba(167,243,208,0.35); padding: 5px 12px; border-radius: 999px; }
+
+  .cu-layout { display: grid; grid-template-columns: 1.55fr 0.85fr; gap: clamp(20px, 3vw, 36px); align-items: start; }
+  .cu-main { background: #fff; border: 1px solid var(--line); border-radius: 26px; overflow: hidden; box-shadow: 0 18px 44px -28px rgba(11,14,26,0.22); }
+  .cu-hero-photo { position: relative; height: clamp(220px, 30vw, 330px); background: linear-gradient(135deg, #0a0f24, #111a44 55%, #07493a 130%); display: grid; place-items: center; overflow: hidden; }
+  .cu-hero-photo > img:not(.cu-hero-logo) { width: 100%; height: 100%; object-fit: cover; }
+  .cu-hero-mono { font-family: var(--font-display); font-size: 6rem; font-weight: 800; color: rgba(240,190,88,0.2); letter-spacing: -0.06em; }
+  .cu-badge-type, .cu-badge-verified { position: absolute; top: 16px; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; padding: 6px 12px; border-radius: 999px; }
+  .cu-badge-type { left: 18px; color: #0a0f24; background: linear-gradient(120deg, var(--gold-400), var(--gold-500)); }
+  .cu-badge-verified { right: 18px; display: inline-flex; align-items: center; gap: 5px; color: #b7f5d8; background: rgba(15,123,92,0.78); border: 1px solid rgba(167,243,208,0.45); }
+  .cu-hero-logo { position: absolute; bottom: -24px; left: 24px; width: 72px; height: 72px; border-radius: 18px; object-fit: contain; background: #fff; border: 3px solid #fff; box-shadow: 0 10px 24px -10px rgba(0,0,0,0.35); z-index: 2; }
+  .cu-card-body { padding: clamp(22px, 3vw, 36px); }
+  .cu-location { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 800; color: var(--emerald-700); }
+  .cu-card-body h2 { font-family: var(--font-display); font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-top: 8px; color: var(--ink); }
+  .cu-flags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+  .cu-flag { font-size: 0.74rem; font-weight: 800; padding: 5px 11px; border-radius: 999px; background: var(--emerald-100); color: var(--emerald-800); }
+  .cu-flag--gold { background: var(--gold-100); color: #7a5a12; }
+  .cu-benefit-box { margin-top: 20px; padding: 17px 20px; border-radius: 16px; background: linear-gradient(120deg, #fff8e8, #fdf4de); border: 1px solid rgba(181,126,23,0.28); }
+  .cu-benefit-box span { display: block; font-family: var(--font-mono); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.14em; color: var(--gold-600); }
+  .cu-benefit-box strong { display: block; margin-top: 5px; font-size: 1rem; color: var(--ink); }
+  .cu-benefit-box p { margin-top: 5px; font-size: 0.87rem; color: var(--ink-soft); }
+  .cu-description { margin-top: 18px; font-size: 0.94rem; line-height: 1.75; color: var(--ink-soft); }
+  .cu-group { margin-top: 22px; }
+  .cu-group h3 { font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 9px; }
+  .cu-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+  .cu-tags span { display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: var(--emerald-100); color: var(--emerald-800); }
+  .cu-tags--fac span { background: #f1f5f9; color: var(--ink-soft); border: 1px solid var(--line); }
+  .cu-info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 24px; }
+  .cu-info-grid > div { padding: 12px 14px; border-radius: 13px; background: #f8fafc; border: 1px solid var(--line); }
+  .cu-info-grid small { display: block; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .cu-info-grid strong { display: block; margin-top: 4px; font-size: 0.87rem; color: var(--ink); line-height: 1.45; }
+  .cu-info-grid a { color: var(--emerald-700); text-decoration: none; }
+  .cu-cta-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
+  .cu-btn-primary, .cu-btn-emerald, .cu-btn-ghost { display: inline-flex; align-items: center; gap: 7px; padding: 11px 18px; border-radius: 999px; font-weight: 800; font-size: 0.86rem; text-decoration: none; }
+  .cu-btn-primary { background: linear-gradient(120deg, var(--gold-400), var(--gold-500)); color: #0a0f24; }
+  .cu-btn-emerald { background: var(--emerald-100); color: var(--emerald-800); border: 1px solid rgba(15,123,92,0.28); }
+  .cu-btn-ghost { background: #fff; color: var(--emerald-800); border: 1px solid var(--line-strong); }
+  .cu-map { margin-top: 24px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); height: 260px; }
+  .cu-map iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+  .cu-side { display: grid; gap: 16px; }
+  .cu-side-card { padding: 22px; border-radius: 22px; background: #fff; border: 1px solid var(--line); }
+  .cu-side-card--office { background: linear-gradient(135deg, #080d21, #111a44 60%, #07493a 130%); color: #f4f0e7; border-color: rgba(240,190,88,0.3); }
+  .cu-side-kicker { font-family: var(--font-mono); font-size: 0.64rem; font-weight: 700; letter-spacing: 0.14em; color: var(--gold-600); }
+  .cu-side-card--office .cu-side-kicker { color: var(--gold-400); }
+  .cu-side-card h3 { font-family: var(--font-display); font-size: 1.2rem; font-weight: 800; margin-top: 8px; }
+  .cu-side-card p { margin-top: 8px; font-size: 0.85rem; line-height: 1.65; color: var(--muted); }
+  .cu-side-card--office p { color: rgba(244,240,231,0.75); }
+  .cu-side-phone { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font-family: var(--font-display); font-size: 1.2rem; font-weight: 800; color: var(--gold-400); text-decoration: none; }
+  .cu-side-hours { font-size: 0.76rem !important; font-weight: 800; color: #b7f5d8 !important; }
+  .cu-side-btn { display: inline-block; margin-top: 14px; padding: 10px 16px; border-radius: 999px; background: linear-gradient(120deg, var(--gold-400), var(--gold-500)); color: #0a0f24; font-size: 0.82rem; font-weight: 800; text-decoration: none; }
+  .cu-side-card ol { margin: 12px 0 0; padding-left: 18px; display: grid; gap: 9px; font-size: 0.86rem; line-height: 1.55; color: var(--ink-soft); }
+  .cu-related { display: grid; gap: 8px; margin-top: 12px; }
+  .cu-related a { display: flex; flex-direction: column; padding: 10px 12px; border-radius: 12px; background: #f8fafc; text-decoration: none; color: var(--ink); border: 1px solid var(--line); }
+  .cu-related a:hover { border-color: var(--emerald-500); }
+  .cu-related strong { font-size: 0.88rem; }
+  .cu-related small { font-size: 0.75rem; color: var(--muted); }
+
+  @media (max-width: 960px) { .cu-layout { grid-template-columns: 1fr; } .cu-officebar { border-radius: 20px; } }
+</style>
