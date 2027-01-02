@@ -1,6 +1,8 @@
 ---
 import Icon from './Icon.astro';
 import CareUnitModal from './CareUnitModal.astro';
+import CareUnitCard from './CareUnitCard.astro';
+import '../styles/care-passport.css';
 import { site } from '../data/site';
 import {
   featuredCareUnits,
@@ -11,8 +13,11 @@ import {
   CARE_NETWORK_API_URL,
   type CareUnit,
 } from '../data/careNetwork';
+import { careJoinCardHtml, homeBentoJoinMode } from '../scripts/careCard';
 
 const featured = featuredCareUnits.length ? featuredCareUnits : careUnits.slice(0, 6);
+const showcase = featured.slice(0, 5);
+const joinMode = homeBentoJoinMode(showcase.length);
 const totalLive = careUnits.length;
 const totalDistricts = Math.max(careDistricts.length, totalLive ? 1 : 0);
 const seoSlugs = new Set(careUnits.map((u) => careUnitSlug(u)));
@@ -39,6 +44,16 @@ const jsonLd = careNetworkIsLive
           url: `https://hforg.in${cardHref(u)}`,
           ...(u.image ? { image: u.image } : {}),
           ...(u.description ? { description: u.description } : {}),
+          ...(u.doctors && u.doctors.length
+            ? {
+                employee: u.doctors.map((d) => ({
+                  '@type': 'Physician',
+                  name: d.name,
+                  ...(d.specialty ? { medicalSpecialty: d.specialty } : {}),
+                  ...(d.designation ? { jobTitle: d.designation } : {}),
+                })),
+              }
+            : {}),
           address: {
             '@type': 'PostalAddress',
             streetAddress: u.address || undefined,
@@ -155,47 +170,11 @@ const jsonLd = careNetworkIsLive
       <a href="/care-network" class="cn-link">View full directory <Icon name="arrow-right" size={16} /></a>
     </div>
 
-    <div class="cn-grid" id="cnHomeGrid">
-      {featured.map((u, i) => (
-        <div class="cn-card-slot" data-cn-slot={i}>
-          <a href={cardHref(u)} class="cn-card" data-reveal style={`--d:${i * 80}ms`} data-care-unit={JSON.stringify(u)} data-care-unit-trigger>
-            <span class="cn-glow" aria-hidden="true"></span>
-            <div class="cn-photo">
-              {u.image ? (
-                <img src={u.image} alt={`${u.name} photo`} width="600" height="300" loading="lazy" />
-              ) : (
-                <span class="cn-monogram">{(u.name || 'HF').split(/\s+/).slice(0, 2).map((w) => w.charAt(0)).join('').toUpperCase()}</span>
-              )}
-              <div class="cn-photo-shade"></div>
-              <span class="cn-type">{u.typeLabel}</span>
-              <span class="cn-verified"><Icon name="badge" size={11} /> Empanelled</span>
-              {u.logo && <img class="cn-logo" src={u.logo} alt="" loading="lazy" />}
-            </div>
-            <div class="cn-body">
-              <span class="cn-loc"><Icon name="pin" size={12} /> {[u.area, u.district].filter(Boolean).join(' · ') || 'West Bengal'}</span>
-              <h4>{u.name}</h4>
-              {u.benefits && <p class="cn-benefits">{u.benefits}</p>}
-              {(u.specialties?.length ? u.specialties.slice(0, 2) : u.isEmergency24x7 ? ['24×7 Emergency'] : []).map((tag) => (
-                <span class="cn-tag">{tag}</span>
-              ))}
-              <div class="cn-card-foot">
-                <span class="cn-details-link">View full details <Icon name="arrow-right" size={14} /></span>
-                {u.showPhone && u.phone && (
-                  <span class="cn-quick-call" role="img" aria-label={`Call ${u.phone}`}><Icon name="phone" size={14} /></span>
-                )}
-              </div>
-            </div>
-          </a>
-        </div>
+    <div class="cnp-grid" id="cnHomeGrid" data-count={showcase.length}>
+      {showcase.map((u, i) => (
+        <CareUnitCard unit={u} href={cardHref(u)} flagship={i === 0} delayMs={i * 80} />
       ))}
-      {Array.from({ length: Math.max(0, 3 - featured.length) }).map(() => (
-        <a href="/care-network#partner" class="cn-join-card">
-          <span class="cn-join-icon"><Icon name="plus" size={22} /></span>
-          <h4>More hospitals joining soon</h4>
-          <p>Run a hospital or nursing home? Join the HF Care Network and serve HF members in your district.</p>
-          <span class="cn-join-link">Empanel your hospital →</span>
-        </a>
-      ))}
+      {joinMode && <Fragment set:html={careJoinCardHtml(joinMode)} />}
     </div>
 
     <!-- ═══════════════ FOOT CTA — OFFICE LANDLINE + HOURS ═══════════════ -->
@@ -371,81 +350,13 @@ const jsonLd = careNetworkIsLive
   .cn-stat strong { display: block; font-family: var(--font-display); font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 800; letter-spacing: -0.03em; color: var(--gold-400); }
   .cn-stat span { display: block; margin-top: 5px; font-size: 0.8rem; font-weight: 700; color: rgba(244, 240, 231, 0.65); letter-spacing: 0.04em; }
 
-  /* Featured cards */
+  /* Featured cards — header (card styles live in care-passport.css) */
   .cn-subhead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px; margin-top: clamp(42px, 5vw, 64px); margin-bottom: clamp(20px, 2.4vw, 30px); }
   .cn-kicker { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.16em; color: var(--gold-400); }
   .cn-subhead h3 { font-family: var(--font-display); font-size: clamp(1.3rem, 2.3vw, 1.85rem); font-weight: 800; letter-spacing: -0.03em; color: #fbfaf6; margin-top: 7px; }
   .cn-subhead p { margin-top: 6px; font-size: 0.86rem; color: rgba(244, 240, 231, 0.62); }
   .cn-link { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.85rem; color: var(--gold-400); text-decoration: none; }
   .cn-link:hover { color: #f8dc96; }
-
-  .cn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 1.6vw, 22px); }
-  .cn-card-slot { display: contents; }
-  .cn-card {
-    position: relative; display: flex; flex-direction: column;
-    min-height: 320px; border-radius: 24px; text-decoration: none; color: inherit;
-    background: rgba(255, 255, 255, 0.055);
-    border: 1px solid rgba(240, 190, 88, 0.22);
-    overflow: hidden; isolation: isolate;
-    transition: box-shadow 0.35s ease, border-color 0.35s ease, transform 0.35s ease;
-  }
-  .cn-card:hover, .cn-card:focus-visible {
-    border-color: rgba(240, 190, 88, 0.55);
-    box-shadow: 0 36px 64px -28px rgba(0, 0, 0, 0.6);
-    transform: translateY(-5px);
-  }
-  .cn-glow {
-    position: absolute; inset: 0; z-index: -1;
-    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(240, 190, 88, 0.18), transparent 62%);
-    opacity: 0; transition: opacity 0.4s ease; pointer-events: none;
-  }
-  .cn-card:hover .cn-glow { opacity: 1; }
-
-  .cn-photo { position: relative; height: 152px; flex-shrink: 0; overflow: hidden; background: linear-gradient(135deg, #0e1838, #07493a); display: grid; place-items: center; }
-  .cn-photo > img:not(.cn-logo) { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s ease; }
-  .cn-card:hover .cn-photo > img:not(.cn-logo) { transform: scale(1.06); }
-  .cn-monogram { font-family: var(--font-display); font-size: 3.4rem; font-weight: 800; color: rgba(240, 190, 88, 0.22); letter-spacing: -0.06em; }
-  .cn-photo-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,13,33,0.35), transparent 55%, rgba(8,13,33,0.3)); pointer-events: none; }
-  .cn-photo .cn-type {
-    position: absolute; top: 12px; left: 12px;
-    font-size: 0.62rem; font-weight: 800; letter-spacing: 0.11em; text-transform: uppercase;
-    color: #0a0f24; background: linear-gradient(120deg, var(--gold-400), var(--gold-500));
-    padding: 4px 10px; border-radius: 999px;
-  }
-  .cn-verified {
-    position: absolute; top: 12px; right: 12px;
-    display: inline-flex; align-items: center; gap: 3px;
-    font-size: 0.62rem; font-weight: 800; letter-spacing: 0.04em;
-    color: #b7f5d8; background: rgba(15, 123, 92, 0.7);
-    border: 1px solid rgba(167, 243, 208, 0.4);
-    padding: 4px 9px; border-radius: 999px; backdrop-filter: blur(4px);
-  }
-  .cn-logo {
-    position: absolute; bottom: -16px; left: 16px; width: 44px; height: 44px;
-    border-radius: 12px; object-fit: contain; background: #fff; border: 2px solid #fff;
-    box-shadow: 0 6px 16px -6px rgba(0,0,0,0.4); z-index: 2;
-  }
-  .cn-body { padding: 20px clamp(17px, 2vw, 22px) 18px; flex: 1; display: flex; flex-direction: column; }
-  .cn-loc { display: inline-flex; align-items: center; gap: 5px; font-size: 0.74rem; font-weight: 700; color: rgba(244, 240, 231, 0.65); }
-  .cn-body h4 { font-family: var(--font-display); font-size: clamp(1.06rem, 1.55vw, 1.27rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; color: #fbfaf6; margin-top: 6px; }
-  .cn-benefits { margin-top: 7px; font-size: 0.82rem; font-weight: 700; color: var(--gold-400); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .cn-tag { display: inline-block; margin-top: 9px; margin-right: 5px; font-size: 0.68rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.08); color: rgba(244, 240, 231, 0.82); border: 1px solid rgba(255,255,255,0.14); }
-  .cn-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1); }
-  .cn-details-link { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 800; color: var(--gold-400); }
-  .cn-quick-call { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(23,160,116,0.24); color: #a7f3d0; border: 1px solid rgba(167,243,208,0.3); }
-
-  .cn-join-card {
-    min-height: 320px; border-radius: 24px; text-decoration: none; color: inherit;
-    border: 1px dashed rgba(240, 190, 88, 0.42);
-    background: linear-gradient(150deg, rgba(240, 190, 88, 0.08), rgba(15, 123, 92, 0.1));
-    padding: 26px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 10px;
-    transition: border-color 0.3s ease, transform 0.3s ease;
-  }
-  .cn-join-card:hover { border-color: var(--gold-400); transform: translateY(-3px); }
-  .cn-join-icon { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; background: rgba(240, 190, 88, 0.18); color: var(--gold-400); border: 1px solid rgba(240, 190, 88, 0.35); }
-  .cn-join-card h4 { font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; color: #fbfaf6; }
-  .cn-join-card p { font-size: 0.85rem; line-height: 1.6; color: rgba(244, 240, 231, 0.7); }
-  .cn-join-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 4px; color: var(--gold-400); font-weight: 800; font-size: 0.84rem; }
 
   /* Foot CTA */
   .cn-foot {
@@ -474,93 +385,88 @@ const jsonLd = careNetworkIsLive
   @media (max-width: 1024px) {
     .cn-stage { grid-template-columns: 1fr; }
     .cn-stage-visual { min-height: 380px; }
-    .cn-grid { grid-template-columns: repeat(2, 1fr); }
     .cn-officebar { border-radius: 20px; }
   }
   @media (max-width: 640px) {
-    .cn-grid { grid-template-columns: 1fr; }
     .cn-stats { grid-template-columns: 1fr; }
     .cn-stat + .cn-stat { border-left: none; border-top: 1px solid rgba(240, 190, 88, 0.16); }
     .cn-stage-visual { min-height: 350px; }
   }
 </style>
 
-<script is:inline define:vars={{ apiUrl: CARE_NETWORK_API_URL, officePhone: site.officePhone, officeHoursShort: site.officeHoursShort, whatsappNumber: site.whatsappNumber }}>
-(function () {
+<script>
+  import { CARE_NETWORK_API_URL, normalizeCareUnit, type CareUnit } from '../data/careTypes';
+  import { carePassportCardHtml, careJoinCardHtml, homeBentoJoinMode, resolveCareHref } from '../scripts/careCard';
+
   /* ── Interactive tabs ── */
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-cn-tab]'));
-  tabs.forEach(function (tab) {
-    tab.addEventListener('click', function () {
-      tabs.forEach(function (t) { t.classList.remove('is-active'); t.setAttribute('aria-selected', 'false'); });
+  const tabs = Array.from(document.querySelectorAll<HTMLElement>('[data-cn-tab]'));
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      tabs.forEach((t) => { t.classList.remove('is-active'); t.setAttribute('aria-selected', 'false'); });
       tab.classList.add('is-active');
       tab.setAttribute('aria-selected', 'true');
-      var isMembers = tab.getAttribute('data-cn-tab') === 'members';
-      document.getElementById('cnTabMembers').hidden = !isMembers;
-      document.getElementById('cnTabHospitals').hidden = isMembers;
+      const isMembers = tab.getAttribute('data-cn-tab') === 'members';
+      const membersPanel = document.getElementById('cnTabMembers');
+      const hospitalsPanel = document.getElementById('cnTabHospitals');
+      if (membersPanel) membersPanel.hidden = !isMembers;
+      if (hospitalsPanel) hospitalsPanel.hidden = isMembers;
     });
   });
 
-  /* ── Cursor-follow glow on cards ── */
-  var grid = document.getElementById('cnHomeGrid');
+  /* ── Cursor-follow glow on passport cards ── */
+  const grid = document.getElementById('cnHomeGrid');
   if (grid) {
-    grid.addEventListener('pointermove', function (e) {
-      var card = e.target.closest('.cn-card');
+    grid.addEventListener('pointermove', (e) => {
+      const target = e.target as HTMLElement | null;
+      const card = target?.closest('.cnp-card') as HTMLElement | null;
       if (!card) return;
-      var r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', e.clientX - r.left + 'px');
+      card.style.setProperty('--my', e.clientY - r.top + 'px');
     });
   }
 
-  /* ── Live refresh from dashboard API ── */
-  if (!grid || !apiUrl) return;
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function telHref(p) { return 'tel:' + String(p || '').replace(/[^+\d]/g, ''); }
-  function slugOf(u) { return u.slug || (String(u.name || 'care-unit').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') + '-' + (u.id || 0)); }
-  var staticSlugs = Array.prototype.slice.call(document.querySelectorAll('[data-care-unit]')).map(function (el) {
-    try { return JSON.parse(el.getAttribute('data-care-unit')).slug; } catch (e) { return null; }
-  });
-  function cardHtml(u) {
-    var slug = slugOf(u);
-    var href = staticSlugs.indexOf(slug) !== -1 ? '/care-network/' + encodeURIComponent(slug) + '/' : '/care-network/#unit/' + encodeURIComponent(slug);
-    var photo = u.image
-      ? '<img src="' + esc(u.image) + '" alt="' + esc(u.name) + ' photo" width="600" height="300" loading="lazy" />'
-      : '<span class="cn-monogram">' + esc((u.name || 'HF').split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase()) + '</span>';
-    var name = (u.name || 'HF').split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase();
-    var tags = (u.specialties && u.specialties.length ? u.specialties.slice(0, 2) : (u.isEmergency24x7 ? ['24×7 Emergency'] : []))
-      .map(function (t) { return '<span class="cn-tag">' + esc(t) + '</span>'; }).join('');
-    var call = (u.showPhone && u.phone) ? '<span class="cn-quick-call" role="img" aria-label="Call ' + esc(u.phone) + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>' : '';
-    return '<a href="' + esc(href) + '" class="cn-card" data-care-unit="' + esc(JSON.stringify(u)) + '" data-care-unit-trigger>' +
-      '<span class="cn-glow" aria-hidden="true"></span>' +
-      '<div class="cn-photo">' + photo + '<div class="cn-photo-shade"></div>' +
-      '<span class="cn-type">' + esc(u.typeLabel || 'Care Unit') + '</span>' +
-      '<span class="cn-verified">✓ Empanelled</span>' +
-      (u.logo ? '<img class="cn-logo" src="' + esc(u.logo) + '" alt="" loading="lazy" />' : '') + '</div>' +
-      '<div class="cn-body"><span class="cn-loc">' + esc([u.area, u.district].filter(Boolean).join(' · ') || 'West Bengal') + '</span>' +
-      '<h4>' + esc(u.name) + '</h4>' +
-      (u.benefits ? '<p class="cn-benefits">' + esc(u.benefits) + '</p>' : '') + tags +
-      '<div class="cn-card-foot"><span class="cn-details-link">View full details →</span>' + call + '</div></div></a>';
+  /* ── Live refresh from dashboard API (shared Care Passport renderer) ── */
+  if (grid && CARE_NETWORK_API_URL) {
+    const seoSlugs: string[] = [];
+    document.querySelectorAll('[data-care-unit]').forEach((el) => {
+      try {
+        const parsed = JSON.parse(el.getAttribute('data-care-unit') || '{}');
+        if (parsed && parsed.slug) seoSlugs.push(String(parsed.slug));
+      } catch { /* ignore */ }
+    });
+
+    fetch(CARE_NETWORK_API_URL + '?cb=' + Date.now(), { headers: { Accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { units?: unknown[]; districts?: string[] } | null) => {
+        if (!data || !Array.isArray(data.units) || !data.units.length) return;
+        const units: CareUnit[] = (data.units as any[])
+          .map((u) => normalizeCareUnit(u))
+          .filter((u) => u.name !== '');
+        if (!units.length) return;
+
+        const featuredUnits = units.filter((u) => u.featured).slice(0, 6);
+        const shown = (featuredUnits.length ? featuredUnits : units.slice(0, 6)).slice(0, 5);
+        let html = shown
+          .map((u, i) =>
+            carePassportCardHtml(u, {
+              href: resolveCareHref(u, Array.from(new Set(seoSlugs))),
+              flagship: i === 0,
+              delayMs: i * 70,
+              variant: 'home',
+            }),
+          )
+          .join('');
+        const joinMode = homeBentoJoinMode(shown.length);
+        if (joinMode) html += careJoinCardHtml(joinMode);
+        grid.innerHTML = html;
+        grid.setAttribute('data-count', String(shown.length));
+
+        const totalEl = document.querySelector('[data-cn-total]');
+        const distEl = document.querySelector('[data-cn-districts]');
+        if (totalEl) totalEl.textContent = units.length + '+';
+        if (distEl) distEl.textContent = Math.max((data.districts || []).length, 1) + '+';
+      })
+      .catch(() => { /* keep build-time snapshot */ });
   }
-  function joinCard() {
-    return '<a href="/care-network#partner" class="cn-join-card"><span class="cn-join-icon">+</span>' +
-      '<h4>More hospitals joining soon</h4><p>Run a hospital or nursing home? Join the HF Care Network and serve HF members in your district.</p>' +
-      '<span class="cn-join-link">Empanel your hospital →</span></a>';
-  }
-  fetch(apiUrl + '?cb=' + Date.now(), { headers: { 'Accept': 'application/json' } })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (data) {
-      if (!data || !Array.isArray(data.units) || !data.units.length) return;
-      var featured = data.units.filter(function (u) { return u.featured; }).slice(0, 6);
-      var shown = featured.length ? featured : data.units.slice(0, 6);
-      var html = shown.map(cardHtml).join('');
-      var slots = shown.length < 3 ? 3 : shown.length;
-      for (var i = shown.length; i < slots; i++) html += joinCard();
-      grid.innerHTML = html;
-      var totalEl = document.querySelector('[data-cn-total]');
-      var distEl = document.querySelector('[data-cn-districts]');
-      if (totalEl) totalEl.textContent = data.units.length + '+';
-      if (distEl) distEl.textContent = Math.max((data.districts || []).length, 1) + '+';
-    })
-    .catch(function () { /* keep build-time snapshot */ });
-})();
 </script>

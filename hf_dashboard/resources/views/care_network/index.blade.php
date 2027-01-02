@@ -41,16 +41,26 @@
         </div>
         @if(auth()->user()->hasPermission('care_network.manage'))
             <div class="flex flex-wrap gap-2">
-                <a href="{{ route('care-network.leads') }}" class="cn-btn cn-btn-ghost">
-                    Partner Leads
-                    @php($pendingCareLeads = \App\Models\CareNetworkLead::where('status', 'new')->count())
-                    @if($pendingCareLeads > 0)<span class="bg-amber-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">{{ $pendingCareLeads }}</span>@endif
-                </a>
                 <a href="{{ route('care-network.create') }}" class="cn-btn cn-btn-primary">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
                     Add Hospital / Unit
                 </a>
             </div>
+        @endif
+    </div>
+
+    {{-- Section tabs (Partner Leads lives inside Care Network, no separate sidebar item) --}}
+    <div class="flex flex-wrap items-center gap-1 border-b border-slate-200 dark:border-white/10">
+        <a href="{{ route('care-network.index') }}" class="px-4 py-2.5 text-[13px] font-extrabold border-b-2 border-emerald-500 text-emerald-700 dark:text-emerald-300 inline-flex items-center gap-2">
+            Care Units
+            <span class="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-black px-2 py-0.5 rounded-full">{{ $stats['total'] }}</span>
+        </a>
+        @if(auth()->user()->hasPermission('care_network.manage'))
+            @php($pendingCareLeads = \App\Models\CareNetworkLead::where('status', 'new')->count())
+            <a href="{{ route('care-network.leads') }}" class="px-4 py-2.5 text-[13px] font-extrabold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-300 inline-flex items-center gap-2 transition">
+                Partner Leads
+                @if($pendingCareLeads > 0)<span class="bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full">{{ $pendingCareLeads }}</span>@endif
+            </a>
         @endif
     </div>
 
@@ -142,7 +152,7 @@
                                         <div class="text-[11.5px] text-slate-400 truncate max-w-[260px]">
                                             @if($unit->benefits) {{ $unit->benefits }} @else <span class="italic">No benefit line</span> @endif
                                         </div>
-                                        <div class="text-[10.5px] text-slate-400 mt-0.5">Sort: {{ $unit->sort_order }} · by {{ $unit->creator?->profile?->full_name ?? $unit->creator?->email ?? '—' }}</div>
+                                        <div class="text-[10.5px] text-slate-400 mt-0.5">Sort: {{ $unit->sort_order }} · {{ $unit->doctors_count ?? 0 }} doctors · by {{ $unit->creator?->profile?->full_name ?? $unit->creator?->email ?? '—' }}</div>
                                     </div>
                                 </div>
                             </td>

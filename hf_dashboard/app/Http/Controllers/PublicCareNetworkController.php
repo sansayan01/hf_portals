@@ -23,12 +23,27 @@ class PublicCareNetworkController extends Controller
 
         $payload = cache()->remember($cacheKey, 300, function () {
             $units = CareNetworkUnit::active()
+                ->with(['activeDoctors'])
                 ->orderByDesc('is_featured')
                 ->orderBy('sort_order')
                 ->orderBy('name')
                 ->get();
 
             $mapped = $units->map(function (CareNetworkUnit $u) {
+                $doctors = $u->activeDoctors->map(function ($d) {
+                    return [
+                        'id' => $d->id,
+                        'name' => $d->name,
+                        'specialty' => $d->specialty,
+                        'qualification' => $d->qualification,
+                        'designation' => $d->designation,
+                        'opdTimings' => $d->opd_timings,
+                        'regNo' => $d->reg_no,
+                        'phone' => $d->phone,
+                        'photo' => $d->photo_url,
+                    ];
+                })->values();
+
                 return [
                     'id' => $u->id,
                     'slug' => $u->slug,
@@ -49,6 +64,8 @@ class PublicCareNetworkController extends Controller
                     'concession' => $u->concession,
                     'specialties' => $u->specialties ?? [],
                     'facilities' => $u->facilities ?? [],
+                    'doctors' => $doctors,
+                    'doctorsCount' => $doctors->count(),
                     'timings' => $u->timings,
                     'isEmergency24x7' => (bool) $u->is_emergency_24x7,
                     'website' => $u->website,

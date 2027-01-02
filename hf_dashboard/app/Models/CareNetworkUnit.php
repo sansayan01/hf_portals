@@ -61,18 +61,96 @@ class CareNetworkUnit extends Model
         'pharmacy' => 'Pharmacy',
     ];
 
-    public const SPECIALTY_OPTIONS = [
-        'General Medicine', 'Cardiology', 'Orthopaedics', 'Maternity & Gynaecology',
-        'Paediatrics', 'Neurology', 'Dialysis', 'Oncology', 'Ophthalmology',
-        'ENT', 'Dermatology', 'Psychiatry', 'Emergency & Trauma', 'ICU / CCU',
-        'Operation Theatre', 'Pathology & Lab', 'Physiotherapy', 'Ayurveda',
+    /**
+     * Grouped picker options. Stored values are plain strings (JSON arrays on
+     * the unit), so admins can also add custom values without a code change.
+     */
+    public const SPECIALTY_GROUPS = [
+        'Core & Emergency' => [
+            'General Medicine', 'General Surgery', 'Emergency & Trauma',
+            'Critical Care / ICU', 'Anaesthesiology', 'Pain Management', 'Geriatrics',
+        ],
+        'Heart & Chest' => [
+            'Cardiology', 'Cardiothoracic Surgery', 'Pulmonology', 'Vascular Surgery',
+        ],
+        'Bones & Neurosciences' => [
+            'Orthopaedics', 'Joint Replacement', 'Spine Surgery',
+            'Neurology', 'Neurosurgery', 'Physiotherapy',
+        ],
+        'Mother & Child' => [
+            'Maternity & Gynaecology', 'Obstetrics', 'Paediatrics',
+            'Neonatology / NICU', 'Infertility & IVF',
+        ],
+        'Internal Medicine' => [
+            'Gastroenterology', 'Nephrology', 'Dialysis', 'Urology',
+            'Endocrinology', 'Rheumatology', 'Oncology', 'Radiotherapy',
+            'Hematology', 'Infectious Diseases', 'Dermatology',
+        ],
+        'Eye, ENT & Dental' => [
+            'Ophthalmology', 'ENT', 'Dentistry', 'Maxillofacial Surgery',
+        ],
+        'Mind & Wellness' => [
+            'Psychiatry', 'Psychology & Counselling', 'De-addiction',
+            'Ayurveda', 'Homeopathy', 'Dietetics & Nutrition',
+        ],
+        'Diagnostics' => [
+            'Pathology & Lab', 'Radiology & Imaging', 'Blood Transfusion', 'Microbiology',
+        ],
+        'Specialised Surgery' => [
+            'Plastic & Cosmetic Surgery', 'Laparoscopic Surgery', 'Bariatric Surgery',
+            'Paediatric Surgery', 'Burns & Trauma', 'Transplant Surgery',
+        ],
     ];
 
-    public const FACILITY_OPTIONS = [
-        '24×7 Emergency', 'Ambulance', 'ICU / CCU', 'Operation Theatre',
-        'In-house Pharmacy', 'Diagnostic Lab', 'Blood Bank', 'Parking',
-        'Wheelchair Access', 'Private Rooms', 'Maternity Ward', 'Canteen',
+    public const FACILITY_GROUPS = [
+        'Emergency & Critical Care' => [
+            '24×7 Emergency', 'Ambulance', 'ICU / CCU', 'SICU / HDU', 'NICU',
+            'Ventilator Support', 'Oxygen Support', 'Blood Bank', 'Dialysis Unit',
+        ],
+        'OT & Procedures' => [
+            'Operation Theatre', 'Modular OT', 'Laparoscopic Surgery',
+            'Cath Lab', 'Endoscopy', 'Dialysis Centre',
+        ],
+        'Diagnostics' => [
+            'Diagnostic Lab', 'Pathology Lab', 'X-Ray', 'Ultrasound',
+            'CT Scan', 'MRI', 'ECG / ECHO', 'Health Checkup Packages',
+        ],
+        'Patient Comfort' => [
+            'In-house Pharmacy', 'Private Rooms', 'Deluxe Cabins', 'General Ward',
+            'Maternity Ward', 'Paediatric Ward', 'Isolation Ward',
+            'Attendant Accommodation', 'Canteen', 'Parking', 'Wi-Fi',
+            'Lift', 'Wheelchair Access', 'ATM',
+        ],
+        'Care & Access' => [
+            'Cashless / TPA', 'Mediclaim Support', 'Telemedicine',
+            'Home Sample Collection', 'Pharmacy Delivery', 'Ambulance on Call',
+            'Multilingual Staff',
+        ],
     ];
+
+    /** Flat list of all predefined specialty options. */
+    public static function specialtyOptions(): array
+    {
+        $out = [];
+        foreach (self::SPECIALTY_GROUPS as $items) {
+            foreach ($items as $item) {
+                $out[$item] = true;
+            }
+        }
+        return array_keys($out);
+    }
+
+    /** Flat list of all predefined facility options. */
+    public static function facilityOptions(): array
+    {
+        $out = [];
+        foreach (self::FACILITY_GROUPS as $items) {
+            foreach ($items as $item) {
+                $out[$item] = true;
+            }
+        }
+        return array_keys($out);
+    }
 
     public function creator()
     {
@@ -82,6 +160,19 @@ class CareNetworkUnit extends Model
     public function updater()
     {
         return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    /** All doctors (admin side). */
+    public function doctors()
+    {
+        return $this->hasMany(CareNetworkDoctor::class, 'care_network_unit_id')
+            ->orderBy('sort_order')->orderBy('id');
+    }
+
+    /** Publicly visible doctors only. */
+    public function activeDoctors()
+    {
+        return $this->doctors()->where('is_active', true);
     }
 
     public function scopeActive($query)

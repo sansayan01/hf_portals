@@ -24,7 +24,18 @@
             <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Care Partner Leads</h1>
             <p class="text-[13px] text-slate-500 dark:text-slate-400 mt-1">Hospitals &amp; nursing homes that applied via <span class="font-bold text-emerald-600 dark:text-emerald-400">hforg.in/care-network</span>. Empanel in one click.</p>
         </div>
-        <a href="{{ route('care-network.index') }}" class="cl-btn cl-btn-ghost">← Back to Care Network</a>
+        <a href="{{ route('care-network.create') }}" class="cl-btn cl-btn-primary">+ Add Hospital / Unit</a>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1 border-b border-slate-200 dark:border-white/10">
+        <a href="{{ route('care-network.index') }}" class="px-4 py-2.5 text-[13px] font-extrabold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-300 inline-flex items-center gap-2 transition">
+            Care Units
+            <span class="bg-slate-500/10 text-slate-500 text-[10px] font-black px-2 py-0.5 rounded-full">{{ \App\Models\CareNetworkUnit::count() }}</span>
+        </a>
+        <a href="{{ route('care-network.leads') }}" class="px-4 py-2.5 text-[13px] font-extrabold border-b-2 border-emerald-500 text-emerald-700 dark:text-emerald-300 inline-flex items-center gap-2">
+            Partner Leads
+            @if($stats['new'] > 0)<span class="bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full">{{ $stats['new'] }}</span>@endif
+        </a>
     </div>
 
     @if(session('success'))

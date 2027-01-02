@@ -3,8 +3,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import CareUnitModal from '../../components/CareUnitModal.astro';
 import Icon from '../../components/Icon.astro';
+import '../../styles/care-passport.css';
 import { site } from '../../data/site';
-import { careUnits, careNetworkIsLive, careUnitSlug, type CareUnit } from '../../data/careNetwork';
+import { careUnits, careNetworkIsLive, careUnitSlug, careInitials, type CareUnit } from '../../data/careNetwork';
 
 export function getStaticPaths() {
   if (!careNetworkIsLive) return [];
@@ -24,48 +25,106 @@ const waHref = `https://wa.me/${waTarget}?text=${encodeURIComponent('Hello Human
 const mapsQuery = encodeURIComponent([unit.name, unit.address, unit.area, unit.district].filter(Boolean).join(', '));
 const related = careUnits.filter((u) => careUnitSlug(u) !== slug && (u.district === unit.district || u.featured)).slice(0, 3);
 
+const doctors = (unit.doctors || []).filter((d) => d && d.name);
+const specialtyList = Array.isArray(unit.specialties) ? unit.specialties : [];
+const orgType = unit.type === 'nursing_home' ? 'NursingHome' : 'MedicalOrganization';
+const orgUrl = `https://hforg.in/care-network/${slug}/`;
+const doctorMeta = doctors
+  .slice(0, 3)
+  .map((d) => d.name + (d.specialty ? ` (${d.specialty})` : ''))
+  .join(', ');
+const doctorDesc = doctors.length
+  ? ` Doctors on panel: ${doctorMeta}${doctors.length > 3 ? ` +${doctors.length - 3} more` : ''}.`
+  : '';
+const specialtyDesc = specialtyList.length
+  ? ` Specialties: ${specialtyList.slice(0, 5).join(', ')}.`
+  : '';
+const pageTitle = doctors.length
+  ? `${unit.name} — Doctors, Specialties & Timings | HF Care Network`
+  : `${unit.name} — HF Care Network | ${unit.typeLabel} in ${unit.district ?? 'West Bengal'}`;
+const pageDescription =
+  `${unit.name} is an empanelled ${unit.typeLabel.toLowerCase()} in the HF Care Network` +
+  `${unit.area ? ' at ' + unit.area : ''}${unit.district ? ', ' + unit.district : ''}.` +
+  `${doctorDesc}${specialtyDesc} ` +
+  `${unit.benefits || 'HF Premium Card holders receive priority admission, OT assistance and member care.'} ` +
+  `Call our office at ${site.officePhone} (Mon–Sat, 10 AM – 6 PM).`;
+
+const physicianSchema = doctors.map((d, i) => ({
+  '@type': 'Physician',
+  '@id': `${orgUrl}#doctor-${d.id ?? i + 1}`,
+  name: d.name,
+  ...(d.specialty ? { medicalSpecialty: d.specialty } : {}),
+  ...(d.designation ? { jobTitle: d.designation } : {}),
+  ...(d.qualification ? { hasCredential: d.qualification } : {}),
+  ...(d.phone ? { telephone: d.phone } : {}),
+  ...(d.photo ? { image: d.photo } : {}),
+  affiliation: {
+    '@type': orgType,
+    '@id': `${orgUrl}#organization`,
+    name: unit.name,
+    url: orgUrl,
+  },
+}));
+
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': unit.type === 'nursing_home' ? 'NursingHome' : 'MedicalOrganization',
-  name: unit.name,
-  url: `https://hforg.in/care-network/${slug}/`,
-  ...(unit.image ? { image: unit.image } : {}),
-  ...(unit.logo ? { logo: unit.logo } : {}),
-  ...(unit.description ? { description: unit.description } : {}),
-  ...(unit.website ? { sameAs: [unit.website] } : {}),
-  ...(unit.empanelledSince ? { foundingDate: unit.empanelledSince } : {}),
-  ...(unit.latitude && unit.longitude ? { geo: { '@type': 'GeoCoordinates', latitude: unit.latitude, longitude: unit.longitude } } : {}),
-  ...(unit.showPhone && unit.phone ? { telephone: unit.phone } : {}),
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: unit.address || undefined,
-    addressLocality: unit.area || undefined,
-    addressRegion: unit.district || 'West Bengal',
-    addressCountry: 'IN',
-  },
-  isPartOf: {
-    '@type': 'ItemList',
-    name: 'HF Care Network — Empanelled Hospitals & Nursing Homes',
-    url: 'https://hforg.in/care-network/',
-  },
-  contactPoint: {
-    '@type': 'ContactPoint',
-    contactType: 'HF Care Network office desk — priority admission',
-    telephone: site.officePhone,
-    email: site.email,
-    hoursAvailable: {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-      opens: '10:00',
-      closes: '18:00',
+  '@graph': [
+    {
+      '@type': orgType,
+      '@id': `${orgUrl}#organization`,
+      name: unit.name,
+      url: orgUrl,
+      ...(unit.image ? { image: unit.image } : {}),
+      ...(unit.logo ? { logo: unit.logo } : {}),
+      ...(unit.description ? { description: unit.description } : {}),
+      ...(unit.website ? { sameAs: [unit.website] } : {}),
+      ...(unit.empanelledSince ? { foundingDate: unit.empanelledSince } : {}),
+      ...(unit.latitude && unit.longitude
+        ? { geo: { '@type': 'GeoCoordinates', latitude: unit.latitude, longitude: unit.longitude } }
+        : {}),
+      ...(unit.showPhone && unit.phone ? { telephone: unit.phone } : {}),
+      ...(specialtyList.length ? { knowsAbout: specialtyList } : {}),
+      ...(physicianSchema.length ? { employee: physicianSchema } : {}),
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: unit.address || undefined,
+        addressLocality: unit.area || undefined,
+        addressRegion: unit.district || 'West Bengal',
+        addressCountry: 'IN',
+      },
+      isPartOf: {
+        '@type': 'ItemList',
+        name: 'HF Care Network — Empanelled Hospitals & Nursing Homes',
+        url: 'https://hforg.in/care-network/',
+      },
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'HF Care Network office desk — priority admission',
+        telephone: site.officePhone,
+        email: site.email,
+        hoursAvailable: {
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+          opens: '10:00',
+          closes: '18:00',
+        },
+      },
     },
-  },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://hforg.in/' },
+        { '@type': 'ListItem', position: 2, name: 'HF Care Network', item: 'https://hforg.in/care-network/' },
+        { '@type': 'ListItem', position: 3, name: unit.name, item: orgUrl },
+      ],
+    },
+  ],
 };
 ---
 
 <BaseLayout
-  title={`${unit.name} — HF Care Network | ${unit.typeLabel} in ${unit.district ?? 'West Bengal'}`}
-  description={`${unit.name} is an empanelled ${unit.typeLabel.toLowerCase()} in the HF Care Network${unit.area ? ' at ' + unit.area : ''}${unit.district ? ', ' + unit.district : ''}. ${unit.benefits || 'HF Premium Card holders receive priority admission, OT assistance and member care.'} Call our office at ${site.officePhone} (Mon–Sat, 10 AM – 6 PM).`}
+  title={pageTitle}
+  description={pageDescription}
   image={unit.image || undefined}
 >
   <PageHero
@@ -114,6 +173,49 @@ const jsonLd = {
             )}
 
             {unit.description && <p class="cu-description">{unit.description}</p>}
+
+            {doctors.length > 0 && (
+              <div class="cu-group cu-doctors-block">
+                <div class="cu-group-head">
+                  <h3>Doctors on Panel</h3>
+                  <span class="cu-group-count">{doctors.length} consultant{doctors.length === 1 ? '' : 's'}</span>
+                </div>
+                <div class="cnd-grid">
+                  {doctors.map((d) => (
+                    <article class="cnd-card">
+                      <div class="cnd-avatar">
+                        {d.photo ? (
+                          <img src={d.photo} alt={`${d.name} photo`} loading="lazy" />
+                        ) : (
+                          careInitials(d.name)
+                        )}
+                      </div>
+                      <div class="cnd-body">
+                        <div class="cnd-top">
+                          <h4>{d.name}</h4>
+                          {d.specialty && <span class="cnd-spec">{d.specialty}</span>}
+                        </div>
+                        {d.designation && <p class="cnd-desig">{d.designation}</p>}
+                        {d.qualification && <p class="cnd-qual">{d.qualification}</p>}
+                        {(d.opdTimings || d.regNo || d.phone) && (
+                          <div class="cnd-meta">
+                            {d.opdTimings && (
+                              <span><Icon name="calendar" size={13} /> {d.opdTimings}</span>
+                            )}
+                            {d.regNo && <span>Reg. No. {d.regNo}</span>}
+                            {d.phone && (
+                              <a href={`tel:${d.phone.replace(/[^+\d]/g, '')}`}>
+                                <Icon name="phone" size={13} /> {d.phone}
+                              </a>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {unit.specialties && unit.specialties.length > 0 && (
               <div class="cu-group">
@@ -227,6 +329,9 @@ const jsonLd = {
   .cu-description { margin-top: 18px; font-size: 0.94rem; line-height: 1.75; color: var(--ink-soft); }
   .cu-group { margin-top: 22px; }
   .cu-group h3 { font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 9px; }
+  .cu-group-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 10px; }
+  .cu-group-head h3 { margin-bottom: 0; }
+  .cu-group-count { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.04em; color: #0b634c; background: var(--emerald-100); border: 1px solid rgba(15,123,92,0.2); padding: 4px 10px; border-radius: 999px; }
   .cu-tags { display: flex; flex-wrap: wrap; gap: 7px; }
   .cu-tags span { display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: var(--emerald-100); color: var(--emerald-800); }
   .cu-tags--fac span { background: #f1f5f9; color: var(--ink-soft); border: 1px solid var(--line); }

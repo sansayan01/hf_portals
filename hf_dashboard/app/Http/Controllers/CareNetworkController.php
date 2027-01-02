@@ -39,7 +39,7 @@ class CareNetworkController extends Controller
             'creator.profile:id,user_id,full_name',
             'updater:id,email',
             'updater.profile:id,user_id,full_name',
-        ]);
+        ])->withCount('doctors');
 
         $search = trim((string) $request->input('search', ''));
         if ($search !== '') {
@@ -101,6 +101,7 @@ class CareNetworkController extends Controller
         $validated['logo_path'] = $this->storeImage($request, 'logo');
 
         $unit = CareNetworkUnit::create($validated);
+        $this->syncDoctors($request, $unit);
 
         // Keep the website cache fresh so the new hospital appears instantly.
         $this->bustPublicCache();
@@ -139,6 +140,7 @@ class CareNetworkController extends Controller
         }
 
         $careNetwork->update($validated);
+        $this->syncDoctors($request, $careNetwork);
         $this->bustPublicCache();
 
         return redirect()->route('care-network.index')
@@ -176,6 +178,14 @@ class CareNetworkController extends Controller
 
         if ($careNetwork->image_path) {
             Storage::disk('public')->delete($careNetwork->image_path);
+        }
+        if ($careNetwork->logo_path) {
+            Storage::disk('public')->delete($careNetwork->logo_path);
+        }
+        foreach ($careNetwork->doctors()->get() as $doctor) {
+            if ($doctor->photo_path) {
+                Storage::disk('public')->delete($doctor->photo_path);
+            }
         }
         $name = $careNetwork->name;
         $careNetwork->delete();
@@ -247,16 +257,34 @@ class CareNetworkController extends Controller
             'longitude' => 'nullable|numeric|between:-180,180',
             'empanelled_since' => 'nullable|date',
             'specialties' => 'nullable|array',
-            'specialties.*' => 'string|max:60',
+            'specialties.*' => 'string|max:80',
             'facilities' => 'nullable|array',
-            'facilities.*' => 'string|max:60',
+            'facilities.*' => 'string|max:80',
+            'doctors' => 'nullable|array',
+            'doctors.*.id' => 'nullable|integer',
+            'doctors.*.name' => 'nullable|string|max:150',
+            'doctors.*.specialty' => 'nullable|string|max:120',
+            'doctors.*.qualification' => 'nullable|string|max:200',
+            'doctors.*.designation' => 'nullable|string|max:150',
+            'doctors.*.opd_timings' => 'nullable|string|max:255',
+            'doctors.*.reg_no' => 'nullable|string|max:80',
+            'doctors.*.phone' => 'nullable|string|max:30',
+            'doctor_photos' => 'nullable|array',
+            'doctor_photos.*' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:2048',
             'sort_order' => 'nullable|integer|min:0|max:9999',
             'image' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:4096',
             'logo' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:2048',
         ]);
 
-        $data['specialties'] = array_values(array_filter($data['specialties'] ?? []));
-        $data['facilities'] = array_values(array_filter($data['facilities'] ?? []));
+        $data['specialties'] = array_values(array_unique(array_filter(array_map(
+            fn ($v) => trim((string) $v),
+            $data['specialties'] ?? []
+        ))));
+        $data['facilities'] = array_values(array_unique(array_filter(array_map(
+            fn ($v) => trim((string) $v),
+            $data['facilities'] ?? []
+        ))));
+        unset($data['doctors'], $data['doctor_photos'], $data['doctors_present']);
         $data['show_phone'] = $request->boolean('show_phone');
         $data['is_emergency_24x7'] = $request->boolean('is_emergency_24x7');
         $data['is_featured'] = $request->boolean('is_featured');
@@ -264,6 +292,89 @@ class CareNetworkController extends Controller
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
 
         return $data;
+    }
+
+    /**
+     * Sync the repeatable doctors list for a unit.
+     * Rows are matched by id (when present), otherwise created; removed rows
+     * are deleted along with their uploaded photos.
+     */
+    private function syncDoctors(Request $request, CareNetworkUnit $unit): void
+    {
+        if (!$request->boolean('doctors_present')) {
+            return;
+        }
+
+        $rows = $request->input('doctors', []);
+        if (!is_array($rows)) {
+            $rows = [];
+        }
+        $files = $request->file('doctor_photos', []);
+        if (!is_array($files)) {
+            $files = [];
+        }
+
+        $keptIds = [];
+        $order = 0;
+
+        foreach ($rows as $index => $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $name = trim((string) ($row['name'] ?? ''));
+            if ($name === '') {
+                continue;
+            }
+
+            $data = [
+                'name' => $name,
+                'specialty' => $this->nullableTrim($row['specialty'] ?? null),
+                'qualification' => $this->nullableTrim($row['qualification'] ?? null),
+                'designation' => $this->nullableTrim($row['designation'] ?? null),
+                'opd_timings' => $this->nullableTrim($row['opd_timings'] ?? null),
+                'reg_no' => $this->nullableTrim($row['reg_no'] ?? null),
+                'phone' => $this->nullableTrim($row['phone'] ?? null),
+                'is_active' => !empty($row['is_active']),
+                'sort_order' => $order++,
+            ];
+
+            $id = isset($row['id']) ? (int) $row['id'] : 0;
+            $doctor = $id ? $unit->doctors()->whereKey($id)->first() : null;
+            $photo = $files[$index] ?? null;
+
+            if ($doctor) {
+                if ($photo) {
+                    if ($doctor->photo_path) {
+                        Storage::disk('public')->delete($doctor->photo_path);
+                    }
+                    $data['photo_path'] = $photo->store('care_network/doctors', 'public');
+                } elseif (!empty($row['remove_photo']) && $doctor->photo_path) {
+                    Storage::disk('public')->delete($doctor->photo_path);
+                    $data['photo_path'] = null;
+                }
+                $doctor->update($data);
+                $keptIds[] = $doctor->id;
+            } else {
+                $data['photo_path'] = $photo ? $photo->store('care_network/doctors', 'public') : null;
+                $created = $unit->doctors()->create($data);
+                $keptIds[] = $created->id;
+            }
+        }
+
+        foreach ($unit->doctors()->get() as $existing) {
+            if (!in_array($existing->id, $keptIds, true)) {
+                if ($existing->photo_path) {
+                    Storage::disk('public')->delete($existing->photo_path);
+                }
+                $existing->delete();
+            }
+        }
+    }
+
+    private function nullableTrim($value): ?string
+    {
+        $value = trim((string) ($value ?? ''));
+        return $value === '' ? null : $value;
     }
 
     private function storeImage(Request $request, string $field = 'image'): ?string

@@ -1,0 +1,22 @@
+---
+/**
+ * HF Care Passport card — shared by the homepage bento stage and the
+ * /care-network directory. Markup comes from scripts/careCard.ts so the
+ * client-side live refresh renders byte-identical cards.
+ */
+import '../styles/care-passport.css';
+import { carePassportCardHtml } from '../scripts/careCard';
+import type { CareUnit } from '../data/careTypes';
+
+interface Props {
+  unit: CareUnit;
+  href: string;
+  flagship?: boolean;
+  delayMs?: number;
+  variant?: 'home' | 'directory';
+}
+
+const { unit, href, flagship = false, delayMs = 0, variant = 'home' } = Astro.props;
+---
+
+<Fragment set:html={carePassportCardHtml(unit, { href, flagship, delayMs, variant })} />

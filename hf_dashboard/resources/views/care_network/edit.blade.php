@@ -19,7 +19,7 @@
 @endsection
 
 @section('content')
-<div class="max-w-3xl mx-auto space-y-5">
+<div class="max-w-4xl mx-auto space-y-5">
     <div>
         <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Edit: {{ $unit->name }}</h1>
         <p class="text-[13px] text-slate-500 dark:text-slate-400 mt-1">Changes turant hforg.in/care-network pe reflect honge.</p>
@@ -35,11 +35,12 @@
                 Save Changes
             </button>
             <a href="{{ route('care-network.index') }}" class="cn-btn cn-btn-ghost">Back to list</a>
-            <form method="POST" action="{{ route('care-network.destroy', $unit) }}" class="ml-auto" onsubmit="return confirm('Remove this unit permanently?')">
-                @csrf @method('DELETE')
-                <button type="submit" class="cn-btn cn-btn-danger">Delete Unit</button>
-            </form>
         </div>
+    </form>
+
+    <form method="POST" action="{{ route('care-network.destroy', $unit) }}" onsubmit="return confirm('Remove this unit permanently?')">
+        @csrf @method('DELETE')
+        <button type="submit" class="cn-btn cn-btn-danger">Delete Unit</button>
     </form>
 </div>
 @endsection

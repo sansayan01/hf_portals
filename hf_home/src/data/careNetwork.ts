@@ -1,4 +1,3 @@
-
 /**
  * HF Care Network — empanelled hospitals, nursing homes & care units.
  *
@@ -8,47 +7,28 @@
  * so the section never renders blank.
  */
 
-export type CareUnitType = 'hospital' | 'nursing_home' | 'diagnostic' | 'pharmacy';
+import {
+  CARE_NETWORK_API_URL,
+  CARE_NETWORK_LEAD_API_URL,
+  careUnitSlug,
+  normalizeCareUnit,
+  type ApiCareUnit,
+  type CareDoctor,
+  type CareUnit,
+  type CareUnitType,
+} from './careTypes';
 
-export interface CareUnit {
-  id?: number | string;
-  slug?: string;
-  name: string;
-  type: CareUnitType;
-  typeLabel: string;
-  district: string | null;
-  area: string | null;
-  address: string | null;
-  phone: string | null;
-  phoneAlt: string | null;
-  whatsapp?: string | null;
-  showPhone: boolean;
-  image: string | null;
-  logo?: string | null;
-  description: string | null;
-  benefits: string | null;
-  concession?: string | null;
-  specialties?: string[];
-  facilities?: string[];
-  timings?: string | null;
-  isEmergency24x7?: boolean;
-  website?: string | null;
-  mapsUrl?: string | null;
-  latitude?: number | null;
-  longitude?: number | null;
-  empanelledSince?: string | null;
-  featured: boolean;
-}
-
-/** Deterministic slug for links & deep links — matches the dashboard API slug. */
-export function careUnitSlug(u: Pick<CareUnit, 'name' | 'id' | 'slug'>): string {
-  if (u.slug) return u.slug;
-  const base = (u.name || 'care-unit')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'care-unit';
-  return `${base}-${u.id ?? 0}`;
-}
+export {
+  CARE_NETWORK_API_URL,
+  CARE_NETWORK_LEAD_API_URL,
+  careUnitSlug,
+  careInitials,
+  normalizeCareUnit,
+  normalizeDoctor,
+  type CareDoctor,
+  type CareUnit,
+  type CareUnitType,
+} from './careTypes';
 
 const FALLBACK_UNITS: CareUnit[] = [
   {
@@ -70,75 +50,12 @@ const FALLBACK_UNITS: CareUnit[] = [
     concession: 'Special HF member concession as applicable at each unit',
     specialties: ['General Medicine', 'Emergency & Trauma'],
     facilities: ['24×7 Emergency', 'In-house Pharmacy'],
+    doctors: [],
+    doctorsCount: 0,
     timings: 'Mon–Sat · 10:00 AM – 6:00 PM (HF Office)',
     featured: true,
   },
 ];
-
-export const CARE_NETWORK_API_URL = 'https://dashboard.hforg.in/api/public/care-network';
-export const CARE_NETWORK_LEAD_API_URL = 'https://dashboard.hforg.in/api/public/care-network/lead';
-
-interface ApiCareUnit {
-  id: number;
-  slug?: string;
-  name: string;
-  type: CareUnitType;
-  typeLabel: string;
-  district: string | null;
-  area: string | null;
-  address: string | null;
-  phone: string | null;
-  phoneAlt: string | null;
-  whatsapp?: string | null;
-  showPhone: boolean;
-  image: string | null;
-  logo?: string | null;
-  description: string | null;
-  benefits: string | null;
-  concession?: string | null;
-  specialties?: string[];
-  facilities?: string[];
-  timings?: string | null;
-  isEmergency24x7?: boolean;
-  website?: string | null;
-  mapsUrl?: string | null;
-  latitude?: number | null;
-  longitude?: number | null;
-  empanelledSince?: string | null;
-  featured: boolean;
-}
-
-function toCareUnit(u: ApiCareUnit): CareUnit {
-  return {
-    id: u.id,
-    slug: u.slug || careUnitSlug({ name: u.name, id: u.id }),
-    name: String(u.name ?? '').trim(),
-    type: u.type,
-    typeLabel: u.typeLabel || 'Care Unit',
-    district: u.district,
-    area: u.area,
-    address: u.address,
-    phone: u.phone,
-    phoneAlt: u.phoneAlt,
-    whatsapp: u.whatsapp,
-    showPhone: !!u.showPhone,
-    image: u.image,
-    logo: u.logo,
-    description: u.description,
-    benefits: u.benefits,
-    concession: u.concession,
-    specialties: Array.isArray(u.specialties) ? u.specialties : [],
-    facilities: Array.isArray(u.facilities) ? u.facilities : [],
-    timings: u.timings,
-    isEmergency24x7: !!u.isEmergency24x7,
-    website: u.website,
-    mapsUrl: u.mapsUrl,
-    latitude: u.latitude,
-    longitude: u.longitude,
-    empanelledSince: u.empanelledSince,
-    featured: !!u.featured,
-  };
-}
 
 async function loadCareNetwork(): Promise<{ units: CareUnit[]; districts: string[]; isLive: boolean }> {
   try {
@@ -150,7 +67,7 @@ async function loadCareNetwork(): Promise<{ units: CareUnit[]; districts: string
 
     const data = (await res.json()) as { units?: ApiCareUnit[]; districts?: string[] };
     const units = (Array.isArray(data.units) ? data.units : [])
-      .map(toCareUnit)
+      .map(normalizeCareUnit)
       .filter((u) => u.name !== '');
 
     if (!units.length) {

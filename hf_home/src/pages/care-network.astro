@@ -3,7 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
 import CareUnitModal from '../components/CareUnitModal.astro';
+import CareUnitCard from '../components/CareUnitCard.astro';
 import Icon from '../components/Icon.astro';
+import '../styles/care-passport.css';
 import { site } from '../data/site';
 import {
   careUnits,
@@ -46,6 +48,17 @@ const jsonLd = {
                   name: u.name,
                   url: `https://hforg.in${cardHref(u)}`,
                   ...(u.image ? { image: u.image } : {}),
+                  ...(u.doctors && u.doctors.length
+                    ? {
+                        employee: u.doctors.map((d) => ({
+                          '@type': 'Physician',
+                          name: d.name,
+                          ...(d.specialty ? { medicalSpecialty: d.specialty } : {}),
+                          ...(d.designation ? { jobTitle: d.designation } : {}),
+                          ...(d.qualification ? { hasCredential: d.qualification } : {}),
+                        })),
+                      }
+                    : {}),
                   address: {
                     '@type': 'PostalAddress',
                     streetAddress: u.address || undefined,
@@ -106,7 +119,7 @@ const jsonLd = {
       <div class="cn-toolbar" data-reveal>
         <div class="cn-search">
           <Icon name="search" size={18} />
-          <input id="cnSearch" type="search" placeholder="Search hospital, specialty, area or district…" aria-label="Search care units" autocomplete="off" />
+          <input id="cnSearch" type="search" placeholder="Search hospital, doctor, specialty, area or district…" aria-label="Search care units" autocomplete="off" />
         </div>
         <div class="cn-filters" id="cnFilters" role="tablist" aria-label="Filter by district">
           <button class="cn-chip is-active" data-filter="all" type="button">All Districts</button>
@@ -120,49 +133,9 @@ const jsonLd = {
         Showing <strong>{totalUnits}</strong> care units across <strong>{totalDistricts}</strong> districts · Tap any card for full details
       </p>
 
-      <div class="cn-grid-page" id="cnGrid">
+      <div class="cnp-grid cnp-grid--directory" id="cnGrid">
         {careUnits.map((u, i) => (
-          <a
-            href={cardHref(u)}
-            class="cn-unit"
-            data-reveal
-            style={`--d:${(i % 6) * 70}ms`}
-            data-name={`${u.name} ${u.area ?? ''} ${u.district ?? ''} ${(u.specialties ?? []).join(' ')}`.toLowerCase()}
-            data-district={(u.district ?? '').toLowerCase()}
-            data-care-unit={JSON.stringify(u)}
-            data-care-unit-trigger
-          >
-            <span class="cn-glow" aria-hidden="true"></span>
-            <div class="cn-unit-photo">
-              {u.image ? (
-                <img src={u.image} alt={`${u.name} photo`} width="800" height="400" loading="lazy" />
-              ) : (
-                <span class="cn-monogram">{(u.name || 'HF').split(/\s+/).slice(0, 2).map((w) => w.charAt(0)).join('').toUpperCase()}</span>
-              )}
-              <div class="cn-unit-shade"></div>
-              <span class="cn-unit-type">{u.typeLabel}</span>
-              <span class="cn-unit-seal"><Icon name="badge" size={11} /> Empanelled</span>
-              {u.logo && <img class="cn-unit-logo" src={u.logo} alt="" loading="lazy" />}
-            </div>
-            <div class="cn-unit-body">
-              <span class="cn-unit-loc"><Icon name="pin" size={13} /> {[u.area, u.district].filter(Boolean).join(', ') || 'West Bengal'}</span>
-              <h3>{u.name}</h3>
-              {u.benefits && <p class="cn-unit-benefits">{u.benefits}</p>}
-              {(u.specialties?.length ? u.specialties.slice(0, 3) : u.isEmergency24x7 ? ['24×7 Emergency'] : []).map((tag) => (
-                <span class="cn-unit-tag">{tag}</span>
-              ))}
-              {(u.address || u.timings) && (
-                <ul class="cn-unit-info">
-                  {u.address && <li><Icon name="landmark" size={14} /> <span>{u.address}</span></li>}
-                  {u.timings && <li><Icon name="check" size={14} /> <span>{u.timings}</span></li>}
-                </ul>
-              )}
-              <div class="cn-unit-foot">
-                <span class="cn-unit-details">View full details <Icon name="arrow-right" size={14} /></span>
-                {u.showPhone && u.phone && <span class="cn-unit-call" role="img" aria-label={`Call ${u.phone}`}><Icon name="phone" size={14} /></span>}
-              </div>
-            </div>
-          </a>
+          <CareUnitCard unit={u} href={cardHref(u)} variant="directory" delayMs={(i % 6) * 60} />
         ))}
       </div>
 
@@ -274,151 +247,181 @@ const jsonLd = {
   <CareUnitModal />
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
-<script is:inline define:vars={{ apiUrl: CARE_NETWORK_API_URL, leadApiUrl: CARE_NETWORK_LEAD_API_URL, officePhone: site.officePhone, whatsappNumber: site.whatsappNumber }}>
-  (function () {
-    /* ── Partner form ── */
-    var form = document.getElementById('cnPartnerForm');
-    var statusEl = document.getElementById('cnFormStatus');
-    var submitBtn = document.getElementById('cnPartnerSubmit');
-    if (form) {
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        if (!form.checkValidity()) {
-          statusEl.textContent = 'Please fill in the required (*) fields with a valid phone number.';
-          statusEl.className = 'cn-form-status is-error';
-          form.reportValidity();
-          return;
-        }
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Submitting…';
-        statusEl.textContent = '';
-        var data = {};
-        Array.prototype.forEach.call(form.elements, function (el) {
-          if (el.name && el.value) data[el.name] = el.value.trim();
-        });
-        fetch(leadApiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
-          body: new URLSearchParams(data).toString(),
-        })
-          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
-          .then(function (res) {
-            if (!res.ok || !res.body.ok) {
-              var err = res.body.errors ? Object.values(res.body.errors).flat()[0] : null;
-              throw new Error(err || res.body.message || 'Could not submit. Please try again.');
-            }
-            statusEl.textContent = res.body.message || 'Thank you! Our team will contact you shortly.';
-            statusEl.className = 'cn-form-status is-ok';
-            form.reset();
-          })
-          .catch(function (err) {
-            statusEl.textContent = err.message || ('Network error. Please try again or call ' + officePhone + '.');
-            statusEl.className = 'cn-form-status is-error';
-          })
-          .finally(function () {
-            submitBtn.disabled = false;
-            submitBtn.textContent = 'Submit Empanelment Request →';
-          });
-      });
-    }
+<script>
+  import { site } from '../data/site';
+  import { CARE_NETWORK_API_URL, CARE_NETWORK_LEAD_API_URL, normalizeCareUnit, type CareUnit } from '../data/careTypes';
+  import { carePassportCardHtml, resolveCareHref } from '../scripts/careCard';
 
-    /* ── Directory search + filter + live refresh ── */
-    var search = document.getElementById('cnSearch');
-    var grid = document.getElementById('cnGrid');
-    var empty = document.getElementById('cnEmpty');
-    var count = document.getElementById('cnCount');
-    var chips = Array.prototype.slice.call(document.querySelectorAll('.cn-chip'));
-    var cards = Array.prototype.slice.call(grid.querySelectorAll('.cn-unit'));
-    var resetBtn = document.getElementById('cnReset');
-    var activeDistrict = 'all';
-    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-    function slugOf(u) { return u.slug || (String(u.name || 'care-unit').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') + '-' + (u.id || 0)); }
+  const officePhone = site.officePhone;
+  const officePhoneLink = site.officePhoneLink;
+  const officeHours = site.officeHours;
+  const whatsappNumber = site.whatsappNumber;
+
+  /* ── Partner form ── */
+  const form = document.getElementById('cnPartnerForm') as HTMLFormElement | null;
+  const statusEl = document.getElementById('cnFormStatus');
+  const submitBtn = document.getElementById('cnPartnerSubmit') as HTMLButtonElement | null;
+  if (form && statusEl && submitBtn) {
+    const initialBtnHtml = submitBtn.innerHTML;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!form.checkValidity()) {
+        statusEl.textContent = 'Please fill in the required (*) fields with a valid phone number.';
+        statusEl.className = 'cn-form-status is-error';
+        form.reportValidity();
+        return;
+      }
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting…';
+      statusEl.textContent = '';
+      const payload: Record<string, string> = {};
+      Array.from(form.elements).forEach((el) => {
+        const field = el as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+        if (field.name && field.value) payload[field.name] = field.value.trim();
+      });
+      fetch(CARE_NETWORK_LEAD_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+        body: new URLSearchParams(payload).toString(),
+      })
+        .then((r) => r.json().then((j) => ({ ok: r.ok, body: j })))
+        .then((res) => {
+          if (!res.ok || !res.body.ok) {
+            const err = res.body.errors ? Object.values(res.body.errors).flat()[0] : null;
+            throw new Error(err || res.body.message || 'Could not submit. Please try again.');
+          }
+          statusEl.textContent = res.body.message || 'Thank you! Our team will contact you shortly.';
+          statusEl.className = 'cn-form-status is-ok';
+          form.reset();
+        })
+        .catch((err: Error) => {
+          statusEl.textContent = err.message || ('Network error. Please try again or call ' + officePhone + '.');
+          statusEl.className = 'cn-form-status is-error';
+        })
+        .finally(() => {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = initialBtnHtml;
+        });
+    });
+  }
+
+  /* ── Directory search + district filter + live refresh ── */
+  const search = document.getElementById('cnSearch') as HTMLInputElement | null;
+  const grid = document.getElementById('cnGrid');
+  const empty = document.getElementById('cnEmpty');
+  const count = document.getElementById('cnCount');
+  const resetBtn = document.getElementById('cnReset');
+  if (!grid || !search || !empty || !count) {
+    // Still keep form working above even if directory DOM changes.
+  } else {
+    let activeDistrict = 'all';
+    let cards = Array.from(grid.querySelectorAll<HTMLElement>('.cnp-card'));
+
+    const staticSlugs: string[] = [];
+    cards.forEach((c) => {
+      try {
+        const parsed = JSON.parse(c.getAttribute('data-care-unit') || '{}');
+        if (parsed && parsed.slug) staticSlugs.push(String(parsed.slug));
+      } catch { /* ignore */ }
+    });
+
     function apply() {
-      var q = (search.value || '').trim().toLowerCase();
-      var shown = 0;
-      cards.forEach(function (card) {
-        var name = card.getAttribute('data-name') || '';
-        var dist = card.getAttribute('data-district') || '';
-        var show = (!q || name.indexOf(q) !== -1) && (activeDistrict === 'all' || dist === activeDistrict.toLowerCase());
+      const q = (search!.value || '').trim().toLowerCase();
+      let shown = 0;
+      cards.forEach((card) => {
+        const name = (card.getAttribute('data-name') || '').toLowerCase();
+        const dist = (card.getAttribute('data-district') || '').toLowerCase();
+        const show =
+          (!q || name.indexOf(q) !== -1) &&
+          (activeDistrict === 'all' || dist === activeDistrict.toLowerCase());
         card.style.display = show ? '' : 'none';
         if (show) shown++;
       });
-      empty.hidden = shown !== 0;
-      count.innerHTML = 'Showing <strong>' + shown + '</strong> of <strong>' + cards.length + '</strong> care units · Tap any card for full details';
+      empty!.hidden = shown !== 0;
+      count!.innerHTML =
+        'Showing <strong>' + shown + '</strong> of <strong>' + cards.length +
+        '</strong> care units · Tap any card for full details';
     }
-    chips.forEach(function (chip) {
-      chip.addEventListener('click', function () {
-        chips.forEach(function (c) { c.classList.remove('is-active'); });
-        chip.classList.add('is-active');
-        activeDistrict = chip.getAttribute('data-filter') || 'all';
-        apply();
-      });
-    });
-    search.addEventListener('input', apply);
-    if (resetBtn) resetBtn.addEventListener('click', function () {
-      search.value = ''; activeDistrict = 'all';
-      chips.forEach(function (c) { c.classList.toggle('is-active', c.getAttribute('data-filter') === 'all'); });
-      apply();
-    });
-    grid.addEventListener('pointermove', function (e) {
-      var card = e.target.closest('.cn-unit');
-      if (!card) return;
-      var r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
-    });
 
-    var staticSlugs = cards.map(function (c) { try { return JSON.parse(c.getAttribute('data-care-unit')).slug; } catch (e) { return null; } });
-    function unitCard(u) {
-      var slug = slugOf(u);
-      var href = staticSlugs.indexOf(slug) !== -1 ? '/care-network/' + encodeURIComponent(slug) + '/' : '/care-network/#unit/' + encodeURIComponent(slug);
-      var photo = u.image
-        ? '<img src="' + esc(u.image) + '" alt="' + esc(u.name) + ' photo" width="800" height="400" loading="lazy" />'
-        : '<span class="cn-monogram">' + esc((u.name || 'HF').split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase()) + '</span>';
-      var tags = (u.specialties && u.specialties.length ? u.specialties.slice(0, 3) : (u.isEmergency24x7 ? ['24×7 Emergency'] : []))
-        .map(function (t) { return '<span class="cn-unit-tag">' + esc(t) + '</span>'; }).join('');
-      var info = (u.address ? '<li><span>' + esc(u.address) + '</span></li>' : '') +
-        (u.timings ? '<li><span>' + esc(u.timings) + '</span></li>' : '');
-      return '<a href="' + esc(href) + '" class="cn-unit" data-name="' + esc((u.name + ' ' + (u.area || '') + ' ' + (u.district || '') + ' ' + (u.specialties || []).join(' ')).toLowerCase()) +
-        '" data-district="' + esc((u.district || '').toLowerCase()) + '" data-care-unit="' + esc(JSON.stringify(u)) + '" data-care-unit-trigger>' +
-        '<span class="cn-glow" aria-hidden="true"></span>' +
-        '<div class="cn-unit-photo">' + photo + '<div class="cn-unit-shade"></div>' +
-        '<span class="cn-unit-type">' + esc(u.typeLabel || 'Care Unit') + '</span><span class="cn-unit-seal">✓ Empanelled</span>' +
-        (u.logo ? '<img class="cn-unit-logo" src="' + esc(u.logo) + '" alt="" loading="lazy" />' : '') + '</div>' +
-        '<div class="cn-unit-body"><span class="cn-unit-loc">' + esc([u.area, u.district].filter(Boolean).join(', ') || 'West Bengal') + '</span>' +
-        '<h3>' + esc(u.name) + '</h3>' + (u.benefits ? '<p class="cn-unit-benefits">' + esc(u.benefits) + '</p>' : '') + tags +
-        (info ? '<ul class="cn-unit-info">' + info + '</ul>' : '') +
-        '<div class="cn-unit-foot"><span class="cn-unit-details">View full details →</span>' +
-        (u.showPhone && u.phone ? '<span class="cn-unit-call" role="img" aria-label="Call ' + esc(u.phone) + '">☎</span>' : '') +
-        '</div></div></a>';
-    }
-    function rebuildChips(districts) {
-      var wrap = document.getElementById('cnFilters');
-      wrap.innerHTML = '<button class="cn-chip' + (activeDistrict === 'all' ? ' is-active' : '') + '" data-filter="all" type="button">All Districts</button>' +
-        districts.map(function (d) {
-          return '<button class="cn-chip' + (d.toLowerCase() === activeDistrict.toLowerCase() ? ' is-active' : '') + '" data-filter="' + esc(d) + '" type="button">' + esc(d) + '</button>';
-        }).join('');
-      wrap.querySelectorAll('.cn-chip').forEach(function (chip) {
-        chip.addEventListener('click', function () {
-          wrap.querySelectorAll('.cn-chip').forEach(function (c) { c.classList.remove('is-active'); });
+    function bindChips(scope: ParentNode) {
+      scope.querySelectorAll<HTMLElement>('.cn-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          scope.querySelectorAll('.cn-chip').forEach((c) => c.classList.remove('is-active'));
           chip.classList.add('is-active');
           activeDistrict = chip.getAttribute('data-filter') || 'all';
           apply();
         });
       });
     }
+
+    bindChips(document);
+    search.addEventListener('input', apply);
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        search.value = '';
+        activeDistrict = 'all';
+        document.querySelectorAll('.cn-chip').forEach((c) => {
+          c.classList.toggle('is-active', c.getAttribute('data-filter') === 'all');
+        });
+        apply();
+      });
+    }
+
+    grid.addEventListener('pointermove', (e) => {
+      const target = e.target as HTMLElement | null;
+      const card = target?.closest('.cnp-card') as HTMLElement | null;
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', e.clientX - r.left + 'px');
+      card.style.setProperty('--my', e.clientY - r.top + 'px');
+    });
+
+    function rebuildChips(districts: string[]) {
+      const wrap = document.getElementById('cnFilters');
+      if (!wrap) return;
+      wrap.innerHTML =
+        '<button class="cn-chip' + (activeDistrict === 'all' ? ' is-active' : '') +
+        '" data-filter="all" type="button">All Districts</button>' +
+        districts
+          .map(
+            (d) =>
+              '<button class="cn-chip' +
+              (d.toLowerCase() === activeDistrict.toLowerCase() ? ' is-active' : '') +
+              '" data-filter="' +
+              d.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string)) +
+              '" type="button">' +
+              d.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string)) +
+              '</button>',
+          )
+          .join('');
+      bindChips(wrap);
+    }
+
     apply();
-    fetch(apiUrl + '?cb=' + Date.now(), { headers: { 'Accept': 'application/json' } })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) {
+
+    fetch(CARE_NETWORK_API_URL + '?cb=' + Date.now(), { headers: { Accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { units?: unknown[]; districts?: string[] } | null) => {
         if (!data || !Array.isArray(data.units) || !data.units.length) return;
-        grid.innerHTML = data.units.map(unitCard).join('');
-        cards = Array.prototype.slice.call(grid.querySelectorAll('.cn-unit'));
+        const units: CareUnit[] = (data.units as any[])
+          .map((u) => normalizeCareUnit(u))
+          .filter((u) => u.name !== '');
+        if (!units.length) return;
+        grid.innerHTML = units
+          .map((u, i) =>
+            carePassportCardHtml(u, {
+              href: resolveCareHref(u, staticSlugs),
+              variant: 'directory',
+              delayMs: (i % 6) * 60,
+            }),
+          )
+          .join('');
+        cards = Array.from(grid.querySelectorAll<HTMLElement>('.cnp-card'));
         if (Array.isArray(data.districts) && data.districts.length) rebuildChips(data.districts);
         apply();
       })
-      .catch(function () { /* keep build-time snapshot */ });
-  })();
+      .catch(() => { /* keep build-time snapshot */ });
+  }
 </script>
 
 <style>
@@ -449,36 +452,6 @@ const jsonLd = {
   .cn-chip.is-active { background: linear-gradient(120deg, var(--emerald-600), var(--emerald-800)); color: #fff; border-color: transparent; box-shadow: 0 8px 18px -8px rgba(15, 123, 92, 0.55); }
   .cn-count { font-size: 0.9rem; color: var(--muted); margin-bottom: 22px; }
   .cn-count strong { color: var(--ink); }
-
-  .cn-grid-page { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 1.8vw, 24px); }
-  .cn-unit {
-    position: relative; display: flex; flex-direction: column; text-decoration: none; color: inherit;
-    border-radius: 24px; background: #fff; border: 1px solid var(--line);
-    overflow: hidden; isolation: isolate;
-    transition: box-shadow 0.35s ease, transform 0.35s ease, border-color 0.35s ease;
-  }
-  .cn-unit:hover, .cn-unit:focus-visible { transform: translateY(-4px); border-color: rgba(15, 123, 92, 0.4); box-shadow: 0 30px 54px -24px rgba(11, 14, 26, 0.28); }
-  .cn-glow { position: absolute; inset: 0; z-index: -1; background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), rgba(240, 190, 88, 0.2), transparent 62%); opacity: 0; transition: opacity 0.4s ease; pointer-events: none; }
-  .cn-unit:hover .cn-glow { opacity: 1; }
-  .cn-unit-photo { position: relative; height: 172px; flex-shrink: 0; overflow: hidden; background: linear-gradient(135deg, #0e1838, #07493a); display: grid; place-items: center; }
-  .cn-unit-photo > img:not(.cn-unit-logo) { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s ease; }
-  .cn-unit:hover .cn-unit-photo > img:not(.cn-unit-logo) { transform: scale(1.05); }
-  .cn-monogram { font-family: var(--font-display); font-size: 3.5rem; font-weight: 800; color: rgba(240, 190, 88, 0.28); letter-spacing: -0.06em; }
-  .cn-unit-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,13,33,0.3), transparent 55%, rgba(8,13,33,0.25)); pointer-events: none; }
-  .cn-unit-type, .cn-unit-seal { position: absolute; top: 12px; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; }
-  .cn-unit-type { left: 12px; color: #0a0f24; background: linear-gradient(120deg, var(--gold-400), var(--gold-500)); }
-  .cn-unit-seal { right: 12px; display: inline-flex; align-items: center; gap: 4px; color: #b7f5d8; background: rgba(15,123,92,0.75); border: 1px solid rgba(167,243,208,0.4); }
-  .cn-unit-logo { position: absolute; bottom: -16px; left: 16px; width: 46px; height: 46px; border-radius: 12px; object-fit: contain; background: #fff; border: 2px solid #fff; box-shadow: 0 6px 16px -6px rgba(0,0,0,0.3); z-index: 2; }
-  .cn-unit-body { padding: clamp(18px, 2vw, 24px); display: flex; flex-direction: column; flex: 1; }
-  .cn-unit-loc { display: inline-flex; align-items: center; gap: 5px; font-size: 0.77rem; font-weight: 700; color: var(--emerald-700); }
-  .cn-unit-body h3 { font-family: var(--font-display); font-size: clamp(1.1rem, 1.7vw, 1.35rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; color: var(--ink); margin-top: 6px; }
-  .cn-unit-benefits { margin-top: 7px; font-size: 0.86rem; font-weight: 800; color: var(--gold-600); line-height: 1.5; }
-  .cn-unit-tag { display: inline-block; margin-top: 8px; margin-right: 5px; font-size: 0.7rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--emerald-100); color: var(--emerald-800); }
-  .cn-unit-info { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 7px; }
-  .cn-unit-info li { display: flex; align-items: flex-start; gap: 8px; font-size: 0.85rem; color: var(--ink-soft); line-height: 1.5; }
-  .cn-unit-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); }
-  .cn-unit-details { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 800; color: var(--emerald-700); }
-  .cn-unit-call { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--emerald-100); color: var(--emerald-800); }
 
   .cn-empty { text-align: center; padding: 56px 20px; }
   .cn-empty svg { width: 52px; height: 52px; margin: 0 auto 14px; color: var(--muted); opacity: 0.7; }
@@ -559,13 +532,11 @@ const jsonLd = {
   .cn-dir-btn { background: #fff; color: var(--emerald-800); border: 1px solid var(--line-strong); }
 
   @media (max-width: 1024px) {
-    .cn-grid-page { grid-template-columns: repeat(2, 1fr); }
     .cn-steps { grid-template-columns: 1fr; }
     .cn-partner-cta { grid-template-columns: 1fr; }
     .cn-officebar { border-radius: 20px; }
   }
   @media (max-width: 640px) {
-    .cn-grid-page { grid-template-columns: 1fr; }
     .cn-f-row { grid-template-columns: 1fr; }
   }
 </style>

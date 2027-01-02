@@ -18,7 +18,7 @@
 @endsection
 
 @section('content')
-<div class="max-w-3xl mx-auto space-y-5">
+<div class="max-w-4xl mx-auto space-y-5">
     <div>
         <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Add Hospital / Unit</h1>
         <p class="text-[13px] text-slate-500 dark:text-slate-400 mt-1">Ye unit save hote hi hforg.in/care-network pe live ho jayega (agar "Live on website" ON hai).</p>
