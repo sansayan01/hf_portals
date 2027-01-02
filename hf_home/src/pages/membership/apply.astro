@@ -69,9 +69,8 @@ const healthIssues = ['Gas', 'Sugar', 'Pressure', 'Thyroid', 'Uric Acid', 'Skin/
           <div>
             <strong>Need help joining?</strong>
             <p>
-              Call <a href={`tel:${site.phoneLinks[0]}`}>{site.phones[0]}</a> or{' '}
-              <a href={`tel:${site.phoneLinks[1]}`}>{site.phones[1]}</a> — our membership team will
-              guide you, or visit our Kolkata office at 1, Sen Road, Nagerbazar, Dum Dum, Kolkata 700028.
+              Call our office at <strong><a href={`tel:${site.officePhoneLink}`}>{site.officePhone}</a></strong> ({site.officeHours}) —
+              our membership team will guide you, or visit our Kolkata office at 1, Sen Road, Nagerbazar, Dum Dum, Kolkata 700028.
             </p>
           </div>
         </div>
@@ -239,7 +238,7 @@ const healthIssues = ['Gas', 'Sugar', 'Pressure', 'Thyroid', 'Uric Acid', 'Skin/
           <p class="ma-lead">Please print your card and carry it to affiliated centres to avail your benefits. Valid for 1 year from today.</p>
           <div class="ma-actions">
             <a href="/membership" class="btn btn-gold">View Membership Benefits</a>
-            <a href={`tel:${site.phoneLinks[0]}`} class="btn btn-ghost"><Icon name="phone" size={16} /> {site.phones[0]}</a>
+            <a href={`tel:${site.officePhoneLink}`} class="btn btn-ghost"><Icon name="phone" size={16} /> {site.officePhone}</a>
           </div>
         </div>
       </aside>

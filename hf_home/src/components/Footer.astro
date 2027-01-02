@@ -76,7 +76,8 @@ const workLinks = [
             <span class="fi"><Icon name="phone" size={15} /></span>
             <span>
               <a href={`tel:${site.officePhoneLink}`}><strong>{site.officePhone}</strong></a>
-              <a href={`tel:${site.phoneLinks[0]}`}>{site.phones[0]}</a>
+              <small style="display:block;font-size:11px;opacity:.75">{site.officeHoursShort}</small>
+              <a href={`tel:${site.phoneLinks[0]}`} style="font-size:11px;opacity:.7">{site.phones[0]}</a>
             </span>
           </li>
           <li>

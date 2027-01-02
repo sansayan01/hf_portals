@@ -12,7 +12,7 @@ const mapSrc =
 
 <BaseLayout
   title="Contact Us"
-  description="Contact Humanity Foundation — A2, 1st Floor, Shima Apartment, 1 K.N. Sen Road, Nagerbazar, Dumdum, Kolkata 700028, West Bengal. Call +91 97355 63157 or email info@hforg.in."
+  description="Contact Humanity Foundation — A2, 1st Floor, Shima Apartment, 1 K.N. Sen Road, Nagerbazar, Dumdum, Kolkata 700028, West Bengal. Call our office at 033 4640 6586 (Monday–Saturday, 10 AM – 6 PM, Sunday off) or email info@hforg.in."
 >
   <PageHero
     eyebrow="Contact Us"
@@ -25,8 +25,8 @@ const mapSrc =
   <section class="section">
     <div class="container">
       <div class="quick-tiles">
-        <a class="quick-tile" href={`tel:${site.phoneLinks[0]}`}>
-          <Icon name="phone" size={20} /> Call Us
+        <a class="quick-tile" href={`tel:${site.officePhoneLink}`}>
+          <Icon name="phone" size={20} /> Call {site.officePhone}
         </a>
         <a class="quick-tile" href={site.whatsappChannel} target="_blank" rel="noopener">
           <Icon name="whatsapp" size={20} /> WhatsApp
@@ -52,11 +52,10 @@ const mapSrc =
         <div class="info-card">
           <span class="ic-icon"><Icon name="phone" size={22} /></span>
           <div>
-            <h3>Call Us</h3>
+            <h3>Call Our Office</h3>
             <p class="stack">
-              {site.phones.map((p, i) => (
-                <a href={`tel:${site.phoneLinks[i]}`}>{p}</a>
-              ))}
+              <strong><a href={`tel:${site.officePhoneLink}`}>{site.officePhone}</a></strong>
+              <small>{site.officeHours}</small>
             </p>
           </div>
         </div>
