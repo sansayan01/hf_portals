@@ -408,7 +408,7 @@ const jsonLd = {
       });
     }
     apply();
-    fetch(apiUrl, { headers: { 'Accept': 'application/json' } })
+    fetch(apiUrl + '?cb=' + Date.now(), { headers: { 'Accept': 'application/json' } })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         if (!data || !Array.isArray(data.units) || !data.units.length) return;

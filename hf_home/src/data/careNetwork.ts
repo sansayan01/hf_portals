@@ -144,7 +144,7 @@ async function loadCareNetwork(): Promise<{ units: CareUnit[]; districts: string
   try {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 8000);
-    const res = await fetch(CARE_NETWORK_API_URL, { signal: ctrl.signal });
+    const res = await fetch(CARE_NETWORK_API_URL + '?cb=' + Date.now(), { signal: ctrl.signal });
     clearTimeout(timer);
     if (!res.ok) throw new Error(`Care network API ${res.status}`);
 

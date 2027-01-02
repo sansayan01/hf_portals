@@ -73,7 +73,8 @@ class PublicCareNetworkController extends Controller
 
         return response()->json($payload)
             ->header('Access-Control-Allow-Origin', '*')
-            ->header('Cache-Control', 'public, max-age=300');
+            ->header('Vary', 'Origin')
+            ->header('Cache-Control', 'no-store');
     }
 
     /**

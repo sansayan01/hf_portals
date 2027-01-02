@@ -546,7 +546,7 @@ const jsonLd = careNetworkIsLive
       '<h4>More hospitals joining soon</h4><p>Run a hospital or nursing home? Join the HF Care Network and serve HF members in your district.</p>' +
       '<span class="cn-join-link">Empanel your hospital →</span></a>';
   }
-  fetch(apiUrl, { headers: { 'Accept': 'application/json' } })
+  fetch(apiUrl + '?cb=' + Date.now(), { headers: { 'Accept': 'application/json' } })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (data) {
       if (!data || !Array.isArray(data.units) || !data.units.length) return;
