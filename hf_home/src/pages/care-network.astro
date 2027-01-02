@@ -3,7 +3,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
-import { careUnits, careDistricts, CARE_NETWORK_API_URL } from '../data/careNetwork';
+import { site } from '../data/site';
+import { careUnits, careDistricts, CARE_NETWORK_API_URL, CARE_NETWORK_LEAD_API_URL } from '../data/careNetwork';
 
 const totalUnits = careUnits.length;
 const totalDistricts = careDistricts.length;
@@ -73,12 +74,15 @@ const totalDistricts = careDistricts.length;
                 {u.address && <li><Icon name="landmark" size={15} /> <span>{u.address}</span></li>}
               </ul>
               {u.address && <a class="cn-dir-btn" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(u.name + ' ' + (u.address ?? u.district ?? ''))}`} target="_blank" rel="noopener">Directions</a>}
-              {u.showPhone && u.phone && (
-                <div class="cn-unit-actions">
-                  <a class="cn-call" href={`tel:${u.phone.replace(/[^+\d]/g, '')}`}><Icon name="phone" size={15} /> Call {u.phone}</a>
-                  {u.phoneAlt && <a class="cn-call cn-call--alt" href={`tel:${u.phoneAlt.replace(/[^+\d]/g, '')}`}>{u.phoneAlt}</a>}
-                </div>
-              )}
+              <div class="cn-unit-actions">
+                {u.showPhone && u.phone && (
+                  <>
+                    <a class="cn-call" href={`tel:${u.phone.replace(/[^+\d]/g, '')}`}><Icon name="phone" size={15} /> Call {u.phone}</a>
+                    {u.phoneAlt && <a class="cn-call cn-call--alt" href={`tel:${u.phoneAlt.replace(/[^+\d]/g, '')}`}>{u.phoneAlt}</a>}
+                  </>
+                )}
+                <a class="cn-wa-btn-sm" href={`https://wa.me/${site.phoneLinks[0].replace(/[^0-9]/g, '')}?text=${encodeURIComponent('Hello Humanity Foundation, I need priority admission at ' + u.name + '.')}`} target="_blank" rel="noopener">Priority request</a>
+              </div>
             </div>
           </article>
         ))}
@@ -111,12 +115,71 @@ const totalDistricts = careDistricts.length;
             <p>OT assistance, attendant support and member concession as applicable at the unit.</p>
           </div>
         </div>
-        <div class="cn-partner-cta">
+        <div class="cn-help-banner" data-reveal>
           <div>
-            <h3>Run a hospital or nursing home?</h3>
-            <p>Join the HF Care Network and serve thousands of HF members in your district. Talk to our team to get empanelled.</p>
+            <strong>Can't find your hospital in the list?</strong>
+            <p>Our team arranges priority admission at an empanelled care unit near you — just reach out.</p>
           </div>
-          <a href="/contact" class="cn-partner-btn">Become a Care Partner <Icon name="arrow-right" size={16} /></a>
+          <div class="cn-help-actions">
+            <a href={`tel:${site.phoneLinks[0]}`} class="cn-call"><Icon name="phone" size={15} /> Call {site.phones[0]}</a>
+            <a href={`https://wa.me/${site.phoneLinks[0].replace(/[^0-9]/g, '')}?text=${encodeURIComponent('Hello Humanity Foundation, I need priority admission assistance at an HF Care Network hospital.')}`} target="_blank" rel="noopener" class="cn-dir-btn">WhatsApp HF</a>
+          </div>
+        </div>
+
+        <div class="cn-partner-cta" id="partner" data-reveal>
+          <div class="cn-partner-pitch">
+            <span class="eyebrow">Become a Care Partner</span>
+            <h3>Run a hospital or nursing home? <em>Join the network.</em></h3>
+            <p>Empanel with Humanity Foundation and serve HF Premium members across your district — priority admission, OT assistance and a steady stream of community trust.</p>
+            <ul>
+              <li><Icon name="check" size={15} /> Verified "HF Care Network" listing on hforg.in</li>
+              <li><Icon name="check" size={15} /> Featured placement on the homepage stage</li>
+              <li><Icon name="check" size={15} /> Direct tap-to-call &amp; directions for members</li>
+            </ul>
+          </div>
+          <form class="cn-partner-form" id="cnPartnerForm" novalidate>
+            <h4>Empanelment Request</h4>
+            <p class="cn-form-sub">Our team will contact you within 2 working days.</p>
+            <div class="cn-f-row">
+              <label>Hospital / Unit Name <span>*</span>
+                <input name="hospital_name" required maxlength="150" placeholder="e.g. Sunrise Nursing Home" />
+              </label>
+              <label>Type <span>*</span>
+                <select name="type" required>
+                  <option value="hospital">Hospital</option>
+                  <option value="nursing_home">Nursing Home</option>
+                  <option value="diagnostic">Diagnostic Centre</option>
+                  <option value="pharmacy">Pharmacy</option>
+                </select>
+              </label>
+            </div>
+            <div class="cn-f-row">
+              <label>Contact Person
+                <input name="contact_person" maxlength="120" placeholder="Name of administrator / manager" />
+              </label>
+              <label>Phone <span>*</span>
+                <input name="phone" required maxlength="30" placeholder="Reception / admin phone" />
+              </label>
+            </div>
+            <div class="cn-f-row">
+              <label>Email
+                <input name="email" type="email" maxlength="150" placeholder="optional" />
+              </label>
+              <label>District
+                <input name="district" maxlength="80" placeholder="e.g. North 24 Parganas" />
+              </label>
+            </div>
+            <div class="cn-f-row">
+              <label>Area / Locality
+                <input name="area" maxlength="120" placeholder="e.g. Dumdum" />
+              </label>
+            </div>
+            <label>Message / Services
+              <textarea name="message" rows="2" maxlength="1000" placeholder="Specialties, bed count, 24×7 availability…"></textarea>
+            </label>
+            <p class="cn-form-status" id="cnFormStatus" role="status" aria-live="polite"></p>
+            <button type="submit" class="cn-partner-btn" id="cnPartnerSubmit">Submit Empanelment Request <Icon name="arrow-right" size={16} /></button>
+          </form>
         </div>
       </div>
     </div>
@@ -125,8 +188,53 @@ const totalDistricts = careDistricts.length;
   <CtaBand />
 </BaseLayout>
 
-<script is:inline define:vars={{ apiUrl: CARE_NETWORK_API_URL }}>
+<script is:inline define:vars={{ apiUrl: CARE_NETWORK_API_URL, leadApiUrl: CARE_NETWORK_LEAD_API_URL, helpline: site.phones[0], waNumber: site.phoneLinks[0].replace(/[^0-9]/g, '') }}>
   (function () {
+    var form = document.getElementById('cnPartnerForm');
+    var statusEl = document.getElementById('cnFormStatus');
+    var submitBtn = document.getElementById('cnPartnerSubmit');
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!form.checkValidity()) {
+          statusEl.textContent = 'Please fill in the required (*) fields with a valid phone number.';
+          statusEl.className = 'cn-form-status is-error';
+          form.reportValidity();
+          return;
+        }
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting…';
+        statusEl.textContent = '';
+        var data = {};
+        Array.prototype.forEach.call(form.elements, function (el) {
+          if (el.name && el.value) data[el.name] = el.value.trim();
+        });
+        fetch(leadApiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+          body: new URLSearchParams(data).toString(),
+        })
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+          .then(function (res) {
+            if (!res.ok || !res.body.ok) {
+              var err = res.body.errors ? Object.values(res.body.errors).flat()[0] : null;
+              throw new Error(err || res.body.message || 'Could not submit. Please try again.');
+            }
+            statusEl.textContent = res.body.message || 'Thank you! Our team will contact you shortly.';
+            statusEl.className = 'cn-form-status is-ok';
+            form.reset();
+          })
+          .catch(function (err) {
+            statusEl.textContent = err.message || ('Network error. Please try again or call ' + helpline + '.');
+            statusEl.className = 'cn-form-status is-error';
+          })
+          .finally(function () {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Empanelment Request →';
+          });
+      });
+    }
+
     var search = document.getElementById('cnSearch');
     var grid = document.getElementById('cnGrid');
     var empty = document.getElementById('cnEmpty');
@@ -193,6 +301,7 @@ const totalDistricts = careDistricts.length;
         actions += '<a class="cn-call" href="' + telHref(u.phone) + '">Call ' + esc(u.phone) + '</a>';
         if (u.phoneAlt) actions += '<a class="cn-call cn-call--alt" href="' + telHref(u.phoneAlt) + '">' + esc(u.phoneAlt) + '</a>';
       }
+      actions += '<a class="cn-wa-btn-sm" href="https://wa.me/' + waNumber + '?text=' + encodeURIComponent('Hello Humanity Foundation, I need priority admission at ' + u.name + '.') + '" target="_blank" rel="noopener">Priority request</a>';
       return '<article class="cn-unit" data-name="' + esc(searchText) + '" data-district="' + esc((u.district || '').toLowerCase()) + '">' +
         '<span class="cn-glow" aria-hidden="true"></span>' + photo +
         '<div class="cn-unit-body"><div class="cn-unit-meta"><span class="cn-unit-type">' + esc(u.typeLabel || 'Care Unit') + '</span>' +
@@ -360,6 +469,14 @@ const totalDistricts = careDistricts.length;
     background: #fff; color: var(--emerald-800);
     border: 1px solid var(--line-strong); box-shadow: none;
   }
+  .cn-wa-btn-sm {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 10px 15px; border-radius: 999px;
+    background: var(--emerald-100); color: var(--emerald-800);
+    border: 1px solid rgba(15, 123, 92, 0.28);
+    font-weight: 800; font-size: 0.82rem; text-decoration: none;
+  }
+  .cn-wa-btn-sm:hover { background: #cde9dc; }
 
   .cn-empty { text-align: center; padding: 56px 20px; }
   .cn-empty svg { width: 52px; height: 52px; margin: 0 auto 14px; color: var(--muted); opacity: 0.7; }
@@ -400,29 +517,89 @@ const totalDistricts = careDistricts.length;
   .cn-step h3 { margin-top: 10px; font-size: 1.05rem; font-weight: 800; color: var(--ink); }
   .cn-step p { margin-top: 7px; font-size: 0.9rem; line-height: 1.65; color: var(--muted); }
 
+  .cn-help-banner {
+    margin-top: clamp(24px, 3vw, 36px);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    padding: clamp(18px, 2.4vw, 26px) clamp(20px, 2.8vw, 30px);
+    border-radius: 20px;
+    background: linear-gradient(120deg, var(--emerald-100), #fff);
+    border: 1px solid rgba(15, 123, 92, 0.25);
+  }
+  .cn-help-banner strong { font-size: 1rem; font-weight: 800; color: var(--emerald-800); }
+  .cn-help-banner p { margin-top: 4px; font-size: 0.88rem; color: var(--ink-soft); }
+  .cn-help-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
   .cn-partner-cta {
     margin-top: clamp(24px, 3vw, 36px);
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px;
-    padding: clamp(22px, 3vw, 32px);
-    border-radius: 24px;
-    background: linear-gradient(135deg, #0a0f24, #111a44 60%, #07493a 130%);
+    display: grid; grid-template-columns: 0.95fr 1.05fr;
+    gap: clamp(24px, 3.5vw, 48px);
+    padding: clamp(24px, 3.4vw, 44px);
+    border-radius: 28px;
+    background: linear-gradient(135deg, #080d21, #111a44 58%, #07493a 130%);
     color: #f4f0e7;
+    scroll-margin-top: 110px;
   }
-  .cn-partner-cta h3 { font-family: var(--font-display); font-size: clamp(1.2rem, 2vw, 1.5rem); font-weight: 800; color: #fbfaf6; }
-  .cn-partner-cta p { margin-top: 6px; font-size: 0.92rem; line-height: 1.65; color: rgba(244, 240, 231, 0.72); max-width: 520px; }
+  .cn-partner-cta .eyebrow { color: var(--gold-400); }
+  .cn-partner-cta h3 { font-family: var(--font-display); font-size: clamp(1.5rem, 2.6vw, 2.15rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; color: #fbfaf6; margin-top: 10px; }
+  .cn-partner-cta h3 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--gold-400); }
+  .cn-partner-cta .cn-partner-pitch > p { margin-top: 12px; font-size: 0.93rem; line-height: 1.7; color: rgba(244, 240, 231, 0.75); }
+  .cn-partner-pitch ul { list-style: none; margin-top: 20px; padding: 0; display: grid; gap: 10px; }
+  .cn-partner-pitch li { display: flex; align-items: center; gap: 9px; font-size: 0.88rem; font-weight: 700; color: rgba(244, 240, 231, 0.9); }
+  .cn-partner-pitch li svg { color: var(--gold-400); flex-shrink: 0; }
+
+  .cn-partner-form {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(240, 190, 88, 0.28);
+    border-radius: 20px;
+    padding: clamp(18px, 2.4vw, 26px);
+    display: grid; gap: 12px;
+    backdrop-filter: blur(6px);
+  }
+  .cn-partner-form h4 { font-family: var(--font-display); font-size: 1.18rem; font-weight: 800; color: #fbfaf6; }
+  .cn-form-sub { font-size: 0.8rem; color: rgba(244, 240, 231, 0.62); margin-top: -8px; }
+  .cn-f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cn-partner-form label {
+    display: flex; flex-direction: column; gap: 6px;
+    font-size: 0.78rem; font-weight: 800; letter-spacing: 0.02em;
+    color: rgba(244, 240, 231, 0.85);
+  }
+  .cn-partner-form label span { color: var(--gold-400); }
+  .cn-partner-form input,
+  .cn-partner-form select,
+  .cn-partner-form textarea {
+    width: 100%; padding: 10px 12px; border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(8, 13, 33, 0.55);
+    color: #fbfaf6; font: inherit; font-size: 0.88rem; font-weight: 500;
+    outline: none; resize: vertical;
+  }
+  .cn-partner-form input::placeholder,
+  .cn-partner-form textarea::placeholder { color: rgba(244, 240, 231, 0.36); }
+  .cn-partner-form select option { color: #0b0e1a; background: #fff; }
+  .cn-partner-form input:focus,
+  .cn-partner-form select:focus,
+  .cn-partner-form textarea:focus { border-color: var(--gold-400); box-shadow: 0 0 0 3px rgba(240, 190, 88, 0.16); }
+  .cn-form-status { font-size: 0.83rem; font-weight: 700; min-height: 1em; margin: 0; }
+  .cn-form-status.is-ok { color: #9ef0cc; }
+  .cn-form-status.is-error { color: #fda4af; }
   .cn-partner-btn {
-    display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
-    padding: 13px 22px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 13px 20px; border: none; border-radius: 999px; cursor: pointer;
     background: linear-gradient(120deg, var(--gold-400), var(--gold-500));
-    color: #0a0f24; font-weight: 800; font-size: 0.9rem; text-decoration: none;
+    color: #0a0f24; font: inherit; font-weight: 800; font-size: 0.88rem; text-decoration: none;
     box-shadow: 0 12px 26px -10px rgba(240, 190, 88, 0.6);
+    transition: transform 0.25s ease, opacity 0.2s ease;
   }
+  .cn-partner-btn:hover:not(:disabled) { transform: translateY(-2px); }
+  .cn-partner-btn:disabled { opacity: 0.65; cursor: wait; }
 
   @media (max-width: 1024px) {
     .cn-grid-page { grid-template-columns: repeat(2, 1fr); }
     .cn-steps { grid-template-columns: 1fr; }
+    .cn-partner-cta { grid-template-columns: 1fr; }
   }
   @media (max-width: 640px) {
     .cn-grid-page { grid-template-columns: 1fr; }
+    .cn-f-row { grid-template-columns: 1fr; }
   }
 </style>

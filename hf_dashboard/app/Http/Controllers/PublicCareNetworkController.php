@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CareNetworkLead;
 use App\Models\CareNetworkUnit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -60,5 +61,35 @@ class PublicCareNetworkController extends Controller
         return response()->json($payload)
             ->header('Access-Control-Allow-Origin', '*')
             ->header('Cache-Control', 'public, max-age=300');
+    }
+
+    /**
+     * Public "Become a Care Partner" empanelment request.
+     *
+     * Submitted from hforg.in as application/x-www-form-urlencoded so browsers
+     * do not require a CORS preflight. Creates a lead in the dashboard inbox;
+     * an admin reviews it and converts it into a live Care Network unit.
+     */
+    public function storeLead(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'hospital_name' => 'required|string|max:150',
+            'contact_person' => 'nullable|string|max:120',
+            'phone' => 'required|string|max:30',
+            'email' => 'nullable|email|max:150',
+            'type' => 'required|in:hospital,nursing_home,diagnostic,pharmacy',
+            'district' => 'nullable|string|max:80',
+            'area' => 'nullable|string|max:120',
+            'message' => 'nullable|string|max:1000',
+        ]);
+
+        $validated['ip_address'] = $request->ip();
+        $lead = CareNetworkLead::create($validated);
+
+        return response()->json([
+            'ok' => true,
+            'id' => $lead->id,
+            'message' => 'Thank you! Your empanelment request has been received. Our team will contact you shortly.',
+        ], 201)->header('Access-Control-Allow-Origin', '*');
     }
 }

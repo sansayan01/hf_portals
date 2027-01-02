@@ -1,9 +1,15 @@
 ---
 import Icon from './Icon.astro';
-import { featuredCareUnits, careUnits, CARE_NETWORK_API_URL } from '../data/careNetwork';
+import { site } from '../data/site';
+import { featuredCareUnits, careUnits, careDistricts, CARE_NETWORK_API_URL } from '../data/careNetwork';
 
 const featured = featuredCareUnits.length ? featuredCareUnits : careUnits.slice(0, 6);
 const totalLive = careUnits.length;
+const totalDistricts = Math.max(careDistricts.length, totalLive ? 1 : 0);
+const helplineHref = `tel:${site.phoneLinks[0]}`;
+const whatsappHref = `https://wa.me/${site.phoneLinks[0].replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+  'Hello Humanity Foundation, I need priority admission assistance at an HF Care Network hospital.',
+)}`;
 ---
 
 <section class="cn-home" id="care-network">
@@ -14,69 +20,130 @@ const totalLive = careUnits.length;
   </div>
 
   <div class="container cn-inner">
-    <div class="cn-head">
-      <div data-reveal>
-        <span class="idx"><b>07</b> HF Care Network</span>
-        <h2 class="cn-title" data-scrub-text>Empanelled hospitals, <em>priority care</em> for every member.</h2>
-      </div>
-      <div class="cn-side" data-reveal="fade" style="--d:120ms">
-        <p>
-          HF Premium Card holders receive priority admission, OT assistance and special care at our
-          empanelled hospitals &amp; nursing homes. Just show your card — aapki seva, humari zimmedari.
+    <!-- ═══════════════ STAGE HERO ═══════════════ -->
+    <div class="cn-stage">
+      <div class="cn-stage-copy" data-reveal>
+        <span class="idx"><b>03</b> HF Care Network</span>
+        <h2 class="cn-title" data-scrub-text>Your card opens <em>priority care</em> across West Bengal.</h2>
+        <p class="cn-lead">
+          Empanelled hospitals &amp; nursing homes where your <strong>HF Premium Card</strong> means faster
+          admission, OT assistance and special member care. Show your card — aapki seva, humari zimmedari.
         </p>
-        <a href="/care-network" class="cn-link">View all care units <Icon name="arrow-right" size={16} /></a>
+
+        <div class="cn-trust" role="list">
+          <span class="cn-chip" role="listitem"><Icon name="badge" size={14} /> Verified &amp; empanelled</span>
+          <span class="cn-chip" role="listitem"><Icon name="stethoscope" size={14} /> Priority admission</span>
+          <span class="cn-chip" role="listitem"><Icon name="heart" size={14} /> OT &amp; member support</span>
+        </div>
+
+        <div class="cn-stage-actions">
+          <a href="/care-network" class="cn-cta">Find a hospital near you <Icon name="arrow-right" size={16} /></a>
+          <a href={helplineHref} class="cn-helpline"><Icon name="phone" size={15} /> Helpline {site.phones[0]}</a>
+        </div>
+      </div>
+
+      <!-- Visual: HF Premium Card → Verified hospital → Priority care -->
+      <div class="cn-stage-visual" data-reveal="fade" style="--d:140ms" aria-hidden="true">
+        <div class="cn-orbit"></div>
+        <div class="cn-member-card">
+          <div class="cn-mc-top">
+            <span class="cn-mc-brand">HF <small>HUMANITY FOUNDATION</small></span>
+            <span class="cn-mc-chip"></span>
+          </div>
+          <div class="cn-mc-title">PREMIUM MEMBER</div>
+          <div class="cn-mc-line"></div>
+          <div class="cn-mc-foot"><span>PRIORITY CARE CARD</span><span>EST. 2024</span></div>
+        </div>
+        <div class="cn-flow-step cn-flow-1">
+          <span class="cn-flow-dot"><Icon name="check" size={14} /></span>
+          <div><strong>Show your HF card</strong><small>At reception / admission desk</small></div>
+        </div>
+        <div class="cn-flow-step cn-flow-2">
+          <span class="cn-flow-dot"><Icon name="badge" size={14} /></span>
+          <div><strong>Verified in seconds</strong><small>Empanelled care-unit desk</small></div>
+        </div>
+        <div class="cn-flow-step cn-flow-3">
+          <span class="cn-flow-dot"><Icon name="heart" size={14} /></span>
+          <div><strong>Priority care</strong><small>Admission · OT · Concession</small></div>
+        </div>
       </div>
     </div>
 
+    <!-- ═══════════════ LIVE NUMBERS ═══════════════ -->
     <div class="cn-stats" data-reveal>
       <div class="cn-stat">
         <strong><span data-cn-total>{totalLive}+</span></strong>
-        <span>Care units in network</span>
+        <span>Empanelled care units</span>
+      </div>
+      <div class="cn-stat">
+        <strong><span data-cn-districts>{totalDistricts}</span>+</strong>
+        <span>Districts covered</span>
       </div>
       <div class="cn-stat">
         <strong>24×7</strong>
         <span>Member assistance helpline</span>
       </div>
-      <div class="cn-stat">
-        <strong>Priority</strong>
-        <span>Admission &amp; OT support</span>
-      </div>
     </div>
 
-    <div class="cn-grid">
+    <!-- ═══════════════ FEATURED UNITS ═══════════════ -->
+    <div class="cn-subhead" data-reveal>
+      <div>
+        <span class="cn-kicker">FEATURED IN THE NETWORK</span>
+        <h3>Hospitals ready to serve HF members</h3>
+      </div>
+      <a href="/care-network" class="cn-link">View full directory <Icon name="arrow-right" size={16} /></a>
+    </div>
+
+    <div class="cn-grid" id="cnHomeGrid">
       {featured.map((u, i) => (
         <div class="cn-card-slot" data-cn-slot={i}>
-        <article class="cn-card" data-reveal style={`--d:${i * 90}ms`}>
-          <span class="cn-glow" aria-hidden="true"></span>
-          {u.image ? (
-            <div class="cn-photo"><img src={u.image} alt={`${u.name} photo`} width="600" height="300" loading="lazy" /></div>
-          ) : (
-            <div class="cn-photo cn-photo--empty" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7a2 2 0 012-2h6a2 2 0 012 2v14M5 10h10M15 9h4a2 2 0 012 2v10M9 9h2m-2 4h2m-2 4h2"/></svg>
+          <article class="cn-card" data-reveal style={`--d:${i * 80}ms`}>
+            <span class="cn-glow" aria-hidden="true"></span>
+            {u.image ? (
+              <div class="cn-photo"><img src={u.image} alt={`${u.name} photo`} width="600" height="300" loading="lazy" /></div>
+            ) : (
+              <div class="cn-photo cn-photo--empty" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7a2 2 0 012-2h6a2 2 0 012 2v14M5 10h10M15 9h4a2 2 0 012 2v10M9 9h2m-2 4h2m-2 4h2"/></svg>
+              </div>
+            )}
+            <div class="cn-body">
+              <div class="cn-meta">
+                <span class="cn-type">{u.typeLabel}</span>
+                <span class="cn-verified"><Icon name="badge" size={11} /> Empanelled</span>
+                {u.district && <span class="cn-district">{u.district}</span>}
+              </div>
+              <h4>{u.name}</h4>
+              {u.benefits && <p class="cn-benefits">{u.benefits}</p>}
+              {u.area && <p class="cn-area">{u.area}</p>}
+              <div class="cn-card-actions">
+                {u.address && <a class="cn-dir" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(u.name + ' ' + (u.address ?? u.district ?? ''))}`} target="_blank" rel="noopener">Directions</a>}
+                {u.showPhone && u.phone && <a class="cn-call-sm" href={`tel:${u.phone.replace(/[^+\d]/g, '')}`}>Call now</a>}
+                <a class="cn-wa" href={`https://wa.me/${site.phoneLinks[0].replace(/[^0-9]/g, '')}?text=${encodeURIComponent('Hello Humanity Foundation, I need priority admission at ' + u.name + '.')}`} target="_blank" rel="noopener">Priority request</a>
+              </div>
             </div>
-          )}
-          <div class="cn-body">
-            <div class="cn-meta">
-              <span class="cn-type">{u.typeLabel}</span>
-              {u.district && <span class="cn-district"><Icon name="pin" size={12} /> {u.district}</span>}
-            </div>
-            <h3>{u.name}</h3>
-            {u.benefits && <p class="cn-benefits">{u.benefits}</p>}
-            {u.area && <p class="cn-area">{u.area}</p>}
-            <div class="cn-card-actions">
-              {u.address && <a class="cn-dir" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(u.name + ' ' + (u.address ?? u.district ?? ''))}`} target="_blank" rel="noopener">Directions</a>}
-              {u.showPhone && u.phone && <a class="cn-call-sm" href={`tel:${u.phone.replace(/[^+\d]/g, '')}`}>Call</a>}
-            </div>
-          </div>
-          <span class="cn-arrow"><Icon name="arrow-up-right" size={18} /></span>
-        </article>
+          </article>
+        </div>
+      ))}
+      {Array.from({ length: Math.max(0, 3 - featured.length) }).map(() => (
+        <div class="cn-join-card">
+          <span class="cn-join-icon"><Icon name="plus" size={22} /></span>
+          <h4>More hospitals joining soon</h4>
+          <p>Run a hospital or nursing home? Join the HF Care Network and serve HF members in your district.</p>
+          <a href="/care-network#partner" class="cn-join-link">Empanel your hospital →</a>
         </div>
       ))}
     </div>
 
+    <!-- ═══════════════ FALLBACK + PARTNER CTA ═══════════════ -->
     <div class="cn-foot" data-reveal>
-      <p><strong>HF Premium Member?</strong> Card dikhao, priority care paao.</p>
-      <a href="/care-network" class="cn-cta">Find a hospital near you <Icon name="arrow-right" size={16} /></a>
+      <div class="cn-foot-copy">
+        <span class="cn-foot-label">NEED CARE RIGHT NOW?</span>
+        <p><strong>Hospital not listed yet?</strong> Call our helpline or WhatsApp us — we arrange priority admission at an empanelled unit.</p>
+      </div>
+      <div class="cn-foot-actions">
+        <a href={whatsappHref} target="_blank" rel="noopener" class="cn-wa-btn"><Icon name="phone" size={15} /> WhatsApp HF</a>
+        <a href="/care-network#partner" class="cn-cta cn-cta--gold">Empanel your hospital <Icon name="arrow-right" size={16} /></a>
+      </div>
     </div>
   </div>
 </section>
@@ -84,39 +151,36 @@ const totalLive = careUnits.length;
 <style>
   .cn-home {
     position: relative;
-    background: linear-gradient(160deg, #0a0f24 0%, #111a44 55%, #07493a 130%);
+    background: linear-gradient(158deg, #080d21 0%, #101a42 52%, #063d32 128%);
     color: #f4f0e7;
-    padding-block: clamp(80px, 10vw, 140px);
+    padding-block: clamp(84px, 10vw, 148px);
     overflow: clip;
   }
   .cn-bg { position: absolute; inset: 0; pointer-events: none; }
-  .cn-ring {
-    position: absolute; border-radius: 50%;
-    border: 1px solid rgba(240, 190, 88, 0.14);
-  }
-  .cn-ring-1 { width: 640px; height: 640px; right: -200px; top: -240px; }
-  .cn-ring-2 { width: 420px; height: 420px; right: -60px; top: -120px; border-style: dashed; }
+  .cn-ring { position: absolute; border-radius: 50%; border: 1px solid rgba(240, 190, 88, 0.14); }
+  .cn-ring-1 { width: 720px; height: 720px; right: -220px; top: -280px; }
+  .cn-ring-2 { width: 480px; height: 480px; right: -60px; top: -140px; border-style: dashed; }
   .cn-grid-dots {
     position: absolute; inset: 0;
-    background-image: radial-gradient(rgba(240, 190, 88, 0.07) 1px, transparent 1.4px);
+    background-image: radial-gradient(rgba(240, 190, 88, 0.08) 1px, transparent 1.4px);
     background-size: 26px 26px;
-    mask-image: radial-gradient(720px 460px at 18% 0%, #000 30%, transparent 75%);
+    mask-image: radial-gradient(760px 520px at 22% 0%, #000 30%, transparent 78%);
   }
   .cn-inner { position: relative; z-index: 1; }
 
-  .cn-head {
+  /* ── Stage hero ── */
+  .cn-stage {
     display: grid;
-    grid-template-columns: 1.25fr 0.75fr;
-    align-items: end;
-    gap: 22px 48px;
-    margin-bottom: clamp(30px, 4vw, 48px);
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: center;
+    gap: clamp(32px, 5vw, 76px);
   }
   .cn-title {
-    margin-top: 14px;
-    font-size: clamp(2rem, 4.4vw, 4rem);
-    line-height: 0.98;
+    margin-top: 16px;
+    font-size: clamp(2.1rem, 4.6vw, 4.15rem);
+    line-height: 0.99;
     letter-spacing: -0.05em;
-    max-width: 720px;
+    max-width: 680px;
     color: #fbfaf6;
   }
   .cn-title em {
@@ -125,57 +189,169 @@ const totalLive = careUnits.length;
     font-weight: 400;
     letter-spacing: -0.015em;
     color: var(--gold-400);
-    font-size: 1.07em;
+    font-size: 1.08em;
     line-height: 0.9;
   }
-  .cn-side { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding-bottom: 8px; }
-  .cn-side p { font-size: 0.95rem; line-height: 1.72; color: rgba(244, 240, 231, 0.72); max-width: 360px; }
-  .cn-link {
-    display: inline-flex; align-items: center; gap: 8px;
-    font-weight: 800; font-size: 0.85rem; letter-spacing: 0.02em;
-    color: var(--gold-400); text-decoration: none;
+  .cn-lead {
+    margin-top: 22px;
+    font-size: clamp(0.95rem, 1.2vw, 1.05rem);
+    line-height: 1.75;
+    color: rgba(244, 240, 231, 0.76);
+    max-width: 560px;
   }
-  .cn-link:hover { color: #f8dc96; }
+  .cn-lead strong { color: #fbfaf6; }
+  .cn-trust { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 24px; }
+  .cn-chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 13px; border-radius: 999px;
+    font-size: 0.78rem; font-weight: 800;
+    color: var(--gold-400);
+    background: rgba(240, 190, 88, 0.1);
+    border: 1px solid rgba(240, 190, 88, 0.3);
+  }
+  .cn-stage-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 30px; }
+  .cn-cta {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 14px 24px; border-radius: 999px;
+    background: linear-gradient(120deg, var(--gold-400), var(--gold-500));
+    color: #0a0f24; font-weight: 800; font-size: 0.9rem; text-decoration: none;
+    box-shadow: 0 14px 30px -10px rgba(240, 190, 88, 0.6);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .cn-cta:hover { transform: translateY(-2px); box-shadow: 0 18px 36px -10px rgba(240, 190, 88, 0.68); }
+  .cn-helpline {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.87rem; font-weight: 800; color: #f4f0e7;
+    text-decoration: none; padding: 12px 18px; border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.05);
+    transition: border-color 0.25s ease, background 0.25s ease;
+  }
+  .cn-helpline:hover { border-color: var(--gold-400); background: rgba(240, 190, 88, 0.1); }
 
+  /* ── Card → care visual ── */
+  .cn-stage-visual {
+    position: relative;
+    min-height: 410px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px;
+  }
+  .cn-orbit {
+    position: absolute; width: 330px; height: 330px; border-radius: 50%;
+    border: 1px dashed rgba(240, 190, 88, 0.22);
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+  }
+  .cn-member-card {
+    position: relative; z-index: 1;
+    width: min(320px, 100%);
+    aspect-ratio: 1.586 / 1;
+    border-radius: 18px;
+    padding: 18px 20px;
+    background: linear-gradient(135deg, #16224c 0%, #0b1430 55%, #07493a 140%);
+    border: 1px solid rgba(240, 190, 88, 0.55);
+    box-shadow: 0 26px 55px -18px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    display: flex; flex-direction: column; justify-content: space-between;
+    transform: rotate(-3deg);
+    transition: transform 0.45s ease;
+  }
+  .cn-stage-visual:hover .cn-member-card { transform: rotate(0deg) translateY(-4px); }
+  .cn-mc-top { display: flex; align-items: center; justify-content: space-between; }
+  .cn-mc-brand {
+    font-family: var(--font-display); font-size: 1.35rem; font-weight: 800;
+    color: var(--gold-400); letter-spacing: -0.04em;
+    display: flex; flex-direction: column; line-height: 0.95;
+  }
+  .cn-mc-brand small {
+    font-family: var(--font-body); font-size: 0.5rem; font-weight: 800;
+    letter-spacing: 0.16em; color: rgba(244, 240, 231, 0.7); margin-top: 4px;
+  }
+  .cn-mc-chip {
+    width: 34px; height: 24px; border-radius: 5px;
+    background: linear-gradient(135deg, #f6d78d, #c9932e);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35);
+  }
+  .cn-mc-title {
+    font-size: 0.68rem; font-weight: 800; letter-spacing: 0.24em;
+    color: #fbfaf6; margin-top: 6px;
+  }
+  .cn-mc-line { width: 52px; height: 2px; background: var(--gold-400); opacity: 0.8; }
+  .cn-mc-foot {
+    display: flex; justify-content: space-between;
+    font-size: 0.52rem; font-weight: 800; letter-spacing: 0.12em;
+    color: rgba(244, 240, 231, 0.65);
+  }
+  .cn-flow-step {
+    position: relative; z-index: 1;
+    display: flex; align-items: center; gap: 11px;
+    width: min(300px, 100%);
+    padding: 9px 13px; border-radius: 13px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(240, 190, 88, 0.22);
+    backdrop-filter: blur(6px);
+  }
+  .cn-flow-dot {
+    width: 27px; height: 27px; border-radius: 50%; flex-shrink: 0;
+    display: grid; place-items: center;
+    background: rgba(240, 190, 88, 0.18); color: var(--gold-400);
+    border: 1px solid rgba(240, 190, 88, 0.35);
+  }
+  .cn-flow-step strong { display: block; font-size: 0.79rem; color: #fbfaf6; font-weight: 800; }
+  .cn-flow-step small { display: block; font-size: 0.69rem; color: rgba(244, 240, 231, 0.6); }
+
+  /* ── Stats strip ── */
   .cn-stats {
     display: grid; grid-template-columns: repeat(3, 1fr);
-    border: 1px solid rgba(240, 190, 88, 0.22);
+    border: 1px solid rgba(240, 190, 88, 0.24);
     border-radius: 20px;
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(255, 255, 255, 0.045);
     backdrop-filter: blur(8px);
     overflow: hidden;
-    margin-bottom: clamp(28px, 3.6vw, 44px);
+    margin-top: clamp(42px, 5vw, 68px);
   }
   .cn-stat { padding: clamp(18px, 2.4vw, 28px); text-align: center; }
   .cn-stat + .cn-stat { border-left: 1px solid rgba(240, 190, 88, 0.16); }
   .cn-stat strong {
-    display: block;
-    font-family: var(--font-display);
-    font-size: clamp(1.4rem, 3vw, 2.1rem);
-    font-weight: 800; letter-spacing: -0.03em;
-    color: var(--gold-400);
+    display: block; font-family: var(--font-display);
+    font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 800;
+    letter-spacing: -0.03em; color: var(--gold-400);
   }
-  .cn-stat span { display: block; margin-top: 5px; font-size: 0.8rem; font-weight: 700; color: rgba(244, 240, 231, 0.62); letter-spacing: 0.04em; }
+  .cn-stat span { display: block; margin-top: 5px; font-size: 0.8rem; font-weight: 700; color: rgba(244, 240, 231, 0.65); letter-spacing: 0.04em; }
+
+  /* ── Featured grid ── */
+  .cn-subhead {
+    display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px;
+    margin-top: clamp(42px, 5vw, 64px); margin-bottom: clamp(20px, 2.4vw, 30px);
+  }
+  .cn-kicker {
+    font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700;
+    letter-spacing: 0.16em; color: var(--gold-400);
+  }
+  .cn-subhead h3 {
+    font-family: var(--font-display); font-size: clamp(1.3rem, 2.3vw, 1.85rem);
+    font-weight: 800; letter-spacing: -0.03em; color: #fbfaf6; margin-top: 7px;
+  }
+  .cn-link {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-weight: 800; font-size: 0.85rem; color: var(--gold-400); text-decoration: none;
+  }
+  .cn-link:hover { color: #f8dc96; }
 
   .cn-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: clamp(14px, 1.6vw, 22px);
   }
+  .cn-card-slot { display: contents; }
   .cn-card {
-    position: relative;
-    display: flex; flex-direction: column;
-    min-height: 260px;
-    border-radius: 24px;
+    position: relative; display: flex; flex-direction: column;
+    min-height: 290px; border-radius: 24px;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(240, 190, 88, 0.2);
-    overflow: hidden;
-    isolation: isolate;
-    transform-style: preserve-3d;
+    overflow: hidden; isolation: isolate;
     transition: box-shadow 0.35s ease, border-color 0.35s ease, transform 0.35s ease;
   }
   .cn-card:hover {
-    border-color: rgba(240, 190, 88, 0.45);
+    border-color: rgba(240, 190, 88, 0.5);
     box-shadow: 0 36px 64px -28px rgba(0, 0, 0, 0.55);
     transform: translateY(-4px);
   }
@@ -185,132 +361,164 @@ const totalLive = careUnits.length;
     opacity: 0; transition: opacity 0.4s ease; pointer-events: none;
   }
   .cn-card:hover .cn-glow { opacity: 1; }
-
-  .cn-photo { height: 128px; flex-shrink: 0; overflow: hidden; }
+  .cn-photo { height: 122px; flex-shrink: 0; overflow: hidden; }
   .cn-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .cn-photo--empty {
     display: grid; place-items: center;
-    background: linear-gradient(150deg, rgba(240, 190, 88, 0.14), rgba(15, 123, 92, 0.2));
+    background: linear-gradient(150deg, rgba(240, 190, 88, 0.14), rgba(15, 123, 92, 0.22));
     color: rgba(240, 190, 88, 0.55);
   }
-  .cn-photo--empty svg { width: 46px; height: 46px; }
-
-  .cn-body { padding: clamp(18px, 2vw, 24px); flex: 1; display: flex; flex-direction: column; }
-  .cn-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .cn-photo--empty svg { width: 42px; height: 42px; }
+  .cn-body { padding: clamp(17px, 2vw, 22px); flex: 1; display: flex; flex-direction: column; }
+  .cn-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 10px; }
   .cn-type {
-    font-size: 0.66rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+    font-size: 0.63rem; font-weight: 800; letter-spacing: 0.11em; text-transform: uppercase;
     color: #0a0f24; background: linear-gradient(120deg, var(--gold-400), var(--gold-500));
-    padding: 4px 10px; border-radius: 999px;
+    padding: 4px 9px; border-radius: 999px;
   }
-  .cn-district {
-    display: inline-flex; align-items: center; gap: 4px;
-    font-size: 0.72rem; font-weight: 700; color: rgba(244, 240, 231, 0.75);
+  .cn-verified {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 0.63rem; font-weight: 800; letter-spacing: 0.05em;
+    color: #86e3bb; background: rgba(23, 160, 116, 0.2);
+    border: 1px solid rgba(23, 160, 116, 0.35);
+    padding: 3px 8px; border-radius: 999px;
   }
-  .cn-body h3 {
-    font-family: var(--font-display);
-    font-size: clamp(1.05rem, 1.6vw, 1.3rem);
-    font-weight: 800; letter-spacing: -0.02em; line-height: 1.25;
-    color: #fbfaf6;
+  .cn-district { font-size: 0.72rem; font-weight: 700; color: rgba(244, 240, 231, 0.7); }
+  .cn-body h4 {
+    font-family: var(--font-display); font-size: clamp(1.05rem, 1.55vw, 1.28rem);
+    font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; color: #fbfaf6;
   }
-  .cn-benefits { margin-top: 7px; font-size: 0.85rem; font-weight: 700; color: var(--gold-400); line-height: 1.5; }
-  .cn-area { margin-top: 4px; font-size: 0.82rem; color: rgba(244, 240, 231, 0.6); }
-  .cn-card-slot { display: contents; }
-  .cn-card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 16px; }
+  .cn-benefits { margin-top: 7px; font-size: 0.84rem; font-weight: 700; color: var(--gold-400); line-height: 1.5; }
+  .cn-area { margin-top: 4px; font-size: 0.8rem; color: rgba(244, 240, 231, 0.6); }
+  .cn-card-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: auto; padding-top: 16px; }
   .cn-card-actions a {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 8px 14px; border-radius: 999px;
-    font-size: 0.78rem; font-weight: 800; text-decoration: none;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 7px 12px; border-radius: 999px;
+    font-size: 0.74rem; font-weight: 800; text-decoration: none;
+    transition: transform 0.25s ease, border-color 0.25s ease;
   }
-  .cn-dir { background: rgba(240, 190, 88, 0.16); color: var(--gold-400); border: 1px solid rgba(240, 190, 88, 0.4); }
-  .cn-dir:hover { transform: translateY(-1px); }
-  .cn-call-sm { background: rgba(255, 255, 255, 0.08); color: #fbfaf6; border: 1px solid rgba(255, 255, 255, 0.18); }
-  .cn-call-sm:hover { transform: translateY(-1px); }
+  .cn-card-actions a:hover { transform: translateY(-1px); }
+  .cn-dir { background: rgba(240, 190, 88, 0.14); color: var(--gold-400); border: 1px solid rgba(240, 190, 88, 0.38); }
+  .cn-call-sm { background: rgba(255, 255, 255, 0.09); color: #fbfaf6; border: 1px solid rgba(255, 255, 255, 0.18); }
+  .cn-wa { background: rgba(23, 160, 116, 0.2); color: #9ef0cc; border: 1px solid rgba(23, 160, 116, 0.4); }
 
-  .cn-arrow {
-    position: absolute; right: 16px; top: 16px;
-    width: 36px; height: 36px; border-radius: 50%;
-    display: grid; place-items: center;
-    background: rgba(10, 15, 36, 0.55); color: var(--gold-400);
-    border: 1px solid rgba(240, 190, 88, 0.3);
-    backdrop-filter: blur(4px);
+  /* Adaptive recruitment filler card */
+  .cn-join-card {
+    min-height: 290px; border-radius: 24px;
+    border: 1px dashed rgba(240, 190, 88, 0.45);
+    background: linear-gradient(150deg, rgba(240, 190, 88, 0.1), rgba(15, 123, 92, 0.12));
+    padding: 26px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+    gap: 10px;
+  }
+  .cn-join-icon {
+    width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center;
+    background: rgba(240, 190, 88, 0.18); color: var(--gold-400);
+    border: 1px solid rgba(240, 190, 88, 0.35);
+  }
+  .cn-join-card h4 { font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; color: #fbfaf6; }
+  .cn-join-card p { font-size: 0.85rem; line-height: 1.6; color: rgba(244, 240, 231, 0.7); }
+  .cn-join-link {
+    display: inline-flex; align-items: center; gap: 7px; margin-top: 4px;
+    color: var(--gold-400); font-weight: 800; font-size: 0.84rem; text-decoration: none;
   }
 
+  /* ── Foot CTA ── */
   .cn-foot {
-    margin-top: clamp(28px, 3.6vw, 44px);
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
-    padding: clamp(18px, 2.4vw, 26px) clamp(20px, 2.6vw, 30px);
-    border-radius: 20px;
-    background: linear-gradient(120deg, rgba(240, 190, 88, 0.14), rgba(240, 190, 88, 0.05));
-    border: 1px solid rgba(240, 190, 88, 0.28);
+    margin-top: clamp(30px, 4vw, 48px);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px;
+    padding: clamp(20px, 2.8vw, 30px) clamp(22px, 3vw, 34px);
+    border-radius: 22px;
+    background: linear-gradient(120deg, rgba(240, 190, 88, 0.14), rgba(240, 190, 88, 0.04));
+    border: 1px solid rgba(240, 190, 88, 0.3);
   }
-  .cn-foot p { font-size: 0.98rem; color: rgba(244, 240, 231, 0.85); }
-  .cn-foot p strong { color: #fbfaf6; }
-  .cn-cta {
+  .cn-foot-label {
+    font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700;
+    letter-spacing: 0.16em; color: var(--gold-400);
+  }
+  .cn-foot-copy p { margin-top: 6px; font-size: 0.95rem; color: rgba(244, 240, 231, 0.82); max-width: 560px; line-height: 1.6; }
+  .cn-foot-copy strong { color: #fbfaf6; }
+  .cn-foot-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cn-wa-btn {
     display: inline-flex; align-items: center; gap: 8px;
-    padding: 12px 20px; border-radius: 999px;
-    background: linear-gradient(120deg, var(--gold-400), var(--gold-500));
-    color: #0a0f24; font-weight: 800; font-size: 0.88rem; text-decoration: none;
-    box-shadow: 0 10px 24px -8px rgba(240, 190, 88, 0.55);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    padding: 13px 20px; border-radius: 999px;
+    background: rgba(23, 160, 116, 0.22); color: #a7f3d0;
+    border: 1px solid rgba(23, 160, 116, 0.45);
+    font-weight: 800; font-size: 0.88rem; text-decoration: none;
   }
-  .cn-cta:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -8px rgba(240, 190, 88, 0.6); }
+  .cn-wa-btn:hover { background: rgba(23, 160, 116, 0.32); }
+  .cn-cta--gold { padding: 13px 20px; font-size: 0.88rem; }
 
   @media (max-width: 1024px) {
+    .cn-stage { grid-template-columns: 1fr; }
+    .cn-stage-visual { min-height: 380px; }
     .cn-grid { grid-template-columns: repeat(2, 1fr); }
-    .cn-head { grid-template-columns: 1fr; }
   }
   @media (max-width: 640px) {
     .cn-grid { grid-template-columns: 1fr; }
     .cn-stats { grid-template-columns: 1fr; }
     .cn-stat + .cn-stat { border-left: none; border-top: 1px solid rgba(240, 190, 88, 0.16); }
+    .cn-stage-visual { min-height: 350px; }
   }
 </style>
 
-<script is:inline define:vars={{ apiUrl: CARE_NETWORK_API_URL }}>
+<script is:inline define:vars={{ apiUrl: CARE_NETWORK_API_URL, waNumber: site.phoneLinks[0].replace(/[^0-9]/g, ''), helplineDigits: site.phoneLinks[0].replace(/[^0-9]/g, '') }}>
   (function () {
-    var grid = document.querySelector('.cn-grid');
+    var grid = document.getElementById('cnHomeGrid');
     if (!grid || !apiUrl) return;
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
     function telHref(p) { return 'tel:' + String(p || '').replace(/[^+\d]/g, ''); }
+    var HOSPITAL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7a2 2 0 012-2h6a2 2 0 012 2v14M5 10h10M15 9h4a2 2 0 012 2v10M9 9h2m-2 4h2m-2 4h2"/></svg>';
     function cardHtml(u) {
       var photo = u.image
         ? '<div class="cn-photo"><img src="' + esc(u.image) + '" alt="' + esc(u.name) + ' photo" width="600" height="300" loading="lazy" /></div>'
-        : '<div class="cn-photo cn-photo--empty" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7a2 2 0 012-2h6a2 2 0 012 2v14M5 10h10M15 9h4a2 2 0 012 2v10M9 9h2m-2 4h2m-2 4h2"/></svg></div>';
-      var meta = '<div class="cn-meta"><span class="cn-type">' + esc(u.typeLabel || 'Care Unit') + '</span>' +
-        (u.district ? '<span class="cn-district">' + esc(u.district) + '</span>' : '') + '</div>';
+        : '<div class="cn-photo cn-photo--empty" aria-hidden="true">' + HOSPITAL_ICON + '</div>';
       var actions = '';
       if (u.address || (u.showPhone && u.phone)) {
         actions = '<div class="cn-card-actions">' +
           (u.address ? '<a class="cn-dir" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(u.name + ' ' + (u.address || u.district || '')) + '" target="_blank" rel="noopener">Directions</a>' : '') +
-          (u.showPhone && u.phone ? '<a class="cn-call-sm" href="' + telHref(u.phone) + '">Call</a>' : '') + '</div>';
+          (u.showPhone && u.phone ? '<a class="cn-call-sm" href="' + telHref(u.phone) + '">Call now</a>' : '') +
+          '<a class="cn-wa" href="https://wa.me/' + waNumber + '?text=' + encodeURIComponent('Hello Humanity Foundation, I need priority admission at ' + u.name + '.') + '" target="_blank" rel="noopener">Priority request</a>' +
+          '</div>';
       }
       return '<article class="cn-card"><span class="cn-glow" aria-hidden="true"></span>' + photo +
-        '<div class="cn-body">' + meta + '<h3>' + esc(u.name) + '</h3>' +
+        '<div class="cn-body"><div class="cn-meta"><span class="cn-type">' + esc(u.typeLabel || 'Care Unit') + '</span>' +
+        '<span class="cn-verified">✓ Empanelled</span>' +
+        (u.district ? '<span class="cn-district">' + esc(u.district) + '</span>' : '') + '</div>' +
+        '<h4>' + esc(u.name) + '</h4>' +
         (u.benefits ? '<p class="cn-benefits">' + esc(u.benefits) + '</p>' : '') +
-        (u.area ? '<p class="cn-area">' + esc(u.area) + '</p>' : '') + actions + '</div>' +
-        '<span class="cn-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span></article>';
+        (u.area ? '<p class="cn-area">' + esc(u.area) + '</p>' : '') + actions + '</div></article>';
+    }
+    function joinCard() {
+      return '<div class="cn-join-card">' +
+        '<span class="cn-join-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>' +
+        '<h4>More hospitals joining soon</h4>' +
+        '<p>Run a hospital or nursing home? Join the HF Care Network and serve HF members in your district.</p>' +
+        '<a class="cn-join-link" href="/care-network#partner">Empanel your hospital →</a>' +
+        '</div>';
+    }
+    function render(list) {
+      var featured = list.filter(function (u) { return u.featured; }).slice(0, 6);
+      var shown = featured.length ? featured : list.slice(0, 6);
+      var html = shown.map(cardHtml).join('');
+      // Keep the 3-column stage balanced when fewer than 3 units are live
+      var slots = shown.length < 3 ? 3 : shown.length;
+      for (var i = shown.length; i < slots; i++) html += joinCard();
+      grid.innerHTML = html;
+      var totalEl = document.querySelector('[data-cn-total]');
+      var distEl = document.querySelector('[data-cn-districts]');
+      if (totalEl) totalEl.textContent = dataTotal(list) + '+';
+      if (distEl) distEl.textContent = Math.max(distCount(list), list.length ? 1 : 0) + '+';
+    }
+    function dataTotal(list) { return list.length; }
+    function distCount(list) {
+      var d = {};
+      list.forEach(function (u) { if (u.district) d[u.district] = 1; });
+      return Object.keys(d).length;
     }
     fetch(apiUrl, { headers: { 'Accept': 'application/json' } })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
-        if (!data || !Array.isArray(data.units) || !data.units.length) return;
-        var featured = data.units.filter(function (u) { return u.featured; }).slice(0, 6);
-        var list = featured.length ? featured : data.units.slice(0, 6);
-        var totalEls = document.querySelectorAll('[data-cn-total]');
-        totalEls.forEach(function (el) { el.textContent = data.total + '+'; });
-        var slots = grid.querySelectorAll('[data-cn-slot]');
-        slots.forEach(function (slot, i) {
-          if (list[i]) slot.innerHTML = cardHtml(list[i]);
-        });
-        if (list.length > slots.length) {
-          for (var i = slots.length; i < list.length; i++) {
-            var div = document.createElement('div');
-            div.className = 'cn-card-slot';
-            div.innerHTML = cardHtml(list[i]);
-            grid.appendChild(div);
-          }
-        }
+        if (data && Array.isArray(data.units) && data.units.length) render(data.units);
       })
       .catch(function () { /* keep build-time snapshot */ });
   })();

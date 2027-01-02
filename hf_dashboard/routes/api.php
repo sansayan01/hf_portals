@@ -47,3 +47,4 @@ Route::get('/public/districts', [PublicDistrictController::class, 'index'])->mid
 */
 
 Route::get('/public/care-network', [PublicCareNetworkController::class, 'index'])->middleware('throttle:30,1');
+Route::post('/public/care-network/lead', [PublicCareNetworkController::class, 'storeLead'])->middleware('throttle:5,1');

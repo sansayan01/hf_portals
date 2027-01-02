@@ -124,3 +124,40 @@ export const careDistricts: string[] = loaded.districts;
 
 /** True when data came from the live dashboard feed. */
 export const careNetworkIsLive: boolean = loaded.isLive;
+
+/** Public empanelment form endpoint (creates a lead in the dashboard inbox). */
+export const CARE_NETWORK_LEAD_API_URL = 'https://dashboard.hforg.in/api/public/care-network/lead';
+
+export interface CarePartnerLead {
+  hospital_name: string;
+  contact_person?: string;
+  phone: string;
+  email?: string;
+  type: CareUnitType;
+  district?: string;
+  area?: string;
+  message?: string;
+}
+
+/**
+ * Submit a "Become a Care Partner" application.
+ * Uses form-urlencoded so no CORS preflight is needed.
+ */
+export async function submitCarePartnerLead(lead: CarePartnerLead): Promise<{ ok: boolean; message: string }> {
+  const res = await fetch(CARE_NETWORK_LEAD_API_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Accept: 'application/json',
+    },
+    body: new URLSearchParams(
+      Object.entries(lead).filter(([, v]) => v !== undefined && v !== '') as Record<string, string>,
+    ).toString(),
+  });
+  const data = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string; errors?: Record<string, string[]> };
+  if (!res.ok || !data.ok) {
+    const firstError = data.errors ? Object.values(data.errors).flat()[0] : null;
+    throw new Error(firstError || data.message || 'Could not submit your request. Please try again.');
+  }
+  return { ok: true, message: data.message || 'Thank you! Our team will contact you shortly.' };
+}

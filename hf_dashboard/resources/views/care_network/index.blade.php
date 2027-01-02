@@ -40,10 +40,17 @@
             <p class="text-[13px] text-slate-500 dark:text-slate-400 mt-1">Empanelled hospitals &amp; nursing homes shown on <span class="font-bold text-emerald-600 dark:text-emerald-400">hforg.in</span>. Changes go live on the website instantly.</p>
         </div>
         @if(auth()->user()->hasPermission('care_network.manage'))
-            <a href="{{ route('care-network.create') }}" class="cn-btn cn-btn-primary">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-                Add Hospital / Unit
-            </a>
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('care-network.leads') }}" class="cn-btn cn-btn-ghost">
+                    Partner Leads
+                    @php($pendingCareLeads = \App\Models\CareNetworkLead::where('status', 'new')->count())
+                    @if($pendingCareLeads > 0)<span class="bg-amber-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">{{ $pendingCareLeads }}</span>@endif
+                </a>
+                <a href="{{ route('care-network.create') }}" class="cn-btn cn-btn-primary">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                    Add Hospital / Unit
+                </a>
+            </div>
         @endif
     </div>
 

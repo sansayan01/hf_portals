@@ -343,6 +343,10 @@ Route::middleware(['auth', 'hierarchy.access', 'account.active'])->group(functio
         Route::put('/{careNetwork}', [App\Http\Controllers\CareNetworkController::class, 'update'])->name('update');
         Route::post('/{careNetwork}/toggle', [App\Http\Controllers\CareNetworkController::class, 'toggle'])->name('toggle');
         Route::delete('/{careNetwork}', [App\Http\Controllers\CareNetworkController::class, 'destroy'])->name('destroy');
+        Route::get('/leads', [App\Http\Controllers\CareNetworkLeadController::class, 'index'])->name('leads');
+        Route::post('/leads/{lead}/status', [App\Http\Controllers\CareNetworkLeadController::class, 'status'])->name('leads.status');
+        Route::post('/leads/{lead}/convert', [App\Http\Controllers\CareNetworkLeadController::class, 'convert'])->name('leads.convert');
+        Route::delete('/leads/{lead}', [App\Http\Controllers\CareNetworkLeadController::class, 'destroy'])->name('leads.destroy');
     });
 });
 

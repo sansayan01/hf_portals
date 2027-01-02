@@ -138,6 +138,65 @@
                     <span class="block text-[11.5px] text-slate-500 dark:text-slate-400">ON rakho to ye unit homepage ke highlighted "HF Care Network" section mein dikhega (max 6 rakho).</span>
                 </span>
             </label>
+            @php($featuredUsed = $featuredCount ?? \App\Models\CareNetworkUnit::where('is_featured', true)->count())
+            <p class="text-[11.5px] text-slate-400">Currently <b>{{ $featuredUsed }}/6</b> units featured on the homepage.</p>
+        </div>
+    </section>
+
+    {{-- Live website card preview --}}
+    <section class="cn-card p-5 sm:p-6">
+        <h3 class="text-[13px] font-extrabold uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-600 grid place-items-center">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </span>
+            Live Homepage Card Preview
+        </h3>
+        <p class="text-[11.5px] text-slate-400 mt-1">Jaise hi tum type karoge, website par card aise dikhega.</p>
+        <div class="mt-4 max-w-[340px] rounded-[20px] overflow-hidden border border-amber-400/25 bg-[#0e1633] text-[#f4f0e7] shadow-xl" id="cnPreview">
+            <div class="h-[104px] bg-gradient-to-br from-amber-400/20 to-emerald-500/20 grid place-items-center overflow-hidden" id="cnPrevPhotoWrap">
+                <svg id="cnPrevIcon" class="w-10 h-10 text-amber-300/60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7a2 2 0 012-2h6a2 2 0 012 2v14M5 10h10M15 9h4a2 2 0 012 2v10M9 9h2m-2 4h2m-2 4h2"/></svg>
+                <img id="cnPrevPhoto" src="{{ !empty($unit->image_path) ? asset('storage/' . $unit->image_path) : '' }}" alt="" class="w-full h-full object-cover hidden">
+            </div>
+            <div class="p-4">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[9px] font-extrabold uppercase tracking-widest text-[#0e1633] bg-gradient-to-r from-amber-300 to-amber-500 px-2 py-0.5 rounded-full" id="cnPrevType">Hospital</span>
+                    <span class="text-[10px] font-bold text-[#f4f0e7]/70" id="cnPrevDistrict"></span>
+                </div>
+                <h4 class="font-extrabold text-[15px] mt-2 leading-tight" id="cnPrevName">Hospital / Nursing Home Name</h4>
+                <p class="text-[12px] font-bold text-amber-300 mt-1" id="cnPrevBenefits"></p>
+                <p class="text-[11px] text-[#f4f0e7]/60 mt-1" id="cnPrevArea"></p>
+            </div>
         </div>
     </section>
 </div>
+
+<script>
+(function () {
+    var labels = @json(\App\Models\CareNetworkUnit::TYPE_LABELS);
+    function val(n) { var el = document.querySelector('[name="' + n + '"]'); return el ? el.value.trim() : ''; }
+    function txt(id, s) { var el = document.getElementById(id); if (el) el.textContent = s; }
+    function update() {
+        txt('cnPrevName', val('name') || 'Hospital / Nursing Home Name');
+        txt('cnPrevType', labels[val('type')] || 'Hospital');
+        txt('cnPrevDistrict', val('district') ? '· ' + val('district') : '');
+        txt('cnPrevBenefits', val('benefits'));
+        txt('cnPrevArea', val('area'));
+        var img = document.getElementById('cnPrevPhoto');
+        var icon = document.getElementById('cnPrevIcon');
+        var file = document.querySelector('[name="image"]');
+        if (file && file.files && file.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                if (img) { img.src = e.target.result; img.classList.remove('hidden'); }
+                if (icon) icon.classList.add('hidden');
+            };
+            reader.readAsDataURL(file.files[0]);
+        }
+    }
+    document.querySelectorAll('input, select, textarea').forEach(function (el) {
+        el.addEventListener('input', update);
+        el.addEventListener('change', update);
+    });
+    update();
+})();
+</script>

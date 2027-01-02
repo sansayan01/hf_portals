@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\CareNetworkUnit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class CareNetworkController extends Controller
 {
@@ -83,13 +85,16 @@ class CareNetworkController extends Controller
     {
         $this->authorizeManage();
         $districts = $this->knownDistricts();
-        return view('care_network.create', compact('districts'));
+        $featuredCount = CareNetworkUnit::where('is_featured', true)->count();
+        return view('care_network.create', compact('districts', 'featuredCount'));
     }
 
     public function store(Request $request)
     {
         $this->authorizeManage();
         $validated = $this->validatedData($request);
+        $this->assertNoDuplicate($validated['name'], $validated['district'] ?? null);
+        $this->assertFeaturedLimit($validated['is_featured']);
         $validated['created_by'] = auth()->id();
         $validated['updated_by'] = auth()->id();
         $validated['image_path'] = $this->storeImage($request);
@@ -107,13 +112,16 @@ class CareNetworkController extends Controller
     {
         $this->authorizeManage();
         $districts = $this->knownDistricts();
-        return view('care_network.edit', ['unit' => $careNetwork, 'districts' => $districts]);
+        $featuredCount = CareNetworkUnit::where('is_featured', true)->count();
+        return view('care_network.edit', ['unit' => $careNetwork, 'districts' => $districts, 'featuredCount' => $featuredCount]);
     }
 
     public function update(Request $request, CareNetworkUnit $careNetwork)
     {
         $this->authorizeManage();
         $validated = $this->validatedData($request);
+        $this->assertNoDuplicate($validated['name'], $validated['district'] ?? null, $careNetwork->id);
+        $this->assertFeaturedLimit($validated['is_featured'], $careNetwork->id);
         $validated['updated_by'] = auth()->id();
 
         $newImage = $this->storeImage($request);
@@ -149,6 +157,10 @@ class CareNetworkController extends Controller
             ? $request->input('field')
             : 'is_active';
 
+        if ($field === 'is_featured' && !$careNetwork->is_featured) {
+            $this->assertFeaturedLimit(true, $careNetwork->id);
+        }
+
         $careNetwork->update([
             $field => !$careNetwork->{$field},
             'updated_by' => auth()->id(),
@@ -175,6 +187,45 @@ class CareNetworkController extends Controller
     }
 
     // ------------------------------------------------------------------
+
+    /**
+     * Guard against accidental duplicate entries (same name + district).
+     */
+    private function assertNoDuplicate(string $name, ?string $district, ?int $ignoreId = null): void
+    {
+        $duplicate = CareNetworkUnit::query()
+            ->whereRaw('LOWER(TRIM(name)) = ?', [mb_strtolower(trim($name))])
+            ->when($district, function ($q) use ($district) {
+                $q->whereRaw('LOWER(TRIM(district)) = ?', [mb_strtolower(trim($district))]);
+            })
+            ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+            ->first();
+
+        if ($duplicate) {
+            throw ValidationException::withMessages([
+                'name' => '"' . $duplicate->name . '" is already in the Care Network (same name & district). Edit that entry instead of adding a duplicate.',
+            ]);
+        }
+    }
+
+    /**
+     * Homepage highlighted section shows at most 6 featured units.
+     */
+    private function assertFeaturedLimit(bool $wantsFeatured, ?int $ignoreId = null): void
+    {
+        if (!$wantsFeatured) {
+            return;
+        }
+        $count = CareNetworkUnit::where('is_featured', true)
+            ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+            ->count();
+
+        if ($count >= 6) {
+            throw ValidationException::withMessages([
+                'is_featured' => 'Homepage featured limit is 6 units. Turn off Featured on another unit first.',
+            ]);
+        }
+    }
 
     private function validatedData(Request $request): array
     {
@@ -222,7 +273,7 @@ class CareNetworkController extends Controller
     private function bustPublicCache(): void
     {
         try {
-            cache()->forget('care_network_public_v1');
+            Cache::forget('care_network_public_v1');
         } catch (\Throwable $e) {
             // Cache driver unavailable — safe to ignore.
         }
