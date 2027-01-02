@@ -135,7 +135,7 @@
                                         <div class="text-[11.5px] text-slate-400 truncate max-w-[260px]">
                                             @if($unit->benefits) {{ $unit->benefits }} @else <span class="italic">No benefit line</span> @endif
                                         </div>
-                                        <div class="text-[10.5px] text-slate-400 mt-0.5">Sort: {{ $unit->sort_order }} · by {{ $unit->creator->name ?? '—' }}</div>
+                                        <div class="text-[10.5px] text-slate-400 mt-0.5">Sort: {{ $unit->sort_order }} · by {{ $unit->creator?->profile?->full_name ?? $unit->creator?->email ?? '—' }}</div>
                                     </div>
                                 </div>
                             </td>

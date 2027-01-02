@@ -29,7 +29,15 @@ class CareNetworkController extends Controller
     {
         $this->authorizeView();
 
-        $query = CareNetworkUnit::with(['creator:id,name', 'updater:id,name']);
+        // users table has no `name` column — display names live in
+        // user_profiles.full_name (see User::profile()). Selecting
+        // `name` here caused SQLSTATE[42S22] and a 500 on the list page.
+        $query = CareNetworkUnit::with([
+            'creator:id,email',
+            'creator.profile:id,user_id,full_name',
+            'updater:id,email',
+            'updater.profile:id,user_id,full_name',
+        ]);
 
         $search = trim((string) $request->input('search', ''));
         if ($search !== '') {

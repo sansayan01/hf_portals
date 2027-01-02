@@ -1,0 +1,204 @@
+name: Deploy HF Portals
+
+# Push to main = automatic deploy. Manual trigger available in Actions tab.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'hf_home/**'
+      - 'hf_dashboard/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'What to deploy'
+        type: choice
+        options: [both, site, dashboard]
+        default: both
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  # ------------------------------------------------------------------
+  # Decide which side changed so unrelated pushes stay fast
+  # ------------------------------------------------------------------
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      site: ${{ steps.detect.outputs.site }}
+      dashboard: ${{ steps.detect.outputs.dashboard }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: detect
+        name: Detect changed targets
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            T="${{ inputs.target }}"
+            if [ "$T" = "both" ] || [ "$T" = "site" ]; then echo "site=true" >> "$GITHUB_OUTPUT"; else echo "site=false" >> "$GITHUB_OUTPUT"; fi
+            if [ "$T" = "both" ] || [ "$T" = "dashboard" ]; then echo "dashboard=true" >> "$GITHUB_OUTPUT"; else echo "dashboard=false" >> "$GITHUB_OUTPUT"; fi
+          else
+            BEFORE="${{ github.event.before }}"
+            SHA="${{ github.sha }}"
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+              BEFORE="$(git rev-parse "$SHA^" 2>/dev/null || echo "$SHA")"
+            fi
+            CHANGED="$(git diff --name-only "$BEFORE" "$SHA" 2>/dev/null || true)"
+            echo "Changed files:"; echo "$CHANGED"
+            if echo "$CHANGED" | grep -q '^hf_home/'; then echo "site=true" >> "$GITHUB_OUTPUT"; else echo "site=false" >> "$GITHUB_OUTPUT"; fi
+            if echo "$CHANGED" | grep -q '^hf_dashboard/'; then echo "dashboard=true" >> "$GITHUB_OUTPUT"; else echo "dashboard=false" >> "$GITHUB_OUTPUT"; fi
+            if echo "$CHANGED" | grep -q '^\.github/workflows/deploy\.yml'; then
+              echo "site=true" >> "$GITHUB_OUTPUT"
+              echo "dashboard=true" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+  # ------------------------------------------------------------------
+  # Static website (hforg.in) — Astro build → overlay into public_html
+  # ------------------------------------------------------------------
+  site:
+    needs: plan
+    if: needs.plan.outputs.site == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: hf_home/package-lock.json
+
+      - name: Build Astro site
+        working-directory: hf_home
+        run: |
+          npm ci
+          npm run build
+
+      - name: Pack dist
+        run: tar czf site-dist.tar.gz -C hf_home/dist .
+
+      - name: Setup SSH
+        env:
+          HF_SSH_KEY: ${{ secrets.HF_SSH_KEY }}
+          HF_SSH_HOST: ${{ secrets.HF_SSH_HOST }}
+          HF_SSH_PORT: ${{ secrets.HF_SSH_PORT }}
+          HF_SSH_USER: ${{ secrets.HF_SSH_USER }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$HF_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "$HF_SSH_PORT" "$HF_SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Deploy to hforg.in
+        env:
+          HF_SSH_HOST: ${{ secrets.HF_SSH_HOST }}
+          HF_SSH_PORT: ${{ secrets.HF_SSH_PORT }}
+          HF_SSH_USER: ${{ secrets.HF_SSH_USER }}
+        run: |
+          scp -i ~/.ssh/deploy_key -P "$HF_SSH_PORT" -o IdentitiesOnly=yes \
+            site-dist.tar.gz "$HF_SSH_USER@$HF_SSH_HOST:site-dist-auto.tar.gz"
+          ssh -i ~/.ssh/deploy_key -p "$HF_SSH_PORT" -o IdentitiesOnly=yes \
+            "$HF_SSH_USER@$HF_SSH_HOST" '
+              set -e
+              D=~/domains/hforg.in/public_html
+              mkdir -p ~/backups
+              # Backup only the top-level entries this build will touch
+              tar tzf ~/site-dist-auto.tar.gz | sed "s|^\./||" | cut -d/ -f1 | sort -u > ~/site-entries.txt
+              BK=""
+              while read -r e; do
+                [ -n "$e" ] && [ -e "$D/$e" ] && BK="$BK $e"
+              done < ~/site-entries.txt
+              [ -n "$BK" ] && tar czf ~/backups/site_$(date +%Y%m%d_%H%M%S).tar.gz -C "$D" $BK
+              ls -t ~/backups/site_*.tar.gz 2>/dev/null | tail -n +6 | xargs -r rm -f
+              tar xzf ~/site-dist-auto.tar.gz -C "$D"
+              # Ensure web-readable permissions on extracted site files only
+              while read -r e; do
+                [ -n "$e" ] && [ -e "$D/$e" ] && chmod -R a+rX "$D/$e"
+              done < ~/site-entries.txt
+              rm -f ~/site-dist-auto.tar.gz ~/site-entries.txt
+              echo SITE_EXTRACT_OK
+            '
+
+      - name: Smoke test
+        run: |
+          for i in 1 2 3 4 5; do
+            C="$(curl -s -o /dev/null -w '%{http_code}' https://hforg.in/ || true)"
+            [ "$C" = "200" ] && break
+            sleep 5
+          done
+          test "$C" = "200"
+          curl -fsS https://hforg.in/ | grep -q "HF Care Network"
+          curl -fsS -o /dev/null -w "care-network:%{http_code}\n" https://hforg.in/care-network/
+          echo SITE_OK
+
+  # ------------------------------------------------------------------
+  # Laravel dashboard (dashboard.hforg.in) — sync PHP files + migrate
+  # ------------------------------------------------------------------
+  dashboard:
+    needs: plan
+    if: needs.plan.outputs.dashboard == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pack dashboard source
+        run: |
+          tar czf dashboard-sync.tar.gz -C hf_dashboard \
+            app routes resources database config lang bootstrap \
+            composer.json composer.lock package.json package-lock.json
+
+      - name: Setup SSH
+        env:
+          HF_SSH_KEY: ${{ secrets.HF_SSH_KEY }}
+          HF_SSH_HOST: ${{ secrets.HF_SSH_HOST }}
+          HF_SSH_PORT: ${{ secrets.HF_SSH_PORT }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$HF_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "$HF_SSH_PORT" "$HF_SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Deploy to dashboard.hforg.in
+        env:
+          HF_SSH_HOST: ${{ secrets.HF_SSH_HOST }}
+          HF_SSH_PORT: ${{ secrets.HF_SSH_PORT }}
+          HF_SSH_USER: ${{ secrets.HF_SSH_USER }}
+        run: |
+          scp -i ~/.ssh/deploy_key -P "$HF_SSH_PORT" -o IdentitiesOnly=yes \
+            dashboard-sync.tar.gz "$HF_SSH_USER@$HF_SSH_HOST:dashboard-sync-auto.tar.gz"
+          ssh -i ~/.ssh/deploy_key -p "$HF_SSH_PORT" -o IdentitiesOnly=yes \
+            "$HF_SSH_USER@$HF_SSH_HOST" '
+              set -e
+              D=~/domains/hforg.in/public_html/dashboard
+              mkdir -p ~/backups
+              tar czf ~/backups/dashboard_$(date +%Y%m%d_%H%M%S).tar.gz \
+                -C "$D" app routes resources database config lang bootstrap 2>/dev/null || true
+              ls -t ~/backups/dashboard_*.tar.gz 2>/dev/null | tail -n +6 | xargs -r rm -f
+              tar xzf ~/dashboard-sync-auto.tar.gz -C "$D"
+              rm -f ~/dashboard-sync-auto.tar.gz
+              cd "$D"
+              php artisan migrate --force
+              php artisan route:clear
+              php artisan config:clear
+              php artisan view:clear
+              php artisan cache:clear
+              chmod 600 .env
+              echo DASHBOARD_DEPLOY_OK
+            '
+
+      - name: Smoke test
+        run: |
+          for i in 1 2 3 4 5; do
+            C="$(curl -s -o /dev/null -w '%{http_code}' https://dashboard.hforg.in/api/public/care-network || true)"
+            [ "$C" = "200" ] && break
+            sleep 5
+          done
+          test "$C" = "200"
+          curl -fsS https://dashboard.hforg.in/api/public/care-network | grep -q "\"total\""
+          curl -fsS https://dashboard.hforg.in/api/public/districts > /dev/null
+          echo DASHBOARD_OK
